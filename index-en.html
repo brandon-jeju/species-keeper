@@ -53,6 +53,19 @@ a{color:inherit}
 .ib{position:relative;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;text-decoration:none}
 .ib svg{width:26px;height:26px}
 .ib .dot{position:absolute;top:6px;right:2px;background:var(--yel);color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:0 6px;line-height:17px}
+#drawer{position:fixed;inset:0;z-index:70;background:rgba(20,12,50,0);transition:background .2s}
+#drawer.show{background:rgba(20,12,50,.45)}
+#drawer .dw{position:absolute;top:0;right:0;bottom:0;width:min(78%,320px);background:#fff;padding:14px 0 24px;overflow:auto;transform:translateX(100%);transition:transform .22s ease;box-shadow:-8px 0 24px rgba(0,0,0,.12)}
+#drawer.show .dw{transform:none}
+.dwh{display:flex;align-items:center;justify-content:space-between;padding:4px 20px 10px}
+.dwh b{font-size:17px}
+.dwx{all:unset;cursor:pointer;font-size:28px;line-height:1;padding:0 4px;color:#555}
+.dwm{display:flex;flex-direction:column}
+.dwm a{padding:13px 22px;font-size:17px;font-weight:700;text-decoration:none;color:var(--ink)}
+.dwm a.on{color:var(--deep);background:#F4F2FF;box-shadow:inset 4px 0 0 var(--deep)}
+.dwm.sub a{font-size:15px;font-weight:600;color:#444;padding:11px 22px}
+.dws{margin:12px 22px 2px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;font-weight:800;color:var(--sub)}
+.dwlang{display:inline-block;margin:16px 22px 0;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:700;text-decoration:none;color:#333}
 /* Main menu */
 .menu{display:flex;gap:12px;padding:0 13px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;background:#fff}
 .menu a{flex:none;text-decoration:none;font-size:15px;color:#444;padding:10px 0 11px;border-bottom:3px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:3px}
@@ -1293,6 +1306,23 @@ function renderBar(){
   return n;
 }
 let curV=null;
+
+function openDrawer(){
+  if($('#drawer'))return;
+  const main=[['#/home','Home'],['#/ai','AI ID'],['#/dex','Guide'],['#/gallery','Gallery'],['#/note','My notebook'],['#/news','News'],['#/about','About']];
+  const more=[['#/report','Report'],['#/map','Report map'],['#/compare','Look-alike compare'],['#/test','Which keeper are you? Test'],['#/privacy','Privacy']];
+  const cur=(location.hash||'#/home').split('/').slice(0,2).join('/');
+  const d=document.createElement('div');d.id='drawer';
+  d.innerHTML='<div class="dw" role="dialog" aria-label="All menu"><div class="dwh"><b>Menu</b><button type="button" class="dwx" aria-label="Close">×</button></div>'+
+   '<nav class="dwm">'+main.map(m=>'<a href="'+m[0]+'"'+(cur===m[0]?' class="on"':'')+'>'+m[1]+'</a>').join('')+'</nav>'+
+   '<p class="dws">More</p><nav class="dwm sub">'+more.map(m=>'<a href="'+m[0]+'">'+m[1]+'</a>').join('')+
+   (isStandalone()?'':'<a href="#" id="dwinst">Install the app</a>')+'</nav>'+
+   '<a class="dwlang" href="index.html'+location.hash+'">한국어</a></div>';
+  const close=()=>{d.classList.remove('show');setTimeout(()=>d.remove(),220)};
+  d.onclick=e=>{if(e.target===d||e.target.closest('.dwx'))close();else if(e.target.closest('#dwinst')){e.preventDefault();close();installGuide()}else if(e.target.closest('a'))close()};
+  document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add('show'));
+}
+document.addEventListener('click',e=>{if(e.target.closest('#hb'))openDrawer()});
 function render(same){
   clearInterval(timer);
   const parts=(location.hash.replace(/^#\/?/,'')||'home').split('/'),r=parts[0];
@@ -1304,7 +1334,7 @@ function render(same){
   $('#bar').innerHTML=(v.back?'<button class="back" type="button" id="back" aria-label="Back">‹</button><span class="ttl">'+esc(v.title||'')+'</span>':'<a class="logo" href="#/home"><img class="lg" src="logo.png" alt=""><span class="lt">Brandon’s Species Keeper</span></a>')+
    '<a class="lang" href="index.html'+location.hash+'">한국어</a><a class="ib" href="#/note" aria-label="'+n+' stickers"><svg viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>'+(n?'<span class="dot">'+n+'</span>':'')+'</a>'+
    ''+
-   '<a class="ib" href="#/about" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></a>';
+   '<button type="button" class="ib" id="hb" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>';
   if($('#back'))$('#back').onclick=()=>{history.length>1?history.back():(location.hash='#/home')};
   const depth=v.back?1:0,view=$('#view');
   view.className='view'+(v.cls?' '+v.cls:'')+(!same&&depth<prevDepth?' fromL':'');void view.offsetWidth;view.innerHTML=v.html;
