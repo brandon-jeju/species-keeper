@@ -179,6 +179,14 @@ footer.ft a{text-decoration:none;color:#555}
 .news{flex:0 0 26.5%;max-width:150px;scroll-snap-align:start;text-decoration:none;color:var(--ink)}
 .news .pic{aspect-ratio:1;border-radius:14px;border-radius:16px;display:grid;place-items:center;overflow:hidden;position:relative}
 .news .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.nb{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.nb .nbp{position:relative;flex:0 0 108px;height:108px;border-radius:14px;overflow:hidden;background:var(--gray)}
+.nb .nbp img{width:100%;height:100%;object-fit:cover;display:block}
+.nb .nbp .ncr{position:absolute;left:0;right:0;bottom:0;padding:10px 6px 4px;font-size:9px;line-height:1.2;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.6));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nb .nbt{min-width:0;display:flex;flex-direction:column;gap:5px}
+.nb small{color:var(--sub);font-size:12px}
+.nb b{font-size:15.5px;line-height:1.38;letter-spacing:-.02em}
+.nb em{font-style:normal;color:var(--deep);font-size:12.5px;font-weight:700;margin-top:auto}
 .news .pic .ncr{position:absolute;left:0;right:0;bottom:0;padding:10px 6px 4px;font-size:9px;line-height:1.2;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.6));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .news small{display:block;color:var(--sub);margin:7px 0 1px 2px;font-size:11px}
 .news b{display:block;font-size:13px;letter-spacing:-.02em;padding:0 2px;line-height:1.35}
@@ -782,11 +790,22 @@ const DECO=()=>{const m=new Date().getMonth()+1,dd=new Date().getDate();
 const NEWS_FILE='news.json';let NEWS=[];
 function loadNews(){fetch(NEWS_FILE,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
   if(!d||!d.items||!d.items.length)return;const first=!NEWS.length;NEWS=d.items;
-  if(first&&curV&&curV.menu==='home'&&$('#banner')){render(true);return}
+  if(first&&curV&&((curV.menu==='home'&&$('#banner'))||$('#nblist'))){render(true);return}
   const row=$('#newsrow');if(!row)return;
   row.innerHTML=d.items.slice(0,10).map(n=>'<a class="news" href="'+esc(n.url)+'" target="_blank" rel="noopener"><div class="pic" style="background:var(--gray)">'+(n.thumb?'<img src="'+esc(n.thumb)+'" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="'+esc(n.img||'')+'" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=\'\';this.nextSibling&&this.nextSibling.remove()}else this.remove()">'+(n.credit?'<span class="ncr">'+esc(n.credit)+'</span>':''):(n.img?'<img src="'+esc(n.img)+'" alt="" loading="lazy" onerror="this.remove()">':''))+'</div><small>'+esc(n.tag||'')+' · '+esc((n.date||'').slice(5).replace('-','/'))+'</small><b>'+esc(n.title)+'</b></a>').join('');
   const p=$('#newssec .sh p');if(p)p.textContent='세계 뉴스 AI 요약 · '+esc((d.updated||'').slice(5).replace('-','/'))+' 업데이트';
 }).catch(()=>{})}
+V.news=()=>{
+  const card=n=>'<a class="nb" href="'+esc(n.url)+'" target="_blank" rel="noopener"><span class="nbp">'+
+    (n.thumb?'<img src="'+esc(n.thumb)+'" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="'+esc(n.img||'')+'" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=\'\';var c=this.parentNode.querySelector(\'.ncr\');c&&c.remove()}else this.remove()">'+(n.credit?'<span class="ncr">'+esc(n.credit)+'</span>':''):(n.img?'<img src="'+esc(n.img)+'" alt="" loading="lazy">':''))+
+    '</span><span class="nbt"><small><span class="badge">'+esc(n.tag||'')+'</span> '+esc(n.date||'')+'</small><b>'+esc(n.title)+'</b><em>'+esc(n.src||'')+' · 원문 보기 ›</em></span></a>';
+  const list=NEWS.length?NEWS.map(card).join(''):'<p class="note pad">소식을 불러오는 중이에요…</p>';
+  return {menu:'home',title:'최신 소식',back:true,html:
+    gh('지킴이 소식','최신 소식','서울 하천부터 제주 바다까지 · 세계 뉴스를 AI가 요약해 매일 새벽 업데이트해요')+
+    '<div class="pad" id="nblist">'+list+'</div>'+
+    '<p class="note pad" style="margin:14px 18px 0">제목은 AI가 기사를 읽고 쉬운 말로 다시 쓴 것이에요. 정확한 내용은 원문에서 확인해 주세요. 기사 사진의 저작권은 각 언론사와 사진 제공자에게 있어요.</p>'+FOOT,
+    after(){if(!NEWS.length)loadNews()}};
+};
 V.home=()=>{
   const sn=season(),fact=FACTS[tipIdx];
   const winter=(()=>{const m=new Date().getMonth()+1;return m>=11||m<=2})();
@@ -807,7 +826,7 @@ V.home=()=>{
    {more:'#/dex/slider',it:[sp('slider','붉은귀거북'),sp('cooter','리버쿠터'),sp('snapping','늑대거북')]}];
   if(NEWS.length){
    const nsl=(n,k)=>({img:n.thumb||n.img,fb:n.thumb?n.img:'',credit:n.thumb?n.credit:'',t:n.title,p:(n.src||'')+' · '+(n.date||'').slice(5).replace('-','/'),h:n.url,ext:1,tag:'최신 소식',lab:[]});
-   const nrel=k=>({more:NEWS[k].url,it:NEWS.filter((x,m)=>m!==k).slice(0,3).map(x=>[x.img,x.tag||'',x.url])});
+   const nrel=k=>({more:'#/news',it:NEWS.filter((x,m)=>m!==k).slice(0,3).map(x=>[x.img,x.tag||'',x.url])});
    SL[3]=nsl(NEWS[0]);REL[3]=nrel(0);
    if(NEWS[1]){SL[1]=nsl(NEWS[1]);REL[1]=nrel(1)}
   }
@@ -826,12 +845,12 @@ V.home=()=>{
     '<div class="bwrap"><div class="banner" id="banner">'+SL.concat(SL,SL).map((s,j)=>'<a class="slide'+(j===SL.length?' on':'')+'" href="'+esc(s.h)+'"'+(s.ext?' target="_blank" rel="noopener"':'')+' aria-hidden="'+(j===SL.length?'false':'true')+'"><span class="sart"'+(s.img?'':' style="background:'+s.bg+'"')+'>'+(s.img?'<img src="'+esc(s.img)+'" alt=""'+(s.fb?' referrerpolicy="no-referrer" data-fb="'+esc(s.fb)+'" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=\'\';var c=this.parentNode.querySelector(\'.bcr\');c&&c.remove()}"':'')+'>'+(s.credit?'<span class="bcr">'+esc(s.credit)+'</span>':'')+s.lab.map(l=>'<span class="lab" style="color:'+l[5]+';left:'+l[1]+'%;top:'+l[2]+'%;font-size:'+l[3]+'cqw;transform:translate(-50%,-50%) rotate('+l[4]+'deg)">'+l[0]+'</span>').join(''):nami(s.acc).replace('<div class="nm"','<div class="nm" style="width:46%;margin:3% auto 0"'))+'</span><span class="cap"><span class="ctag">'+esc(s.tag)+'</span><b>'+esc(s.t)+'</b><small>'+esc(s.p)+'</small></span></a>').join('')+
    '</div><div class="bctl"><button type="button" id="bp" aria-label="일시정지">❚❚</button><span id="bn">1 / '+SL.length+'</span><button type="button" id="bx" aria-label="다음">+</button></div>'+
   '<div class="bthumb" id="brel">'+relRow(0)+'</div></div>'+
-  '<div class="circles"><a href="#/ai"><span class="c dk">'+ICON.cam+'</span>판별하기</a><a href="#/dex"><span class="c yl">'+ICON.book+'</span>도감</a><a href="#/gallery"><span class="c">'+ICON.pic+'</span>사진관</a><a href="#/report"><span class="c">'+ICON.mail+'</span>제보하기</a><a href="#/note"><span class="c">'+ICON.star+'</span>미션</a><a href="#/map"><span class="c">'+ICON.map+'</span>지도</a><a href="#/compare"><span class="c">'+ICON.vs+'</span>닮은꼴 비교</a><a href="#/about"><span class="c">'+ICON.news+'</span>단체 소식</a></div>'+
+  '<div class="circles"><a href="#/ai"><span class="c dk">'+ICON.cam+'</span>판별하기</a><a href="#/dex"><span class="c yl">'+ICON.book+'</span>도감</a><a href="#/news"><span class="c" style="background:#FFE8EC;color:#E5484D">'+ICON.news+'</span>최신 소식</a><a href="#/gallery"><span class="c">'+ICON.pic+'</span>사진관</a><a href="#/report"><span class="c">'+ICON.mail+'</span>제보하기</a><a href="#/note"><span class="c">'+ICON.star+'</span>미션</a><a href="#/map"><span class="c">'+ICON.map+'</span>지도</a><a href="#/compare"><span class="c">'+ICON.vs+'</span>닮은꼴 비교</a><a href="#/about"><span class="c">'+ICON.news+'</span>단체 소식</a></div>'+
   '<section class="sec">'+sh('최근 본 생물','','#/dex')+
    (rec.length?'<div class="hs">'+rec.map(k=>'<a class="hist" href="#/dex/'+k+'"><span class="th" style="overflow:hidden">'+thumb(k)+'</span><span><b>'+SP[k].name+'</b><small>'+SP[k].sci+'</small><span class="badge'+(SP[k].kind==='외래'?' red':'')+'">'+SP[k].kind+'</span></span></a>').join('')+'</div>':'<p class="note pad" style="margin:10px 18px 0">아직 본 생물이 없어요. 도감이나 판별을 시작해 보세요.</p>')+'</section>'+
   '<section class="sec">'+sh('브랜든의 한 줄',(new Date().getMonth()+1)+'월 '+new Date().getDate()+'일 업데이트')+
    '<div class="quote"><div class="who"><img src="nami.png" alt=""><span><b>오늘의 생명 지식</b><small>브랜든의 추천</small></span></div><blockquote id="tipq">'+fact[1]+'</blockquote><ul><li id="tipt">'+fact[0]+'</li><li>찍을 때는 다가가지 말고 멀리서 확대해요</li></ul><button type="button" class="btn w" id="tipn" style="margin-top:12px">↻ 다른 지식 보기</button></div></section>'+
-  '<section class="sec" id="newssec">'+sh('이달의 지킴이 소식','서울 하천부터 제주 바다까지','#/about')+
+  '<section class="sec" id="newssec">'+sh('이달의 지킴이 소식','서울 하천부터 제주 바다까지','#/news')+
    '<div class="hs" id="newsrow">'+news.map(n=>'<a class="news" href="'+n[3]+'"><div class="pic" style="background:var(--gray)">'+(n[2]?'<img src="'+n[2]+'" alt="" loading="lazy" onerror="this.remove()">':'')+'</div><small>'+n[0]+'</small><b>'+n[1]+'</b></a>').join('')+'</div></section>'+FOOT,
   after(){
     loadNews();
