@@ -66,6 +66,15 @@ a{color:inherit}
 .dwm.sub a{font-size:15px;font-weight:600;color:#444;padding:11px 22px}
 .dws{margin:12px 22px 2px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;font-weight:800;color:var(--sub)}
 .dwlang{display:inline-block;margin:16px 22px 0;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:700;text-decoration:none;color:#333}
+.shopsum{text-align:center;background:linear-gradient(160deg,#FFF0F8,#EEEBFF)}
+.shopsum small{display:block;font-size:12.5px;font-weight:800;color:var(--deep)}
+.shopsum b{display:block;font-size:30px;margin-top:4px;letter-spacing:-.02em}
+.gds{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gd{border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:3px}
+.gd img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#F7F2E8;margin-bottom:4px}
+.gd b{font-size:14px}.gd small{font-size:12px;color:var(--sub)}.gd .badge{align-self:flex-start;margin-top:4px}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px}
+.steps b{font-size:15px}.steps p{margin:2px 0 0;font-size:13.5px;color:var(--sub)}
 /* 메인 메뉴 */
 .menu{display:flex;gap:12px;padding:0 13px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;background:#fff}
 .menu a{flex:none;text-decoration:none;font-size:15px;color:#444;padding:10px 0 11px;border-bottom:3px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:3px}
@@ -775,7 +784,7 @@ const checkAll=()=>{if(S.dexOpen&&Object.keys(S.dexOpen).length>=10)award('schol
 const toast=(t,b,fn)=>{$('#toastTxt').textContent=t;$('#toastBtn').textContent=b;$('#toast').hidden=false;$('#toastBtn').onclick=()=>{$('#toast').hidden=true;fn&&fn()};clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').hidden=true,7000)};
 
 /* 공통 조각 */
-const FOOT='<footer class="ft"><b>Brandon의 보호종 지킴이</b>중랑천 남생이에서 시작해 제주까지, 보호종을 시민과 함께 지키는 비영리 시민과학 앱이에요. Brandon이 만들고, 북부환경정의 중랑천사람들 등 여러 단체와 함께해요.<nav><a href="index-en.html">English version</a><a href="#/gallery">사진 출처와 라이선스</a><a href="#/privacy">개인정보 안내</a><a href="#/about">소개·문의</a></nav>로그인 없이 쓰며, 기록은 이 휴대폰에만 저장돼요.</footer>';
+const FOOT='<footer class="ft"><b>Brandon의 보호종 지킴이</b>중랑천 남생이에서 시작해 제주까지, 보호종을 시민과 함께 지키는 비영리 시민과학 앱이에요. Brandon이 만들고, 북부환경정의 중랑천사람들 등 여러 단체와 함께해요.<nav><a href="index-en.html">English version</a><a href="#/gallery">사진 출처와 라이선스</a><a href="#/privacy">개인정보 안내</a><a href="#/shop">후원 굿즈</a><a href="#/about">소개·문의</a></nav>로그인 없이 쓰며, 기록은 이 휴대폰에만 저장돼요.</footer>';
 const sh=(t,p,href)=>'<a class="sh" '+(href?'href="'+href+'"':'')+'><div><h2>'+t+'</h2>'+(p?'<p>'+p+'</p>':'')+'</div>'+(href?'<span class="arr">›</span>':'')+'</a>';
 const gh=(top,title,sub,left)=>'<div class="ghead'+(left?' left':'')+'"><span class="gt">'+top+'</span><h1>'+title+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div>';
 const ICON={
@@ -821,6 +830,17 @@ function loadNews(){fetch(NEWS_FILE,{cache:'no-store'}).then(r=>r.ok?r.json():nu
   row.innerHTML=d.items.slice(0,10).map(n=>'<a class="news" href="'+esc(n.url)+'" target="_blank" rel="noopener"><div class="pic" style="background:var(--gray)">'+(n.thumb?'<img src="'+esc(n.thumb)+'" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="'+esc(n.img||'')+'" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=\'\';this.nextSibling&&this.nextSibling.remove()}else this.remove()">'+(n.credit?'<span class="ncr">'+esc(n.credit)+'</span>':''):(n.img?'<img src="'+esc(n.img)+'" alt="" loading="lazy" onerror="this.remove()">':''))+'</div><small>'+esc(n.tag||'')+' · '+esc((n.date||'').slice(5).replace('-','/'))+'</small><b>'+esc(n.title)+'</b></a>').join('');
   const p=$('#newssec .sh p');if(p)p.textContent='세계 뉴스 AI 요약 · '+esc((d.updated||'').slice(5).replace('-','/'))+' 업데이트';
 }).catch(()=>{})}
+const SHOP={url:'',raised:0,given:[]};
+V.shop=()=>{
+  const goods=[['nami.png','브랜든 캐릭터 스티커','방수 스티커 · 물병·노트북용'],['ic/g-turtle.jpg','거북 아크릴 키링','가방에 달고 다니는 지킴이 표시'],['ic/g-dolphin.jpg','제주 보호종 엽서 세트','돌고래·팔색조·비바리뱀 등'],['ic/g-frog.jpg','남생이 구별법 에코백','빨간 띠 없음 · 등딱지 세 줄']];
+  return {menu:'home',title:'후원 굿즈',back:true,html:
+   gh('후원 굿즈','굿즈를 사면, 남생이를 지켜요','판매 수익 전액을 하천 생태를 지키는 단체에 기부해요')+
+   '<div class="pad"><div class="card shopsum"><small>지금까지 모인 후원금</small><b>'+SHOP.raised.toLocaleString('ko-KR')+'원</b><p class="note" style="margin:4px 0 0">'+(SHOP.given.length?SHOP.given.map(g=>esc(g)).join('<br>'):'아직 첫 기부 전이에요. 전달하면 날짜와 영수증을 이곳에 올려요.')+'</p></div>'+
+   (SHOP.url?'<a class="btn dark w" href="'+esc(SHOP.url)+'" target="_blank" rel="noopener" style="margin-top:12px">굿즈샵 가기 ›</a>':'<span class="btn w" style="margin-top:12px;opacity:.6;pointer-events:none">굿즈샵 준비 중이에요</span>')+'</div>'+
+   '<section class="sec">'+sh('준비 중인 굿즈','디자인은 Brandon이 직접 해요')+'<div class="pad" style="margin-top:12px"><div class="gds">'+goods.map(g=>'<div class="gd"><img src="'+g[0]+'" alt=""><b>'+g[1]+'</b><small>'+g[2]+'</small><span class="badge">디자인 예시</span></div>').join('')+'</div></div></section>'+
+   '<section class="sec">'+sh('후원금은 이렇게 쓰여요')+'<div class="pad" style="margin-top:12px"><ol class="steps"><li><b>굿즈를 사요</b><p>제작과 배송은 굿즈 플랫폼이 맡아요.</p></li><li><b>수익금을 모아요</b><p>판매가에서 제작비·플랫폼 수수료·세금을 뺀 금액이에요.</p></li><li><b>전액 기부해요</b><p>기부처: 북부환경정의 중랑천사람들 (단체와 협의 중). 전달 날짜·금액·영수증을 이 화면에 공개해요.</p></li></ol></div></section>'+
+   '<p class="note pad" style="margin:14px 18px 0">굿즈 판매와 결제는 외부 굿즈 플랫폼에서 이루어지며, 이 앱은 결제 정보를 받지 않아요.</p>'+FOOT};
+};
 V.news=()=>{
   const card=n=>'<a class="nb" href="'+esc(n.url)+'" target="_blank" rel="noopener"><span class="nbp">'+
     (n.thumb?'<img src="'+esc(n.thumb)+'" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="'+esc(n.img||'')+'" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=\'\';var c=this.parentNode.querySelector(\'.ncr\');c&&c.remove()}else this.remove()">'+(n.credit?'<span class="ncr">'+esc(n.credit)+'</span>':''):(n.img?'<img src="'+esc(n.img)+'" alt="" loading="lazy">':''))+
@@ -862,8 +882,9 @@ V.home=()=>{
    '</div><div class="bctl"><button type="button" id="bp" aria-label="일시정지">❚❚</button><span id="bn">1 / '+SL.length+'</span><button type="button" id="bx" aria-label="다음">+</button></div>'+
   '<div class="bthumb" id="brel">'+relRow(0)+'</div></div>'+
   '<div class="circles"><a href="#/ai"><span class="c dk">'+ICON.cam+'</span>판별하기</a><a href="#/dex"><span class="c yl">'+ICON.book+'</span>도감</a><a href="#/news"><span class="c" style="background:#FFE8EC;color:#E5484D">'+ICON.news+'</span>최신 소식</a><a href="#/gallery"><span class="c">'+ICON.pic+'</span>사진관</a><a href="#/report"><span class="c">'+ICON.mail+'</span>제보하기</a><a href="#/note"><span class="c">'+ICON.star+'</span>미션</a><a href="#/map"><span class="c">'+ICON.map+'</span>지도</a><a href="#/compare"><span class="c">'+ICON.vs+'</span>닮은꼴 비교</a><a href="#/about"><span class="c">'+ICON.news+'</span>소개</a></div>'+
-  '<section class="sec">'+sh('함께 지켜요','이번 달 할 일과 꼭 지킬 약속')+'<div class="pins"><a class="pin" href="#/report"><span class="pi" style="background:#EEEBFF;color:var(--deep)">'+ICON.star+'</span><span><small>이달의 미션</small><b>'+esc(mission().t)+(missionDone()?' ✓':'')+'</b></span><span class="arr">›</span></a>'+
-   '<a class="pin warn" href="#/dex/slider"><span class="pi"><img src="'+(thumbSrc('slider')||'b1.jpg')+'" alt=""></span><span><small>꼭 지켜 주세요</small><b>키우던 거북, 자연에 풀어 주지 마세요</b><em>방생은 남생이의 살 곳을 빼앗아요</em></span><span class="arr">›</span></a></div></section>'+
+  '<section class="sec">'+sh('함께 지켜요','이번 달 할 일, 꼭 지킬 약속, 후원')+'<div class="pins"><a class="pin" href="#/report"><span class="pi" style="background:#EEEBFF;color:var(--deep)">'+ICON.star+'</span><span><small>이달의 미션</small><b>'+esc(mission().t)+(missionDone()?' ✓':'')+'</b></span><span class="arr">›</span></a>'+
+   '<a class="pin warn" href="#/dex/slider"><span class="pi"><img src="'+(thumbSrc('slider')||'b1.jpg')+'" alt=""></span><span><small>꼭 지켜 주세요</small><b>키우던 거북, 자연에 풀어 주지 마세요</b><em>방생은 남생이의 살 곳을 빼앗아요</em></span><span class="arr">›</span></a>'+
+   '<a class="pin" href="#/shop" style="background:#FFF6E5"><span class="pi"><img src="nami.png" alt=""></span><span><small style="color:#B7791F">후원 굿즈</small><b>굿즈를 사면, 남생이를 지켜요</b><em>판매 수익 전액 기부</em></span><span class="arr">›</span></a></div></section>'+
   
   '<section class="sec">'+sh('최근 본 생물','','#/dex')+
    (rec.length?'<div class="hs">'+rec.map(k=>'<a class="hist" href="#/dex/'+k+'"><span class="th" style="overflow:hidden">'+thumb(k)+'</span><span><b>'+SP[k].name+'</b><small>'+SP[k].sci+'</small><span class="badge'+(SP[k].kind==='외래'?' red':'')+'">'+SP[k].kind+'</span></span></a>').join('')+'</div>':'<p class="note pad" style="margin:10px 18px 0">아직 본 생물이 없어요. 도감이나 판별을 시작해 보세요.</p>')+'</section>'+
@@ -1328,7 +1349,7 @@ let curV=null;
 function openDrawer(){
   if($('#drawer'))return;
   const main=[['#/home','홈'],['#/ai','AI 판별'],['#/dex','도감'],['#/gallery','사진관'],['#/note','내 수첩'],['#/news','게시판'],['#/about','소개']];
-  const more=[['#/report','제보하기'],['#/map','제보 지도'],['#/compare','닮은꼴 비교'],['#/test','나는 어떤 지킴이? 테스트'],['#/privacy','개인정보 안내']];
+  const more=[['#/shop','후원 굿즈'],['#/report','제보하기'],['#/map','제보 지도'],['#/compare','닮은꼴 비교'],['#/test','나는 어떤 지킴이? 테스트'],['#/privacy','개인정보 안내']];
   const cur=(location.hash||'#/home').split('/').slice(0,2).join('/');
   const d=document.createElement('div');d.id='drawer';
   d.innerHTML='<div class="dw" role="dialog" aria-label="전체 메뉴"><div class="dwh"><b>전체 메뉴</b><button type="button" class="dwx" aria-label="닫기">×</button></div>'+

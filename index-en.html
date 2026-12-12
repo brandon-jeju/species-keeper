@@ -66,6 +66,15 @@ a{color:inherit}
 .dwm.sub a{font-size:15px;font-weight:600;color:#444;padding:11px 22px}
 .dws{margin:12px 22px 2px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;font-weight:800;color:var(--sub)}
 .dwlang{display:inline-block;margin:16px 22px 0;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:700;text-decoration:none;color:#333}
+.shopsum{text-align:center;background:linear-gradient(160deg,#FFF0F8,#EEEBFF)}
+.shopsum small{display:block;font-size:12.5px;font-weight:800;color:var(--deep)}
+.shopsum b{display:block;font-size:30px;margin-top:4px;letter-spacing:-.02em}
+.gds{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gd{border:1px solid var(--line);border-radius:16px;padding:10px;display:flex;flex-direction:column;gap:3px}
+.gd img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#F7F2E8;margin-bottom:4px}
+.gd b{font-size:14px}.gd small{font-size:12px;color:var(--sub)}.gd .badge{align-self:flex-start;margin-top:4px}
+.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px}
+.steps b{font-size:15px}.steps p{margin:2px 0 0;font-size:13.5px;color:var(--sub)}
 /* Main menu */
 .menu{display:flex;gap:12px;padding:0 13px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;background:#fff}
 .menu a{flex:none;text-decoration:none;font-size:15px;color:#444;padding:10px 0 11px;border-bottom:3px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:3px}
@@ -768,7 +777,7 @@ const checkAll=()=>{if(S.dexOpen&&Object.keys(S.dexOpen).length>=10)award('schol
 const toast=(t,b,fn)=>{$('#toastTxt').textContent=t;$('#toastBtn').textContent=b;$('#toast').hidden=false;$('#toastBtn').onclick=()=>{$('#toast').hidden=true;fn&&fn()};clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').hidden=true,7000)};
 
 /* 공통 조각 */
-const FOOT='<footer class="ft"><b>Brandon’s Species Keeper</b>A non-profit citizen-science app protecting endangered species with citizens—from the turtles of Jungnangcheon to the wildlife of Jeju. Made by Brandon, together with partner groups including Northern Environmental Justice – Jungnangcheon People.<nav><a href="index.html">한국어 버전</a><a href="#/gallery">Photo credits & licences</a><a href="#/privacy">Privacy</a><a href="#/about">About & contact</a></nav>No login needed; your records stay on this phone only.</footer>';
+const FOOT='<footer class="ft"><b>Brandon’s Species Keeper</b>A non-profit citizen-science app protecting endangered species with citizens—from the turtles of Jungnangcheon to the wildlife of Jeju. Made by Brandon, together with partner groups including Northern Environmental Justice – Jungnangcheon People.<nav><a href="index.html">한국어 버전</a><a href="#/gallery">Photo credits & licences</a><a href="#/privacy">Privacy</a><a href="#/shop">Support goods</a><a href="#/about">About & contact</a></nav>No login needed; your records stay on this phone only.</footer>';
 const sh=(t,p,href)=>'<a class="sh" '+(href?'href="'+href+'"':'')+'><div><h2>'+t+'</h2>'+(p?'<p>'+p+'</p>':'')+'</div>'+(href?'<span class="arr">›</span>':'')+'</a>';
 const gh=(top,title,sub,left)=>'<div class="ghead'+(left?' left':'')+'"><span class="gt">'+top+'</span><h1>'+title+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div>';
 const ICON={
@@ -814,6 +823,17 @@ function loadNews(){fetch(NEWS_FILE,{cache:'no-store'}).then(r=>r.ok?r.json():nu
   row.innerHTML=d.items.slice(0,10).map(n=>'<a class="news" href="'+esc(n.url)+'" target="_blank" rel="noopener"><div class="pic" style="background:var(--gray)">'+(n.thumb?'<img src="'+esc(n.thumb)+'" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="'+esc(n.img||'')+'" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=\'\';this.nextSibling&&this.nextSibling.remove()}else this.remove()">'+(n.credit?'<span class="ncr">'+esc(n.credit)+'</span>':''):(n.img?'<img src="'+esc(n.img)+'" alt="" loading="lazy" onerror="this.remove()">':''))+'</div><small>'+esc(n.tag||'')+' · '+esc((n.date||'').slice(5).replace('-','/'))+'</small><b>'+esc(n.title)+'</b></a>').join('');
   const p=$('#newssec .sh p');if(p)p.textContent='World news · AI summary · updated '+esc((d.updated||'').slice(5).replace('-','/'));
 }).catch(()=>{})}
+const SHOP={url:'',raised:0,given:[]};
+V.shop=()=>{
+  const goods=[['nami.png','Brandon character stickers','Waterproof · for bottles & laptops'],['ic/g-turtle.jpg','Turtle acrylic keyring','A keeper badge for your bag'],['ic/g-dolphin.jpg','Jeju protected species postcards','Dolphin, fairy pitta, Bibari snake & more'],['ic/g-frog.jpg','“How to spot a Reeves’ turtle” tote','No red stripe · three shell ridges']];
+  return {menu:'home',title:'Support goods',back:true,html:
+   gh('Support goods','Buy goods, protect Reeves’ turtles','All sales proceeds go to a group protecting stream ecology')+
+   '<div class="pad"><div class="card shopsum"><small>Raised so far</small><b>'+SHOP.raised.toLocaleString('en-US')+' KRW</b><p class="note" style="margin:4px 0 0">'+(SHOP.given.length?SHOP.given.map(g=>esc(g)).join('<br>'):'No donation yet. Each transfer’s date and receipt will be posted here.')+'</p></div>'+
+   (SHOP.url?'<a class="btn dark w" href="'+esc(SHOP.url)+'" target="_blank" rel="noopener" style="margin-top:12px">Go to the goods shop ›</a>':'<span class="btn w" style="margin-top:12px;opacity:.6;pointer-events:none">Goods shop coming soon</span>')+'</div>'+
+   '<section class="sec">'+sh('Goods in the works','Designed by Brandon')+'<div class="pad" style="margin-top:12px"><div class="gds">'+goods.map(g=>'<div class="gd"><img src="'+g[0]+'" alt=""><b>'+g[1]+'</b><small>'+g[2]+'</small><span class="badge">Design sample</span></div>').join('')+'</div></div></section>'+
+   '<section class="sec">'+sh('How the money is used')+'<div class="pad" style="margin-top:12px"><ol class="steps"><li><b>You buy goods</b><p>A goods platform handles production and shipping.</p></li><li><b>We collect the proceeds</b><p>Sale price minus production cost, platform fees and tax.</p></li><li><b>We donate it all</b><p>Recipient: Northern Environmental Justice – Jungnangcheon People (in discussion). Dates, amounts and receipts are posted on this page.</p></li></ol></div></section>'+
+   '<p class="note pad" style="margin:14px 18px 0">Sales and payment happen on an outside goods platform; this app never collects payment details.</p>'+FOOT};
+};
 V.news=()=>{
   const card=n=>'<a class="nb" href="'+esc(n.url)+'" target="_blank" rel="noopener"><span class="nbp">'+
     (n.thumb?'<img src="'+esc(n.thumb)+'" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="'+esc(n.img||'')+'" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=\'\';var c=this.parentNode.querySelector(\'.ncr\');c&&c.remove()}else this.remove()">'+(n.credit?'<span class="ncr">'+esc(n.credit)+'</span>':''):(n.img?'<img src="'+esc(n.img)+'" alt="" loading="lazy">':''))+
@@ -855,8 +875,9 @@ V.home=()=>{
    '</div><div class="bctl"><button type="button" id="bp" aria-label="Pause">❚❚</button><span id="bn">1 / '+SL.length+'</span><button type="button" id="bx" aria-label="Next">+</button></div>'+
   '<div class="bthumb" id="brel">'+relRow(0)+'</div></div>'+
   '<div class="circles"><a href="#/ai"><span class="c dk">'+ICON.cam+'</span>Identify</a><a href="#/dex"><span class="c yl">'+ICON.book+'</span>Guide</a><a href="#/news"><span class="c" style="background:#FFE8EC;color:#E5484D">'+ICON.news+'</span>News</a><a href="#/gallery"><span class="c">'+ICON.pic+'</span>Gallery</a><a href="#/report"><span class="c">'+ICON.mail+'</span>Report</a><a href="#/note"><span class="c">'+ICON.star+'</span>Missions</a><a href="#/map"><span class="c">'+ICON.map+'</span>Map</a><a href="#/compare"><span class="c">'+ICON.vs+'</span>Look-alikes</a><a href="#/about"><span class="c">'+ICON.news+'</span>About</a></div>'+
-  '<section class="sec">'+sh('Let’s protect together','This month’s task and one promise to keep')+'<div class="pins"><a class="pin" href="#/report"><span class="pi" style="background:#EEEBFF;color:var(--deep)">'+ICON.star+'</span><span><small>This month’s mission</small><b>'+esc(mission().t)+(missionDone()?' ✓':'')+'</b></span><span class="arr">›</span></a>'+
-   '<a class="pin warn" href="#/dex/slider"><span class="pi"><img src="'+(thumbSrc('slider')||'b1.jpg')+'" alt=""></span><span><small>Please remember</small><b>Never release pet turtles into the wild</b><em>Released pets take Reeves’ turtles’ homes</em></span><span class="arr">›</span></a></div></section>'+
+  '<section class="sec">'+sh('Let’s protect together','This month’s task, a promise, and support')+'<div class="pins"><a class="pin" href="#/report"><span class="pi" style="background:#EEEBFF;color:var(--deep)">'+ICON.star+'</span><span><small>This month’s mission</small><b>'+esc(mission().t)+(missionDone()?' ✓':'')+'</b></span><span class="arr">›</span></a>'+
+   '<a class="pin warn" href="#/dex/slider"><span class="pi"><img src="'+(thumbSrc('slider')||'b1.jpg')+'" alt=""></span><span><small>Please remember</small><b>Never release pet turtles into the wild</b><em>Released pets take Reeves’ turtles’ homes</em></span><span class="arr">›</span></a>'+
+   '<a class="pin" href="#/shop" style="background:#FFF6E5"><span class="pi"><img src="nami.png" alt=""></span><span><small style="color:#B7791F">Support goods</small><b>Buy goods, protect Reeves’ turtles</b><em>All proceeds donated</em></span><span class="arr">›</span></a></div></section>'+
   
   '<section class="sec">'+sh('Recently viewed','','#/dex')+
    (rec.length?'<div class="hs">'+rec.map(k=>'<a class="hist" href="#/dex/'+k+'"><span class="th" style="overflow:hidden">'+thumb(k)+'</span><span><b>'+SP[k].name+'</b><small>'+SP[k].sci+'</small><span class="badge'+(SP[k].kind==='Invasive'?' red':'')+'">'+SP[k].kind+'</span></span></a>').join('')+'</div>':'<p class="note pad" style="margin:10px 18px 0">Nothing viewed yet. Start with the guide or ID.</p>')+'</section>'+
@@ -1321,7 +1342,7 @@ let curV=null;
 function openDrawer(){
   if($('#drawer'))return;
   const main=[['#/home','Home'],['#/ai','AI ID'],['#/dex','Guide'],['#/gallery','Gallery'],['#/note','My notebook'],['#/news','News'],['#/about','About']];
-  const more=[['#/report','Report'],['#/map','Report map'],['#/compare','Look-alike compare'],['#/test','Which keeper are you? Test'],['#/privacy','Privacy']];
+  const more=[['#/shop','Support goods'],['#/report','Report'],['#/map','Report map'],['#/compare','Look-alikes'],['#/test','나는 어떤 지킴이? 테스트'],['#/privacy','Privacy']];
   const cur=(location.hash||'#/home').split('/').slice(0,2).join('/');
   const d=document.createElement('div');d.id='drawer';
   d.innerHTML='<div class="dw" role="dialog" aria-label="All menu"><div class="dwh"><b>Menu</b><button type="button" class="dwx" aria-label="Close">×</button></div>'+
