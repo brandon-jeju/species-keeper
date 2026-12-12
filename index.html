@@ -54,8 +54,8 @@ a{color:inherit}
 .ib svg{width:26px;height:26px}
 .ib .dot{position:absolute;top:6px;right:2px;background:var(--yel);color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:0 6px;line-height:17px}
 /* 메인 메뉴 */
-.menu{display:flex;gap:15px;padding:0 14px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;background:#fff}
-.menu a{flex:none;text-decoration:none;font-size:16px;color:#444;padding:10px 0 11px;border-bottom:3px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:3px}
+.menu{display:flex;gap:12px;padding:0 13px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;background:#fff}
+.menu a{flex:none;text-decoration:none;font-size:15px;color:#444;padding:10px 0 11px;border-bottom:3px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:3px}
 .menu a.on{font-weight:800;color:var(--ink);border-color:var(--ink)}
 .menu a svg{width:16px;height:16px}
 main{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
@@ -423,6 +423,7 @@ input[type=file]{font-size:14px}
     <a href="#/gallery" data-m="gallery">사진관</a>
     <a href="#/note" data-m="note">내 수첩</a>
     <a href="#/news" data-m="news">게시판</a>
+    <a href="#/about" data-m="about">소개</a>
   </nav>
   <main id="main"><div id="view" class="view"></div></main>
   <input type="file" id="gpick" accept="image/*" hidden><button class="fab" id="fab" type="button" aria-label="스마트 렌즈 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
@@ -1081,7 +1082,7 @@ V.test=()=>{const i=tAns.length;
   return {menu:'home',title:'지킴이 테스트',back:true,html:gh('질문 '+(i+1)+' / '+TQ.length,TQ[i][0],'')+'<div class="pad" style="display:grid;gap:10px">'+TQ[i][1].map((o,j)=>'<button class="btn w" type="button" data-t="'+j+'">'+o+'</button>').join('')+'</div>'+FOOT,
    after(){document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tAns.push(+b.dataset.t);render(true)})}};
 };
-V.about=()=>({menu:'home',title:'단체 소개',back:true,html:gh('함께하는 곳','중랑천 시민단체','대표 이정숙')+
+V.about=()=>({menu:'about',title:'단체 소개',html:gh('함께하는 곳','중랑천 시민단체','대표 이정숙')+
  '<div class="pad"><div class="card"><p style="margin:0">중랑천의 하천 거북을 지켜보고 보호하는 시민단체예요. (단체 소개 글과 연락처는 단체에서 받아 넣을 자리예요.)</p></div></div>'+
  '<section class="sec">'+sh('이 앱을 만든 사람','제주에서 자란 Brandon의 성장 이야기')+
  '<div class="pad" style="margin-top:12px"><div class="maker"><img src="nami.png" alt="브랜든"><div class="bb">안녕! 나는 <b>브랜든</b>이야. 제주에서 자란 내가 어떻게 서울 중랑천의 남생이를 지키게 됐는지 들려줄게!</div></div>'+
