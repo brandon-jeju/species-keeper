@@ -7,7 +7,9 @@
    "title": "제주항에 어린 큰돌고래가 찾아왔어요 — 해경 \"배 조심, 먹이 주지 마세요\"",
    "img": "inat/dolphin-5.jpg",
    "url": "https://www.khan.co.kr/en/article/202612091709007",
-   "src": "경향신문"
+   "src": "경향신문",
+   "thumb": "https://img.khan.co.kr/news/2026/12/09/news-p.v1.20261209.7f10fc0506504a22b20a1fbcaa6e769a_P1.gif",
+   "credit": "사진: 제주해양경찰서 제공 · 경향신문"
   },
   {
    "date": "2026-12-03",
@@ -23,7 +25,9 @@
    "title": "드론 조사로 제주 앞바다 돌고래 약 160마리 한꺼번에 포착",
    "img": "inat/dolphin-4.jpg",
    "url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2026/11/30/drone-survey-spots-some-160-dolphins-off-south-koreas-jeju-island",
-   "src": "The Star"
+   "src": "The Star",
+   "thumb": "https://apicms.thestar.com.my/uploads/images/2026/11/30/4239365.jpg",
+   "credit": "사진: 다큐제주 · The Star"
   },
   {
    "date": "2026-11-26",
@@ -47,7 +51,9 @@
    "title": "바닷가에 방생된 붉은귀거북 — 민물거북이라 결국 폐사",
    "img": "inat/slider-6.jpg",
    "url": "https://v.daum.net/v/20260710142812309",
-   "src": "뉴스펭귄"
+   "src": "뉴스펭귄",
+   "thumb": "https://img1.daumcdn.net/thumb/S1200x630/?fname=https://t1.daumcdn.net/news/202607/10/552812-jEhW40C/20260710142814716ajah.jpg",
+   "credit": "사진: 제보자 제공 · 뉴스펭귄"
   }
  ]
 }

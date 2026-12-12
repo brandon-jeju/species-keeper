@@ -178,6 +178,7 @@ footer.ft a{text-decoration:none;color:#555}
 .news{flex:0 0 26.5%;max-width:150px;scroll-snap-align:start;text-decoration:none;color:var(--ink)}
 .news .pic{aspect-ratio:1;border-radius:14px;border-radius:16px;display:grid;place-items:center;overflow:hidden;position:relative}
 .news .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.news .pic .ncr{position:absolute;left:0;right:0;bottom:0;padding:10px 6px 4px;font-size:9px;line-height:1.2;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.6));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .news small{display:block;color:var(--sub);margin:7px 0 1px 2px;font-size:11px}
 .news b{display:block;font-size:13px;letter-spacing:-.02em;padding:0 2px;line-height:1.35}
 /* AI ID */
@@ -773,7 +774,7 @@ const DECO=()=>{const m=new Date().getMonth()+1,dd=new Date().getDate();
 const NEWS_FILE='news-en.json';
 function loadNews(){fetch(NEWS_FILE,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
   const row=$('#newsrow');if(!row||!d||!d.items||!d.items.length)return;
-  row.innerHTML=d.items.slice(0,10).map(n=>'<a class="news" href="'+esc(n.url)+'" target="_blank" rel="noopener"><div class="pic" style="background:var(--gray)">'+(n.img?'<img src="'+esc(n.img)+'" alt="" loading="lazy" onerror="this.remove()">':'')+'</div><small>'+esc(n.tag||'')+' · '+esc((n.date||'').slice(5).replace('-','/'))+'</small><b>'+esc(n.title)+'</b></a>').join('');
+  row.innerHTML=d.items.slice(0,10).map(n=>'<a class="news" href="'+esc(n.url)+'" target="_blank" rel="noopener"><div class="pic" style="background:var(--gray)">'+(n.thumb?'<img src="'+esc(n.thumb)+'" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="'+esc(n.img||'')+'" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=\'\';this.nextSibling&&this.nextSibling.remove()}else this.remove()">'+(n.credit?'<span class="ncr">'+esc(n.credit)+'</span>':''):(n.img?'<img src="'+esc(n.img)+'" alt="" loading="lazy" onerror="this.remove()">':''))+'</div><small>'+esc(n.tag||'')+' · '+esc((n.date||'').slice(5).replace('-','/'))+'</small><b>'+esc(n.title)+'</b></a>').join('');
   const p=$('#newssec .sh p');if(p)p.textContent='World news · AI summary · updated '+esc((d.updated||'').slice(5).replace('-','/'));
 }).catch(()=>{})}
 V.home=()=>{
