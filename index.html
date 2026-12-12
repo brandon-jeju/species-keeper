@@ -54,8 +54,8 @@ a{color:inherit}
 .ib svg{width:26px;height:26px}
 .ib .dot{position:absolute;top:6px;right:2px;background:var(--yel);color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:0 6px;line-height:17px}
 /* 메인 메뉴 */
-.menu{display:flex;gap:26px;padding:0 18px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;background:#fff}
-.menu a{flex:none;text-decoration:none;font-size:17.5px;color:#444;padding:10px 0 11px;border-bottom:3px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:3px}
+.menu{display:flex;gap:15px;padding:0 14px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;background:#fff}
+.menu a{flex:none;text-decoration:none;font-size:16px;color:#444;padding:10px 0 11px;border-bottom:3px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:3px}
 .menu a.on{font-weight:800;color:var(--ink);border-color:var(--ink)}
 .menu a svg{width:16px;height:16px}
 main{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
@@ -422,6 +422,7 @@ input[type=file]{font-size:14px}
     <a href="#/dex" data-m="dex">도감</a>
     <a href="#/gallery" data-m="gallery">사진관</a>
     <a href="#/note" data-m="note">내 수첩</a>
+    <a href="#/news" data-m="news">게시판</a>
   </nav>
   <main id="main"><div id="view" class="view"></div></main>
   <input type="file" id="gpick" accept="image/*" hidden><button class="fab" id="fab" type="button" aria-label="스마트 렌즈 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
@@ -811,8 +812,8 @@ V.news=()=>{
     (n.thumb?'<img src="'+esc(n.thumb)+'" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="'+esc(n.img||'')+'" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=\'\';var c=this.parentNode.querySelector(\'.ncr\');c&&c.remove()}else this.remove()">'+(n.credit?'<span class="ncr">'+esc(n.credit)+'</span>':''):(n.img?'<img src="'+esc(n.img)+'" alt="" loading="lazy">':''))+
     '</span><span class="nbt"><small><span class="badge">'+esc(n.tag||'')+'</span> '+esc(n.date||'')+'</small><b>'+esc(n.title)+'</b><em>'+esc(n.src||'')+' · 원문 보기 ›</em></span></a>';
   const list=NEWS.length?NEWS.map(card).join(''):'<p class="note pad">소식을 불러오는 중이에요…</p>';
-  return {menu:'home',title:'최신 소식',back:true,html:
-    gh('지킴이 소식','최신 소식','서울 하천부터 제주 바다까지 · 세계 뉴스를 AI가 요약해 매일 새벽 업데이트해요')+
+  return {menu:'news',title:'게시판',html:
+    gh('게시판','최신 소식','서울 하천부터 제주 바다까지 · 세계 뉴스를 AI가 요약해 매일 새벽 업데이트해요')+
     '<div class="pad" id="nblist">'+list+'</div>'+
     '<p class="note pad" style="margin:14px 18px 0">제목은 AI가 기사를 읽고 쉬운 말로 다시 쓴 것이에요. 정확한 내용은 원문에서 확인해 주세요. 기사 사진의 저작권은 각 언론사와 사진 제공자에게 있어요.</p>'+FOOT,
     after(){if(!NEWS.length)loadNews()}};

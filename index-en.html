@@ -54,8 +54,8 @@ a{color:inherit}
 .ib svg{width:26px;height:26px}
 .ib .dot{position:absolute;top:6px;right:2px;background:var(--yel);color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:0 6px;line-height:17px}
 /* Main menu */
-.menu{display:flex;gap:26px;padding:0 18px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;background:#fff}
-.menu a{flex:none;text-decoration:none;font-size:17.5px;color:#444;padding:10px 0 11px;border-bottom:3px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:3px}
+.menu{display:flex;gap:15px;padding:0 14px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;background:#fff}
+.menu a{flex:none;text-decoration:none;font-size:16px;color:#444;padding:10px 0 11px;border-bottom:3px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:3px}
 .menu a.on{font-weight:800;color:var(--ink);border-color:var(--ink)}
 .menu a svg{width:16px;height:16px}
 main{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
@@ -422,6 +422,7 @@ input[type=file]{font-size:14px}
     <a href="#/dex" data-m="dex">Guide</a>
     <a href="#/gallery" data-m="gallery">Gallery</a>
     <a href="#/note" data-m="note">My notebook</a>
+    <a href="#/news" data-m="news">News</a>
   </nav>
   <main id="main"><div id="view" class="view"></div></main>
   <input type="file" id="gpick" accept="image/*" hidden><button class="fab" id="fab" type="button" aria-label="Open smart lens"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
@@ -804,8 +805,8 @@ V.news=()=>{
     (n.thumb?'<img src="'+esc(n.thumb)+'" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="'+esc(n.img||'')+'" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=\'\';var c=this.parentNode.querySelector(\'.ncr\');c&&c.remove()}else this.remove()">'+(n.credit?'<span class="ncr">'+esc(n.credit)+'</span>':''):(n.img?'<img src="'+esc(n.img)+'" alt="" loading="lazy">':''))+
     '</span><span class="nbt"><small><span class="badge">'+esc(n.tag||'')+'</span> '+esc(n.date||'')+'</small><b>'+esc(n.title)+'</b><em>'+esc(n.src||'')+' · Read original ›</em></span></a>';
   const list=NEWS.length?NEWS.map(card).join(''):'<p class="note pad">Loading news…</p>';
-  return {menu:'home',title:'Latest news',back:true,html:
-    gh('Keeper news','Latest news','From Seoul streams to the Jeju sea · world news summarized by AI every morning')+
+  return {menu:'news',title:'News board',html:
+    gh('News board','Latest news','From Seoul streams to the Jeju sea · world news summarized by AI every morning')+
     '<div class="pad" id="nblist">'+list+'</div>'+
     '<p class="note pad" style="margin:14px 18px 0">Headlines are rewritten in plain words by AI after reading each article. Please check the original for details. Article photos belong to each news outlet and photo provider.</p>'+FOOT,
     after(){if(!NEWS.length)loadNews()}};
