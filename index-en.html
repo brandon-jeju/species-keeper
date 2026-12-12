@@ -785,7 +785,8 @@ const season=()=>{const m=new Date().getMonth()+1;
 
 /* 스티커 */
 const queue=[];
-const award=k=>{if(S.got[k])return;const d=new Date();S.got[k]=(d.getMonth()+1)+'/'+d.getDate();save();queue.push(ST.find(s=>s.k===k));showNext()};
+const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+const award=k=>{if(S.got[k])return;buzz([20,40,20]);const d=new Date();S.got[k]=(d.getMonth()+1)+'/'+d.getDate();save();queue.push(ST.find(s=>s.k===k));showNext()};
 const showNext=()=>{const m=$('#modal');if(!m.hidden||!queue.length)return;const s=queue.shift();const col=['#E747A5','#7868F6','#F4BC41','#4029A7','#EC6657'];
   m.innerHTML='<div class="confetti">'+Array.from({length:26},(_,i)=>'<i style="left:'+(Math.random()*100)+'%;background:'+col[i%5]+';animation-delay:'+(Math.random()*.5)+'s"></i>').join('')+'</div><div class="pop" role="dialog" aria-label="Sticker earned"><p class="note" style="margin:0">New sticker!</p>'+nami(s.acc,1)+'<h2>'+esc(s.name)+'</h2><p style="margin:0 0 16px">'+esc(s.how)+' ✓</p><button class="btn dark w" type="button" id="ok">Add to notebook</button></div>';
   m.hidden=false;$('#ok').focus();$('#ok').onclick=()=>{m.hidden=true;showNext();renderBar()}};
@@ -892,7 +893,7 @@ V.home=()=>{
     '<div class="bwrap"><div class="banner" id="banner">'+SL.concat(SL,SL).map((s,j)=>'<a class="slide'+(j===SL.length?' on':'')+'" href="'+esc(s.h)+'"'+(s.ext?' target="_blank" rel="noopener"':'')+' aria-hidden="'+(j===SL.length?'false':'true')+'"><span class="sart"'+(s.img?'':' style="background:'+s.bg+'"')+'>'+(s.img?'<img src="'+esc(s.img)+'" alt=""'+(s.fb?' referrerpolicy="no-referrer" data-fb="'+esc(s.fb)+'" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=\'\';var c=this.parentNode.querySelector(\'.bcr\');c&&c.remove()}"':'')+'>'+(s.credit?'<span class="bcr">'+esc(s.credit)+'</span>':'')+s.lab.map(l=>'<span class="lab" style="color:'+l[5]+';left:'+l[1]+'%;top:'+l[2]+'%;font-size:'+l[3]+'cqw;transform:translate(-50%,-50%) rotate('+l[4]+'deg)">'+l[0]+'</span>').join(''):nami(s.acc).replace('<div class="nm"','<div class="nm" style="width:46%;margin:3% auto 0"'))+'</span><span class="cap"><span class="ctag">'+esc(s.tag)+'</span><b>'+esc(s.t)+'</b><small>'+esc(s.p)+'</small></span></a>').join('')+
    '</div><div class="bctl"><button type="button" id="bp" aria-label="Pause">❚❚</button><span id="bn">1 / '+SL.length+'</span><button type="button" id="bx" aria-label="Next">+</button></div>'+
   '<div class="bthumb" id="brel">'+relRow(0)+'</div></div>'+
-  '<div class="circles"><a href="#/ai"><span class="c dk">'+ICON.cam+'</span>Identify</a><a href="#/dex"><span class="c yl">'+ICON.book+'</span>Guide</a><a href="#/news"><span class="c" style="background:#FFE8EC;color:#E5484D">'+ICON.news+'</span>News</a><a href="#/gallery"><span class="c">'+ICON.pic+'</span>Gallery</a><a href="#/report"><span class="c">'+ICON.mail+'</span>Report</a><a href="#/note"><span class="c">'+ICON.star+'</span>Missions</a><a href="#/map"><span class="c">'+ICON.map+'</span>Map</a><a href="#/compare"><span class="c">'+ICON.vs+'</span>Look-alikes</a><a href="#/about"><span class="c">'+ICON.news+'</span>About</a></div>'+
+  '<div class="circles"><a href="#/ai"><span class="c dk">'+ICON.cam+'</span>Identify</a><a href="#/dex"><span class="c yl">'+ICON.book+'</span>Guide</a><a href="#/report"><span class="c">'+ICON.mail+'</span>Report</a><a href="#/note"><span class="c">'+ICON.star+'</span>Missions</a><a href="#/map"><span class="c">'+ICON.map+'</span>Map</a><a href="#/compare"><span class="c">'+ICON.vs+'</span>Look-alikes</a></div>'+
   '<div class="pins" style="margin-top:22px"><a class="pin warn" href="#/dex/slider"><span class="pi"><img src="'+(thumbSrc('slider')||'b1.jpg')+'" alt=""></span><span><small>Please remember</small><b>Never release pet turtles into the wild</b><em>Released pets take Reeves’ turtles’ homes</em></span><span class="arr">›</span></a></div>'+
   '<section class="sec" id="newssec">'+sh('This month’s keeper news','From Seoul’s streams to Jeju’s sea','#/news')+
    '<div class="hs" id="newsrow">'+news.map(n=>'<a class="news" href="'+n[3]+'"><div class="pic" style="background:var(--gray)">'+(n[2]?'<img src="'+n[2]+'" alt="" loading="lazy" onerror="this.remove()">':'')+'</div><small>'+n[0]+'</small><b>'+n[1]+'</b></a>').join('')+'</div></section>'+
@@ -954,7 +955,7 @@ V.ai=()=>{
     quiz(0);
     $('#deck').onclick=e=>{const c=e.target.closest('.tcard');if(!c)return;
       if(document.querySelector('.tcard.flip')){if(!c.classList.contains('flip'))c.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:250});return}
-      S.cards=(S.cards||0)+1;save();c.classList.add('flip');document.querySelectorAll('.tcard').forEach(x=>{if(x!==c)x.classList.add('dim')});$('#hint').textContent='You got a new fact! Cards drawn so far: '+S.cards+'.';$('#redeal').hidden=false};
+      S.cards=(S.cards||0)+1;save();buzz(30);c.classList.add('flip');document.querySelectorAll('.tcard').forEach(x=>{if(x!==c)x.classList.add('dim')});$('#hint').textContent='You got a new fact! Cards drawn so far: '+S.cards+'.';$('#redeal').hidden=false};
     document.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{cardF=b.dataset.cf;render(true);setTimeout(()=>{const d=$('#deck');if(d)d.scrollIntoView({block:'center'})},30)});
     $('#shuffle').onclick=()=>{const y=$('#deck').getBoundingClientRect().top+window.scrollY;render(true);setTimeout(()=>{const d=$('#deck');if(d)d.scrollIntoView({block:'center'})},30)};
   }};
@@ -982,7 +983,7 @@ const quiz=i=>{
     if(a==='y'){const k=G[2][i][1];qGroup=null;return result(k)}
     if(i+1<N)return quiz(i+1);qGroup=null;result('unknown')};
 };
-const result=k=>{lastResult=k;S.checks.push({k,t:Date.now()});if(SP[k])S.seen[k]=1;save();award('first');if(k==='namsaengi')award('found');location.hash='#/result'};
+const result=k=>{lastResult=k;buzz(25);S.checks.push({k,t:Date.now()});if(SP[k])S.seen[k]=1;save();award('first');if(k==='namsaengi')award('found');location.hash='#/result'};
 V.result=()=>{
   const k=lastResult||'unknown',sp=SP[k];
   const jeju=sp&&KIND[k]&&KIND[k].includes('Jeju');
