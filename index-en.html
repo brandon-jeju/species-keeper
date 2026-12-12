@@ -1037,7 +1037,7 @@ V.compare=()=>({menu:'dex',title:'Compare look-alikes',back:true,html:
   '<tr><th>If you meet one</th><td>Report, don’t touch</td><td>Report location</td><td>Don’t touch</td><td>photos & reports</td></tr></table></div><div style="margin-top:14px">'+SRC+'</div></div>'+FOOT});
 
 let galF='All';
-const GALG={'All':()=>true,'Reeves’ turtle':k=>k==='namsaengi','Other turtles':k=>k!=='namsaengi'&&!KIND[k].includes('Sea turtles')&&!KIND[k].includes('Jeju'),'Sea turtles':k=>KIND[k].includes('Sea turtles'),'Jeju species':k=>KIND[k].includes('Jeju')};
+const GALG={'All':()=>true,'Reeves’ turtle':k=>k==='namsaengi','Other turtles':k=>k!=='namsaengi'&&!KIND[k].includes('Sea turtles')&&!KIND[k].includes('Jeju'),'Sea turtles':k=>KIND[k].includes('Sea turtles'),'Dolphin':k=>k==='dolphin','Bibari snake':k=>k==='bibari','Fairy pitta':k=>k==='palsaekjo','Grayling':k=>k==='sangulttuk','Dung beetle':k=>k==='aegippul','Stag beetle':k=>k==='dujeom','Digging frog':k=>k==='maengkkong'};
 const galList=()=>{
   if(galF!=='All')return ORDER.filter(GALG[galF]).flatMap(k=>photoList(k).map(p=>({k,p})));
   const T=ORDER.filter(k=>!KIND[k].includes('Jeju')),J=ORDER.filter(k=>KIND[k].includes('Jeju')),mix=[];

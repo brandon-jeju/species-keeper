@@ -1044,7 +1044,7 @@ V.compare=()=>({menu:'dex',title:'닮은 거북 비교',back:true,html:
   '<tr><th>만나면</th><td>제보, 만지지 않기</td><td>위치 제보</td><td>손대지 않기</td><td>사진과 제보</td></tr></table></div><div style="margin-top:14px">'+SRC+'</div></div>'+FOOT});
 
 let galF='전체';
-const GALG={'전체':()=>true,'남생이':k=>k==='namsaengi','다른 거북':k=>k!=='namsaengi'&&!KIND[k].includes('바다거북')&&!KIND[k].includes('제주'),'바다거북':k=>KIND[k].includes('바다거북'),'제주 보호종':k=>KIND[k].includes('제주')};
+const GALG={'전체':()=>true,'남생이':k=>k==='namsaengi','다른 거북':k=>k!=='namsaengi'&&!KIND[k].includes('바다거북')&&!KIND[k].includes('제주'),'바다거북':k=>KIND[k].includes('바다거북'),'돌고래':k=>k==='dolphin','비바리뱀':k=>k==='bibari','팔색조':k=>k==='palsaekjo','산굴뚝나비':k=>k==='sangulttuk','애기뿔소똥구리':k=>k==='aegippul','두점박이사슴벌레':k=>k==='dujeom','맹꽁이':k=>k==='maengkkong'};
 const galList=()=>{
   if(galF!=='전체')return ORDER.filter(GALG[galF]).flatMap(k=>photoList(k).map(p=>({k,p})));
   const T=ORDER.filter(k=>!KIND[k].includes('제주')),J=ORDER.filter(k=>KIND[k].includes('제주')),mix=[];
