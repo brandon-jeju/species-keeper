@@ -775,7 +775,7 @@ const checkAll=()=>{if(S.dexOpen&&Object.keys(S.dexOpen).length>=10)award('schol
 const toast=(t,b,fn)=>{$('#toastTxt').textContent=t;$('#toastBtn').textContent=b;$('#toast').hidden=false;$('#toastBtn').onclick=()=>{$('#toast').hidden=true;fn&&fn()};clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').hidden=true,7000)};
 
 /* 공통 조각 */
-const FOOT='<footer class="ft"><b>Brandon의 보호종 지킴이</b>중랑천 남생이에서 시작해 제주까지, 보호종을 시민과 함께 지키는 비영리 시민과학 앱이에요.<nav><a href="index-en.html">English version</a><a href="#/gallery">사진 출처와 라이선스</a><a href="#/privacy">개인정보 안내</a><a href="#/about">단체 소개·문의</a></nav>로그인 없이 쓰며, 기록은 이 휴대폰에만 저장돼요.</footer>';
+const FOOT='<footer class="ft"><b>Brandon의 보호종 지킴이</b>중랑천 남생이에서 시작해 제주까지, 보호종을 시민과 함께 지키는 비영리 시민과학 앱이에요. Brandon이 만들고, 북부환경정의 중랑천사람들 등 여러 단체와 함께해요.<nav><a href="index-en.html">English version</a><a href="#/gallery">사진 출처와 라이선스</a><a href="#/privacy">개인정보 안내</a><a href="#/about">소개·문의</a></nav>로그인 없이 쓰며, 기록은 이 휴대폰에만 저장돼요.</footer>';
 const sh=(t,p,href)=>'<a class="sh" '+(href?'href="'+href+'"':'')+'><div><h2>'+t+'</h2>'+(p?'<p>'+p+'</p>':'')+'</div>'+(href?'<span class="arr">›</span>':'')+'</a>';
 const gh=(top,title,sub,left)=>'<div class="ghead'+(left?' left':'')+'"><span class="gt">'+top+'</span><h1>'+title+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div>';
 const ICON={
@@ -861,7 +861,7 @@ V.home=()=>{
     '<div class="bwrap"><div class="banner" id="banner">'+SL.concat(SL,SL).map((s,j)=>'<a class="slide'+(j===SL.length?' on':'')+'" href="'+esc(s.h)+'"'+(s.ext?' target="_blank" rel="noopener"':'')+' aria-hidden="'+(j===SL.length?'false':'true')+'"><span class="sart"'+(s.img?'':' style="background:'+s.bg+'"')+'>'+(s.img?'<img src="'+esc(s.img)+'" alt=""'+(s.fb?' referrerpolicy="no-referrer" data-fb="'+esc(s.fb)+'" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=\'\';var c=this.parentNode.querySelector(\'.bcr\');c&&c.remove()}"':'')+'>'+(s.credit?'<span class="bcr">'+esc(s.credit)+'</span>':'')+s.lab.map(l=>'<span class="lab" style="color:'+l[5]+';left:'+l[1]+'%;top:'+l[2]+'%;font-size:'+l[3]+'cqw;transform:translate(-50%,-50%) rotate('+l[4]+'deg)">'+l[0]+'</span>').join(''):nami(s.acc).replace('<div class="nm"','<div class="nm" style="width:46%;margin:3% auto 0"'))+'</span><span class="cap"><span class="ctag">'+esc(s.tag)+'</span><b>'+esc(s.t)+'</b><small>'+esc(s.p)+'</small></span></a>').join('')+
    '</div><div class="bctl"><button type="button" id="bp" aria-label="일시정지">❚❚</button><span id="bn">1 / '+SL.length+'</span><button type="button" id="bx" aria-label="다음">+</button></div>'+
   '<div class="bthumb" id="brel">'+relRow(0)+'</div></div>'+
-  '<div class="circles"><a href="#/ai"><span class="c dk">'+ICON.cam+'</span>판별하기</a><a href="#/dex"><span class="c yl">'+ICON.book+'</span>도감</a><a href="#/news"><span class="c" style="background:#FFE8EC;color:#E5484D">'+ICON.news+'</span>최신 소식</a><a href="#/gallery"><span class="c">'+ICON.pic+'</span>사진관</a><a href="#/report"><span class="c">'+ICON.mail+'</span>제보하기</a><a href="#/note"><span class="c">'+ICON.star+'</span>미션</a><a href="#/map"><span class="c">'+ICON.map+'</span>지도</a><a href="#/compare"><span class="c">'+ICON.vs+'</span>닮은꼴 비교</a><a href="#/about"><span class="c">'+ICON.news+'</span>단체 소식</a></div>'+
+  '<div class="circles"><a href="#/ai"><span class="c dk">'+ICON.cam+'</span>판별하기</a><a href="#/dex"><span class="c yl">'+ICON.book+'</span>도감</a><a href="#/news"><span class="c" style="background:#FFE8EC;color:#E5484D">'+ICON.news+'</span>최신 소식</a><a href="#/gallery"><span class="c">'+ICON.pic+'</span>사진관</a><a href="#/report"><span class="c">'+ICON.mail+'</span>제보하기</a><a href="#/note"><span class="c">'+ICON.star+'</span>미션</a><a href="#/map"><span class="c">'+ICON.map+'</span>지도</a><a href="#/compare"><span class="c">'+ICON.vs+'</span>닮은꼴 비교</a><a href="#/about"><span class="c">'+ICON.news+'</span>소개</a></div>'+
   '<section class="sec">'+sh('함께 지켜요','이번 달 할 일과 꼭 지킬 약속')+'<div class="pins"><a class="pin" href="#/report"><span class="pi" style="background:#EEEBFF;color:var(--deep)">'+ICON.star+'</span><span><small>이달의 미션</small><b>'+esc(mission().t)+(missionDone()?' ✓':'')+'</b></span><span class="arr">›</span></a>'+
    '<a class="pin warn" href="#/dex/slider"><span class="pi"><img src="'+(thumbSrc('slider')||'b1.jpg')+'" alt=""></span><span><small>꼭 지켜 주세요</small><b>키우던 거북, 자연에 풀어 주지 마세요</b><em>방생은 남생이의 살 곳을 빼앗아요</em></span><span class="arr">›</span></a></div></section>'+
   
@@ -1095,13 +1095,12 @@ V.test=()=>{const i=tAns.length;
   return {menu:'home',title:'지킴이 테스트',back:true,html:gh('질문 '+(i+1)+' / '+TQ.length,TQ[i][0],'')+'<div class="pad" style="display:grid;gap:10px">'+TQ[i][1].map((o,j)=>'<button class="btn w" type="button" data-t="'+j+'">'+o+'</button>').join('')+'</div>'+FOOT,
    after(){document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tAns.push(+b.dataset.t);render(true)})}};
 };
-V.about=()=>({menu:'about',title:'단체 소개',html:gh('함께하는 곳','중랑천 시민단체','대표 이정숙')+
- '<div class="pad"><div class="card"><p style="margin:0">중랑천의 하천 거북을 지켜보고 보호하는 시민단체예요. (단체 소개 글과 연락처는 단체에서 받아 넣을 자리예요.)</p></div></div>'+
+V.about=()=>({menu:'about',title:'소개',html:gh('소개','Brandon의 보호종 지킴이','제주에서 자란 Brandon이 만든 시민과학 앱이에요')+
  '<section class="sec">'+sh('이 앱을 만든 사람','제주에서 자란 Brandon의 성장 이야기')+
  '<div class="pad" style="margin-top:12px"><div class="maker"><img src="nami.png" alt="브랜든"><div class="bb">안녕! 나는 <b>브랜든</b>이야. 제주에서 자란 내가 어떻게 서울 중랑천의 남생이를 지키게 됐는지 들려줄게!</div></div>'+
  '<ol class="story">'+
  '<li><span class="em">🌊</span><div><b>섬에서 자란 아이</b><p>Brandon은 바다와 숲으로 둘러싸인 제주에서 자랐어요. 늘 가까이 있던 자연 덕분에 생물과 환경을 공부하고 싶다는 꿈이 생겼죠.</p><p class="note mine">✏️ Brandon이 직접 채울 자리: 제주에서 자연이나 생물에 관심이 생긴 실제 순간 한 가지</p></div></li>'+
- '<li><span class="em">🎬</span><div><b>카메라를 들고 중랑천으로</b><p>그 관심을 따라 Brandon은 남생이 다큐멘터리를 찍으려고 감독님과 함께 서울 중랑천 시민단체를 찾아갔어요. 서울 한복판에 사는 토종 거북은 꼭 담고 싶은 주인공이었죠.</p></div></li>'+
+ '<li><span class="em">🎬</span><div><b>카메라를 들고 중랑천으로</b><p>그 관심을 따라 Brandon은 남생이 다큐멘터리를 찍으려고 감독님과 함께 서울의 시민단체 「북부환경정의 중랑천사람들」을 찾아갔어요. 서울 한복판에 사는 토종 거북은 꼭 담고 싶은 주인공이었죠.</p></div></li>'+
  '<li><span class="em">😮</span><div><b>그런데, 이상한 장면</b><p>산책하던 사람들이 천연기념물 남생이를 보고 “저거 외래종이잖아” 하며 지나가는 거예요. 귀한 토종 거북이 하필 생태계교란종으로 오해받고 있었어요. 게다가 하천을 지켜볼 사람이 부족해서 단체의 관찰 활동도 점점 줄고 있었고요.</p></div></li>'+
  '<li><span class="em">💡</span><div><b>“그럼 모두가 지킴이가 되면 되잖아?”</b><p>단체 사람이 모자라다면, 산책하는 시민 모두가 눈이 되어 주면 돼요. 휴대폰만 있으면 누구나 남생이와 붉은귀거북을 구분하고, 본 것을 바로 단체에 알릴 수 있는 앱. 로그인도 없이, 30초면 끝나게요.</p></div></li>'+
  '<li><span class="em">🛠️</span><div><b>다큐 한 편, 앱 하나</b><p>Brandon은 앱의 기획과 설계, 거북 사진 모으기와 분류, 디자인 결정, 현장 테스트를 맡았어요. 코딩은 AI(Claude)의 도움을 받았다는 것도 숨기지 않아요. 다큐는 사람들에게 남생이를 <b>알리고</b>, 앱은 사람들이 남생이를 <b>지키게</b> 하는 거예요.</p></div></li>'+
@@ -1110,6 +1109,7 @@ V.about=()=>({menu:'about',title:'단체 소개',html:gh('함께하는 곳','중
  '<div class="card" style="margin-top:14px;background:linear-gradient(160deg,#FFF0F8,#EEEBFF)"><b style="font-size:16px">🎬 다큐멘터리 곧 공개</b><p class="note" style="margin:6px 0 0">중랑천 남생이 이야기를 담은 Brandon의 다큐를 이 자리에서 볼 수 있게 될 거예요.</p></div>'+
  '<div class="quote" style="margin:14px 0 0"><div class="who"><img src="nami.png" alt=""><span><b>Brandon의 한마디</b><small>만든 사람</small></span></div><blockquote>(Brandon이 직접 써 넣을 자리예요.)</blockquote></div>'+
  '</div></section>'+
+ '<section class="sec">'+sh('함께하는 단체','여러 단체와 함께해요')+'<div class="pad" style="margin-top:12px"><div class="card"><b style="font-size:16px">북부환경정의 중랑천사람들</b><p class="note" style="margin:6px 0 0">서울 중랑천의 생태를 지켜보고 보호하는 시민단체예요. Brandon의 남생이 다큐와 이 앱을 함께하고 있어요.</p><p class="note mine" style="margin:6px 0 0">(단체 소개 글과 연락처는 단체에서 받아 넣을 자리예요.)</p></div></div></section>'+
  '<p class="note pad" style="margin-top:18px">제보는 앱의 "제보하기"에서 카톡으로 보내 주세요.</p>'+FOOT});
 V.privacy=()=>({menu:'home',title:'개인정보 안내',back:true,html:gh('개인정보 안내','이 앱은 정보를 모으지 않아요','')+'<div class="pad"><ul class="cl"><li>로그인이 없고, 서버에 아무것도 저장하지 않아요.</li><li>스티커와 기록은 이 휴대폰 안에만 저장돼요.</li><li>사진과 제보는 사용자가 직접 카톡으로 보낼 때만 전달돼요.</li><li>앱을 지우면 기록도 함께 지워져요.</li></ul></div>'+FOOT});
 
