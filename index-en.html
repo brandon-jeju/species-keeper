@@ -935,7 +935,7 @@ V.ai=()=>{
   '<div class="ghead"><span class="gt">'+esc(S.nick)+'</span><h1>Learn about protected species with Brandon</h1>'+
    '</div>'+
   '<div class="camcard" id="cam"><h2>Identify from a photo</h2><p class="note" style="margin:4px 0 12px">Don’t approach—zoom in from afar so its features are clear.</p>'+
-   (photoUrl?'<img class="shot" src="'+photoUrl+'" alt="Photo to identify">':'')+
+   (photoUrl?'<img class="shot" src="'+photoUrl+'" alt="Photo to identify"><div id="aiNote"></div>':'')+
    '<button type="button" class="btn grad w" id="openLens" style="margin-top:12px">✦ Turn on smart lens</button><label class="btn w" for="pick" style="margin-top:8px">'+(photoUrl?'Choose another photo':'Choose a photo from album')+'</label><p class="note" style="margin:8px 0 0">The smart lens AI recognizes this app’s 9 protected species and 3 look-alike turtles. If it struggles, use the questions below.</p><input type="file" id="pick" accept="image/*" hidden>'+
    '<div id="quiz"></div></div>'+
     '<section class="sec">'+sh('Ask Brandon','Ask a short question and get an answer')+'<div class="pad">'+'<form class="ask" id="ask" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M19 2.5v3M17.5 4h3" stroke-width="1.5"/></svg><input id="q" placeholder="Ask anything (e.g. What if I see dolphins?)" aria-label="Ask Brandon" autocomplete="off"><button type="submit" aria-label="Ask">›</button></form>'+'</div>'+
@@ -953,7 +953,7 @@ V.ai=()=>{
     document.querySelectorAll('.chips [data-q]').forEach(b=>b.onclick=()=>{$('#q').value=b.dataset.q;ask(b.dataset.q)});
     $('#openLens').onclick=openLens;
     $('#pick').onchange=e=>{setPhoto(e.target.files[0]||null);render(true);setTimeout(()=>$('#cam').scrollIntoView({behavior:'smooth'}),50)};
-    quiz(0);
+    quiz(0);if(photoUrl)checkPhoto();
     $('#deck').onclick=e=>{const c=e.target.closest('.tcard');if(!c)return;
       if(document.querySelector('.tcard.flip')){if(!c.classList.contains('flip'))c.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:250});return}
       S.cards=(S.cards||0)+1;save();buzz(30);c.classList.add('flip');document.querySelectorAll('.tcard').forEach(x=>{if(x!==c)x.classList.add('dim')});$('#hint').textContent='You got a new fact! Cards drawn so far: '+S.cards+'.';$('#redeal').hidden=false};
@@ -969,7 +969,23 @@ const QG=[
  ['ic/g-butterfly.jpg','Butterfly',[['Seen in Hallasan’s high meadows, with brown wings and eyespots?','sangulttuk']]],
  ['ic/g-insect.jpg','Insect',[['Round and black with a horn on the head? (near cow/horse dung)','aegippul'],['Large jaws and two black spots on the back (pronotum)?','dujeom']]],
  ['ic/g-frog.jpg','Frog',[['Round body, short legs, and a ‘maeng-kkong’ call on rainy nights?','maengkkong']]]];
-let qGroup=null;
+let qGroup=null,fromQuiz=false,photoAI=null;
+async function checkPhoto(){
+  const box=$('#aiNote');if(!box||!photoUrl)return;
+  if(photoAI&&photoAI.u===photoUrl)return showAINote(photoAI);
+  box.innerHTML='<p class="note" style="margin:8px 0 0">🤖 AI is looking at your photo…</p>';
+  try{const m=await loadModel();if(!m){box.innerHTML='';return}
+    const img=new Image();img.src=photoUrl;await img.decode();
+    const p=await m.predict(img);p.sort((a,b)=>b.probability-a.probability);
+    photoAI={u:photoUrl,k:keyOf(p[0].className),pc:Math.round(p[0].probability*100)};showAINote(photoAI);
+  }catch(e){box.innerHTML=''}
+}
+function showAINote(a){const box=$('#aiNote');if(!box)return;
+  if(a.k==='none'&&a.pc>=60)box.innerHTML='<div class="card" style="margin:10px 0 0;background:#FFF5DC"><b>🤔 No protected species found in this photo</b><p class="note" style="margin:4px 0 0">It may not be an animal, or the animal is too small. Try again with the animal filling the frame.</p></div>';
+  else if(a.k&&a.k!=='none'&&SP[a.k]&&a.pc>=85)box.innerHTML='<div class="card" style="margin:10px 0 0;background:#F4F2FF"><b>🤖 AI thinks this looks like '+SP[a.k].name+' ('+a.pc+'%)</b><p class="note" style="margin:4px 0 8px">You can double-check with the questions below.</p><button type="button" class="btn dark w" id="aiGo">See result</button></div>';
+  else box.innerHTML='<p class="note" style="margin:8px 0 0">🤖 AI isn’t sure either. Please answer the questions below.</p>';
+  const g=$('#aiGo');if(g)g.onclick=()=>{lastAI={k:a.k,pc:a.pc};fromQuiz=false;result(a.k)};
+}
 const quiz=i=>{
   const box=$('#quiz');
   if(qGroup===null){
@@ -980,8 +996,8 @@ const quiz=i=>{
   box.onclick=e=>{if(e.target.closest('[data-back]')){qGroup=null;return quiz(0)}
     const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
     if(!G[2]){const R={0:'jara',1:'slider',2:'sinensis',3:'namsaengi'};
-      if(a==='y'){qGroup=null;return result(R[i])}if(a==='u'&&(i===1||i===3)){qGroup=null;return result('unknown')}if(i+1<N)return quiz(i+1);qGroup=null;return result('unknown')}
-    if(a==='y'){const k=G[2][i][1];qGroup=null;return result(k)}
+      fromQuiz=true;lastAI=null;if(a==='y'){qGroup=null;return result(R[i])}if(a==='u'&&(i===1||i===3)){qGroup=null;return result('unknown')}if(i+1<N)return quiz(i+1);qGroup=null;return result('unknown')}
+    fromQuiz=true;lastAI=null;if(a==='y'){const k=G[2][i][1];qGroup=null;return result(k)}
     if(i+1<N)return quiz(i+1);qGroup=null;result('unknown')};
 };
 const result=k=>{lastResult=k;buzz(25);S.checks.push({k,t:Date.now()});if(SP[k])S.seen[k]=1;save();award('first');if(k==='namsaengi')award('found');location.hash='#/result'};
@@ -992,9 +1008,10 @@ V.result=()=>{
   const t=k==='namsaengi'?'Likely a Reeves’ turtle!':k==='slider'?'It’s a red-eared slider':k==='sinensis'?'Looks like a Chinese stripe-necked turtle':k==='jara'?'It’s a softshell turtle':jeju?'Looks like a '+sp.name:'Hard to tell';
   const m=k==='namsaengi'?'It’s a Natural Monument. Don’t touch it; take a photo from a distance and report it.':k==='slider'?'It’s a designated invasive species. Don’t catch it; report its location.':k==='sinensis'?'An invasive turtle that looks like a Reeves’ turtle. Please report it with a photo.':k==='jara'?'A native turtle. It can bite, so don’t touch it.':jeju?SUM[k][1]:'Retake the photo so its features are clear, or ask the group to check it.';
   return {menu:'ai',title:'ID result',back:true,html:
-   gh('AI ID result',sp?sp.name:'Needs another look','Question-based ID is only a guide. The group and experts make the final call.')+
+   gh(fromQuiz?'Question check result':'AI ID result',sp?sp.name:'Needs another look','Question-based ID is only a guide. The group and experts make the final call.')+
    (photoUrl?'<div class="pad"><img class="shot" style="margin:0 0 14px" src="'+photoUrl+'" alt="ID photo"></div>':'')+
    '<div class="verdict '+cls+'"><b>'+t+'</b><p>'+m+'</p></div>'+
+   (fromQuiz&&k!=='unknown'?'<div class="card" style="margin:12px 18px 0;background:#FFF5DC"><b>🙋 This result is based on your answers</b><p class="note" style="margin:4px 0 0">The question check doesn’t look at the photo — it uses only your answers. Please double-check that the animal really is a '+(sp?sp.name:'')+'.</p></div>':'')+
    (lastAI&&lastAI.k===k?'<div class="card" style="margin:12px 18px 0;background:#F4F2FF"><b>🤖 AI lens result '+lastAI.pc+'%</b><p class="note" style="margin:4px 0 0">'+(k==='namsaengi'?'The AI has learned this app’s 9 protected species plus 3 look-alike turtles (river cooter, soft-shell turtle, Chinese stripe-necked turtle). <b>Other turtles or animals it hasn’t learned may still be misjudged.</b> No red stripe behind the eye, Shell에 세로 선 3줄이 있는지 꼭 OK해 주세요.':'The AI result is for reference. Report it with a photo and the group will confirm.')+'</p></div>':'')+
    '<div class="answer"><img src="nami.png" alt="브랜든"><div class="bb">'+(k==='namsaengi'?'It might be my friend! Please report it.':jeju?'A precious Jeju friend! Don’t approach—just report it.':k==='unknown'?'That’s okay, an expert can check your photo.':'Added to your guide!')+'</div></div>'+
    '<div class="row pad" style="margin-top:18px"><a class="btn dark" href="#/report">Report this</a>'+(sp?'<a class="btn" href="#/dex/'+k+'">View guide</a>':'')+'</div>'+FOOT};
@@ -1348,7 +1365,7 @@ $('#lshot').onclick=()=>{
   const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
   const hit=ltop&&ltop.pc>=85?ltop.k:null;
   c.toBlob(b=>{const f=new File([b],'lens.jpg',{type:'image/jpeg'});setPhoto(f);closeLens();
-    if(hit){lastAI={k:hit,pc:ltop.pc};result(hit)}else{if(location.hash==='#/ai')render(true);else location.hash='#/ai';setTimeout(()=>{const q=$('#cam');q&&q.scrollIntoView({behavior:'smooth'})},150);toast('Photo added. Answer the questions to identify it','OK')}
+    if(hit){lastAI={k:hit,pc:ltop.pc};fromQuiz=false;result(hit)}else{if(location.hash==='#/ai')render(true);else location.hash='#/ai';setTimeout(()=>{const q=$('#cam');q&&q.scrollIntoView({behavior:'smooth'})},150);toast('Photo added. Answer the questions to identify it','OK')}
   },'image/jpeg',.9);
 };
 
