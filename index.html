@@ -1110,6 +1110,7 @@ V.about=()=>({menu:'about',title:'소개',html:gh('소개','Brandon의 보호종
  '<div class="quote" style="margin:14px 0 0"><div class="who"><img src="nami.png" alt=""><span><b>Brandon의 한마디</b><small>만든 사람</small></span></div><blockquote>(Brandon이 직접 써 넣을 자리예요.)</blockquote></div>'+
  '</div></section>'+
  '<section class="sec">'+sh('함께하는 단체','여러 단체와 함께해요')+'<div class="pad" style="margin-top:12px"><div class="card"><b style="font-size:16px">북부환경정의 중랑천사람들</b><p class="note" style="margin:6px 0 0">서울 중랑천의 생태를 지켜보고 보호하는 시민단체예요. Brandon의 남생이 다큐와 이 앱을 함께하고 있어요.</p><p class="note mine" style="margin:6px 0 0">(단체 소개 글과 연락처는 단체에서 받아 넣을 자리예요.)</p></div></div></section>'+
+ '<section class="sec">'+sh('세계의 환경단체','누르면 각 단체 사이트로 이동해요')+'<div class="pad" style="margin-top:12px"><div class="orgs">'+WORLD.map(o=>'<a class="org" href="'+o.u+'" target="_blank" rel="noopener"><span class="oi" style="background:'+o.bg+';color:#fff">'+o.i+'</span><b>'+o.n+'</b><small>'+o.d+'</small></a>').join('')+'</div><p class="note" style="margin:10px 0 0">단체 이름은 각 단체의 상표이고, 아이콘은 이 앱이 따로 그린 것이에요. 이 앱은 단체들과 공식 제휴 관계가 아니에요.</p></div></section>'+
  '<p class="note pad" style="margin-top:18px">제보는 앱의 "제보하기"에서 카톡으로 보내 주세요.</p>'+FOOT});
 V.privacy=()=>({menu:'home',title:'개인정보 안내',back:true,html:gh('개인정보 안내','이 앱은 정보를 모으지 않아요','')+'<div class="pad"><ul class="cl"><li>로그인이 없고, 서버에 아무것도 저장하지 않아요.</li><li>스티커와 기록은 이 휴대폰 안에만 저장돼요.</li><li>사진과 제보는 사용자가 직접 카톡으로 보낼 때만 전달돼요.</li><li>앱을 지우면 기록도 함께 지워져요.</li></ul></div>'+FOOT});
 
@@ -1209,6 +1210,16 @@ const ORGS=[
  {n:'GBIF',d:'세계 분포 데이터',bg:'linear-gradient(135deg,#7868F6,#4029A7)',i:ICO('<path d="M12 21s6-5.5 6-10a6 6 0 0 0-12 0c0 4.5 6 10 6 10z"/><circle cx="12" cy="11" r="2"/>'),u:q=>'https://www.gbif.org/species/search?q='+encodeURIComponent(q)}
 ];
 
+const WORLD=[
+ {n:'WWF 세계자연기금',d:'야생동물·서식지 보전',bg:'#2E7D4F',i:ICO('<path d="M12 21c-4-2-7-6-7-11 4 0 7 2 7 6 0-4 3-6 7-6 0 5-3 9-7 11z"/>'),u:'https://wwf.panda.org/'},
+ {n:'WWF 한국',d:'한국의 WWF 활동',bg:'#3F9C63',i:ICO('<path d="M3 20h18M6 20V9l6-5 6 5v11"/><path d="M10 20v-5h4v5"/>'),u:'https://www.wwfkorea.or.kr/'},
+ {n:'IUCN 세계자연보전연맹',d:'멸종위기 적색목록을 만드는 곳',bg:'#B8352A',i:ICO('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'),u:'https://iucn.org/'},
+ {n:'UNEP 유엔환경계획',d:'유엔의 환경 담당 기구',bg:'#2B6CB0',i:ICO('<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'),u:'https://www.unep.org/'},
+ {n:'그린피스',d:'바다·기후 캠페인',bg:'#3E8E41',i:ICO('<path d="M2 15c3-3 6-3 9 0s6 3 9 0"/><path d="M2 19c3-3 6-3 9 0s6 3 9 0"/><path d="M12 11V3l5 3-5 3"/>'),u:'https://www.greenpeace.org/korea/'},
+ {n:'Turtle Survival Alliance',d:'민물거북·육지거북 보전',bg:'#7A5A2E',i:ICO('<ellipse cx="12" cy="13" rx="7" ry="5"/><circle cx="20" cy="12" r="2"/><path d="M7 17l-1 3M17 17l1 3M9 9l1 3h4l1-3"/>'),u:'https://turtlesurvival.org/'},
+ {n:'Sea Turtle Conservancy',d:'바다거북 연구·보호',bg:'#1E7A8C',i:ICO('<path d="M4 13c2-5 14-5 16 0-2 4-14 4-16 0z"/><path d="M20 13l2-1M6 15l-3 3M18 15l3 3M12 9v8"/>'),u:'https://conserveturtles.org/'},
+ {n:'BirdLife International',d:'세계 새 보전 네트워크',bg:'#C27C0E',i:ICO('<path d="M3 13c4 0 6-4 9-6 2 3 1 6 4 7l5-2-3 4c-4 3-10 3-15-3z"/><circle cx="16" cy="9" r=".8"/>'),u:'https://www.birdlife.org/'}
+];
 /* ---------- 앱 설치 ---------- */
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});

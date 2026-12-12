@@ -1103,6 +1103,7 @@ V.about=()=>({menu:'about',title:'About',html:gh('About','Brandon’s Species Ke
  '<div class="quote" style="margin:14px 0 0"><div class="who"><img src="nami.png" alt=""><span><b>A word from Brandon</b><small>Maker</small></span></div><blockquote>(Space for Brandon to write in his own words.)</blockquote></div>'+
  '</div></section>'+
  '<section class="sec">'+sh('Partner groups','We work with several groups')+'<div class="pad" style="margin-top:12px"><div class="card"><b style="font-size:16px">Northern Environmental Justice – Jungnangcheon People</b><p class="note" style="margin:6px 0 0">A citizen group that watches over and protects the ecology of Seoul’s Jungnangcheon stream. They work with Brandon on his Reeves’ turtle documentary and this app.</p><p class="note mine" style="margin:6px 0 0">(The group’s introduction and contact will go here.)</p></div></div></section>'+
+ '<section class="sec">'+sh('Conservation groups worldwide','Tap to visit each group’s website')+'<div class="pad" style="margin-top:12px"><div class="orgs">'+WORLD.map(o=>'<a class="org" href="'+o.u+'" target="_blank" rel="noopener"><span class="oi" style="background:'+o.bg+';color:#fff">'+o.i+'</span><b>'+o.n+'</b><small>'+o.d+'</small></a>').join('')+'</div><p class="note" style="margin:10px 0 0">Group names are their own trademarks; the icons were drawn for this app. This app is not officially affiliated with these groups.</p></div></section>'+
  '<p class="note pad" style="margin-top:18px">Use the app’s "Report" and send it via KakaoTalk.</p>'+FOOT});
 V.privacy=()=>({menu:'home',title:'Privacy',back:true,html:gh('Privacy','This app collects no data','')+'<div class="pad"><ul class="cl"><li>There is no login, and nothing is stored on a server.</li><li>Stickers and records are saved only on this phone.</li><li>Photos and reports are only shared when you send them yourself via KakaoTalk.</li><li>Deleting the app deletes your records too.</li></ul></div>'+FOOT});
 
@@ -1202,6 +1203,16 @@ const ORGS=[
  {n:'GBIF',d:'Global distribution data',bg:'linear-gradient(135deg,#7868F6,#4029A7)',i:ICO('<path d="M12 21s6-5.5 6-10a6 6 0 0 0-12 0c0 4.5 6 10 6 10z"/><circle cx="12" cy="11" r="2"/>'),u:q=>'https://www.gbif.org/species/search?q='+encodeURIComponent(q)}
 ];
 
+const WORLD=[
+ {n:'WWF',d:'Wildlife & habitat conservation',bg:'#2E7D4F',i:ICO('<path d="M12 21c-4-2-7-6-7-11 4 0 7 2 7 6 0-4 3-6 7-6 0 5-3 9-7 11z"/>'),u:'https://wwf.panda.org/'},
+ {n:'WWF-Korea',d:'WWF in Korea',bg:'#3F9C63',i:ICO('<path d="M3 20h18M6 20V9l6-5 6 5v11"/><path d="M10 20v-5h4v5"/>'),u:'https://www.wwfkorea.or.kr/'},
+ {n:'IUCN',d:'Makes the Red List of threatened species',bg:'#B8352A',i:ICO('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'),u:'https://iucn.org/'},
+ {n:'UNEP',d:'UN Environment Programme',bg:'#2B6CB0',i:ICO('<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'),u:'https://www.unep.org/'},
+ {n:'Greenpeace',d:'Ocean & climate campaigns',bg:'#3E8E41',i:ICO('<path d="M2 15c3-3 6-3 9 0s6 3 9 0"/><path d="M2 19c3-3 6-3 9 0s6 3 9 0"/><path d="M12 11V3l5 3-5 3"/>'),u:'https://www.greenpeace.org/korea/'},
+ {n:'Turtle Survival Alliance',d:'Freshwater turtle & tortoise conservation',bg:'#7A5A2E',i:ICO('<ellipse cx="12" cy="13" rx="7" ry="5"/><circle cx="20" cy="12" r="2"/><path d="M7 17l-1 3M17 17l1 3M9 9l1 3h4l1-3"/>'),u:'https://turtlesurvival.org/'},
+ {n:'Sea Turtle Conservancy',d:'Sea turtle research & protection',bg:'#1E7A8C',i:ICO('<path d="M4 13c2-5 14-5 16 0-2 4-14 4-16 0z"/><path d="M20 13l2-1M6 15l-3 3M18 15l3 3M12 9v8"/>'),u:'https://conserveturtles.org/'},
+ {n:'BirdLife International',d:'Global bird conservation network',bg:'#C27C0E',i:ICO('<path d="M3 13c4 0 6-4 9-6 2 3 1 6 4 7l5-2-3 4c-4 3-10 3-15-3z"/><circle cx="16" cy="9" r=".8"/>'),u:'https://www.birdlife.org/'}
+];
 /* ---------- 앱 설치 ---------- */
 let deferredInstall=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
