@@ -1,0 +1,6 @@
+# 옛 Netlify 주소로 들어오면 새 주소(Cloudflare)로 넘겨 줌
+[[redirects]]
+  from = "/*"
+  to = "https://species-keeper.yenvan201478.workers.dev/:splat"
+  status = 301
+  force = true
