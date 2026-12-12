@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Brandon’s Species Keeper</title>
+<meta name="description" content="Snap a photo to identify protected species and report them right away—from Seoul’s Reeves’ turtles to Jeju’s wildlife.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brandon’s Species Keeper">
+<meta property="og:title" content="Brandon’s Species Keeper">
+<meta property="og:description" content="One photo to identify and report protected species—from Seoul’s turtles to Jeju’s sea 🐢🐬">
+<meta property="og:url" content="https://species-keeper.netlify.app/index-en.html">
+<meta property="og:image" content="https://species-keeper.netlify.app/og-image-v5.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* VOICE: Stream에서 한 손으로 쓰는 다정한 현장 앱. 브랜든이 짧게 말을 건다.
+   IDEA: 책 앱처럼 익숙한 흰 화면 + 분홍→보라 그라데이션으로 '발견'의 순간을 표시.
+   PICTURE: 모든 화면 맨 위에 연분홍 그라데이션 머리글과 그라데이션 글자.
+   COLOUR and TYPE: 흰 바탕, 회색 #F7F7F7 카드, 진회색 #333 Optional, 노랑 #F4BC41 포인트, 분홍 #E747A5→보라 #7868F6, 짙은 보라 #4029A7. Pretendard.
+   LAYOUT: 앱바 + Main menu 줄(위) + 스크롤 본문 + 오른쪽 아래 카메라 버튼. */
+:root{--bg:#fff;--gray:#F7F7F7;--line:#EAEAEA;--ink:#1A1A1A;--sub:#8A8A8A;--yel:#F4BC41;--yel2:#E6B03C;--dark:#333333;--pink:#E747A5;--purple:#7868F6;--deep:#4029A7;--bdg:#EEEBFF;--bdgt:#5345EF;--link:#9955EE;--red:#EC6657;--tint:#F4E3EF;--grad:linear-gradient(90deg,#E747A5,#7868F6);--safe:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:#fff;color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif;overflow:hidden;letter-spacing:-.01em}
+h1,h2,h3{margin:0;line-height:1.3;text-wrap:balance;font-weight:800}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+.app{display:grid;grid-template-rows:auto auto auto 1fr;height:100dvh;max-width:560px;margin:0 auto;position:relative;overflow:hidden;background:#fff}
+/* 앱바 */
+.bar{display:flex;align-items:center;gap:6px;height:58px;padding:0 10px 0 18px}
+.logo{display:flex;align-items:center;gap:6px;text-decoration:none;font-weight:900;font-size:21px;letter-spacing:-.04em}
+.logo span.f{width:30px;height:30px;border-radius:50%;background:#1A1A1A;display:grid;place-items:center;overflow:hidden}
+.logo span.f img{width:40px;margin-top:6px;margin-left:6px}
+.logo img.lg{height:30px;width:auto;display:block;flex:none}
+.logo .lt{font-size:15px;letter-spacing:-.04em;line-height:1.2;white-space:nowrap}
+.logo{min-width:0;flex:1}
+.lang{flex:none;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:800;text-decoration:none;color:#333}
+.bar .back{border:0;background:none;font-size:30px;width:40px;height:44px;margin-left:-10px;line-height:1}
+.bar .ttl{font-weight:800;font-size:19px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .sp{flex:1}
+.ib{position:relative;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;text-decoration:none}
+.ib svg{width:26px;height:26px}
+.ib .dot{position:absolute;top:6px;right:2px;background:var(--yel);color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:0 6px;line-height:17px}
+/* Main menu */
+.menu{display:flex;gap:26px;padding:0 18px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;background:#fff}
+.menu a{flex:none;text-decoration:none;font-size:17.5px;color:#444;padding:10px 0 11px;border-bottom:3px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:3px}
+.menu a.on{font-weight:800;color:var(--ink);border-color:var(--ink)}
+.menu a svg{width:16px;height:16px}
+main{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.view{animation:inR .26s ease-out;padding-bottom:110px}
+.view.fromL{animation:inL .26s ease-out}
+@keyframes inR{from{transform:translateX(24px);opacity:0}}
+@keyframes inL{from{transform:translateX(-24px);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.pad{padding:0 18px}
+/* 공통 그라데이션 머리글 */
+.ghead{background:linear-gradient(180deg,var(--tint),#fff);padding:26px 18px 20px;text-align:center}
+.ghead.left{text-align:left}
+.gt{font-weight:900;font-size:25px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline}
+.ghead h1{font-size:25px;margin-top:2px}
+.ghead p{color:var(--sub);margin:6px 0 0;font-size:15px}
+/* 칩 */
+.chips{display:flex;flex-wrap:wrap;gap:8px 6px;padding:4px 18px}
+.chip{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:14.5px;color:#555}
+.chip.on{background:var(--dark);border-color:var(--dark);color:#fff;font-weight:800}
+/* 섹션 */
+.sec{margin-top:34px}
+.sh{display:flex;align-items:flex-start;gap:8px;padding:0 18px;text-decoration:none}
+.sh div{flex:1}
+.sh h2{font-size:22px}
+.sh p{margin:2px 0 0;color:var(--sub);font-size:15px}
+.sh .arr{font-size:26px;line-height:1;color:#333;margin-top:2px}
+.hs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 18px;padding:14px 18px 2px;scrollbar-width:none}
+.hs>*{flex:none;scroll-snap-align:start}
+.card{background:var(--gray);border-radius:22px;padding:18px}
+.wcard{background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px}
+.badge{display:inline-block;background:var(--bdg);color:var(--bdgt);font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px;margin:0 4px 4px 0}
+.badge.red{background:#FDECEA;color:var(--red)}
+.badge.yel{background:#FFF5DC;color:#B7861B}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:54px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:800;font-size:16.5px;text-decoration:none;color:var(--ink)}
+.btn.dark{background:var(--dark);border-color:var(--dark);color:#fff}
+.btn.grad{background:var(--grad);border:0;color:#fff}
+.btn.w{width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>.btn{flex:1 1 140px}
+.note{font-size:14px;color:var(--sub)}
+/* 카메라 버튼 */
+.fab{position:absolute;right:18px;bottom:calc(22px + var(--safe));width:62px;height:62px;border-radius:50%;border:0;background:var(--grad);color:#fff;display:grid;place-items:center;box-shadow:0 8px 22px rgba(120,104,246,.4);z-index:8}
+.fab svg{width:30px;height:30px}
+/* 토스트 */
+.toast{position:absolute;left:18px;right:18px;bottom:calc(98px + var(--safe));background:#222;color:#fff;border-radius:18px;padding:14px 14px 14px 20px;display:flex;align-items:center;gap:12px;z-index:9;animation:up .3s}
+.toast[hidden]{display:none}
+.toast p{margin:0;flex:1;font-size:15.5px}
+.toast button{border:0;background:#fff;color:#222;border-radius:999px;padding:10px 16px;font-weight:800;white-space:nowrap}
+@keyframes up{from{transform:translateY(20px);opacity:0}}
+/* 바닥글 */
+footer.ft{margin-top:44px;border-top:1px solid var(--line);padding:24px 18px 10px;font-size:13.5px;color:var(--sub)}
+footer.ft b{display:block;font-size:17px;color:var(--ink);margin-bottom:8px}
+footer.ft nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0}
+footer.ft a{text-decoration:none;color:#555}
+/* Home */
+.testcard{display:flex;align-items:center;gap:14px;margin:14px 18px 0;background:var(--gray);border-radius:20px;padding:14px 16px;text-decoration:none}
+.testcard .ic{width:58px;height:58px;border-radius:16px;background:linear-gradient(#fff,#fff) padding-box,var(--grad) border-box;border:2px solid transparent;display:grid;place-items:center;flex:none;overflow:hidden}
+.testcard .ic img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.15))}
+.testcard b{display:block;font-size:16px;line-height:1.35;word-break:keep-all}.testcard small{color:var(--sub);font-size:14px}
+.testcard .arr{margin-left:auto;font-size:24px;color:#999}
+.bwrap{position:relative;margin-top:10px}
+.banner{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 12.5% 16px;margin-bottom:-10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.banner::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;position:relative;display:block;text-decoration:none;color:#fff;border-radius:22px;overflow:hidden;background:#2b1a80;box-shadow:0 8px 22px rgba(40,25,110,.18);transition:transform .35s,opacity .35s;transform:scale(.94);opacity:.75}
+.slide.on{transform:none;opacity:1}
+.sart{position:relative;display:block;aspect-ratio:8/9;overflow:hidden;container-type:inline-size}
+.slide .cap{position:absolute;left:0;right:0;bottom:0;padding:50px 16px 100px;background:linear-gradient(transparent,rgba(15,10,40,.78))}
+.slide .cap b{display:block;margin:6px 0 0;color:#fff;font-size:20px;line-height:1.25;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+.slide .cap small{color:rgba(255,255,255,.88);font-size:13.5px}
+.slide .cap .ctag{background:rgba(255,255,255,.92);color:var(--deep)}
+.deco{display:flex;justify-content:center;align-items:center;gap:2px;margin:0 0 4px;height:44px;background:#fff}
+.deco.xm{height:86px;margin:0 0 4px;background:linear-gradient(#fff,#FBF7EE)}
+.xstrip{height:84px;width:auto;max-width:100%;object-fit:contain;display:block}
+.xcards{display:flex;align-items:center;justify-content:center;gap:10px;height:100%}
+.xc{all:unset;cursor:pointer;display:block;flex:0 0 auto;width:46px;height:61px;border-radius:4px;overflow:hidden;background:#fff;box-shadow:0 3px 8px rgba(60,40,20,.22),0 0 0 2px #fff;transform:rotate(var(--r));transition:transform .2s}
+.xc.xbig{width:54px;height:72px;flex:0 0 auto}
+.xc:active{transform:rotate(0) scale(1.08)}
+.xc img{width:100%;height:100%;object-fit:cover;display:block}
+.deco svg{height:38px;width:auto;flex:0 0 auto}
+.deco svg:nth-child(odd){transform:rotate(-8deg)}.deco svg:nth-child(even){transform:rotate(7deg) translateY(3px)}
+.bthumb{position:absolute;z-index:5;left:calc(12.5% + 10px);right:calc(12.5% + 10px);bottom:26px;display:flex;align-items:center;gap:4px;padding:5px;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);border:1px solid rgba(255,255,255,.5);border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.bthumb .ri{flex:0 0 auto;width:52px;height:52px;border-radius:6px;overflow:hidden;text-decoration:none;display:block;background:rgba(255,255,255,.85)}
+.bthumb .ri img{width:100%;height:100%;object-fit:cover;display:block}
+.bthumb .rico{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--deep)}
+.bthumb .rico svg{width:18px;height:18px}
+.bthumb .rico small{font-size:9.5px;font-weight:700;color:#555;letter-spacing:-.03em;white-space:nowrap}
+.bthumb .rmore{margin-left:auto;padding:0 6px 0 8px;font-size:14px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45);text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:4px}
+.bthumb .rmore span{font-size:20px;line-height:1;margin-top:-2px}
+.kinds{display:flex;gap:10px;overflow-x:auto;padding:18px 18px 2px;scrollbar-width:none}
+.kinds::-webkit-scrollbar{display:none}
+.kinds a{flex:0 0 auto;width:62px;text-align:center;text-decoration:none;color:#333;font-size:13px;font-weight:700}
+.kinds img{width:58px;height:58px;border-radius:16px;display:block;margin:0 auto 6px;box-shadow:0 2px 8px rgba(60,40,10,.10)}
+.sart img{width:100%;height:100%;object-fit:cover;display:block}
+.lab{position:absolute;white-space:nowrap;text-align:center;font-weight:900;line-height:1.15;color:#4A2E14;letter-spacing:-.03em}
+.cap{display:block;padding:10px 16px 12px;min-width:0}
+.cap .ctag{display:inline-block;vertical-align:2px;height:22px;line-height:18px;font-size:11.5px;font-weight:800;color:var(--bdgt);background:var(--bdg);border-radius:6px;padding:2px 8px;margin-bottom:6px}
+.cap b{display:inline;font-size:17px;line-height:1.3;margin-left:6px;font-weight:900;letter-spacing:-.03em}
+.cap small{display:block;color:var(--sub);font-size:13px;line-height:1.4;margin-top:4px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.bctl{position:absolute;right:calc(12.5% + 10px);top:10px;display:flex;gap:6px;z-index:2}
+.bctl button,.bctl span{border:0;background:rgba(30,20,60,.55);color:#fff;border-radius:999px;height:26px;min-width:26px;padding:0 8px;font-size:12px;font-weight:700;display:grid;place-items:center}
+.circles{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:20px 14px 2px;scroll-padding:0 14px}
+.circles::-webkit-scrollbar{display:none}
+.circles a{flex:0 0 calc((100% - 16px) / 5.5);scroll-snap-align:start;min-width:0;text-align:center;text-decoration:none;font-size:12.5px;letter-spacing:-.03em;font-weight:600;line-height:1.3;color:#333;word-break:keep-all}
+.circles .c{width:54px;height:54px;border-radius:50%;background:var(--gray);display:grid;place-items:center;margin:0 auto 6px}
+.circles .c svg{width:27px;height:27px}
+.circles .c.dk{background:#1A1A1A}.circles .c.yl{background:radial-gradient(#FFE39A,var(--yel))}
+.hist{width:190px;display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:8px;text-decoration:none}
+.hist .th{width:44px;height:44px;border-radius:10px;background:var(--gray);flex:none;display:grid;place-items:center}
+.hist .th svg{width:42px}
+.hist b{display:block;font-size:14px;line-height:1.25}.hist small{color:var(--sub);display:block;font-size:11px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hist .badge{font-size:11px;padding:1px 6px;margin:0}.hist>span:last-child{min-width:0}
+.quote{margin:14px 18px 0;background:var(--gray);border-radius:22px;padding:20px}
+.quote .who{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.quote .who img{width:54px;height:54px;border-radius:50%;background:#fff;object-fit:contain}
+.quote .who b{display:block}.quote .who small{color:var(--sub)}
+.quote blockquote{margin:0;padding:0 26px;position:relative;font-size:16.5px;color:#333}
+.quote blockquote::before,.quote blockquote::after{position:absolute;font-size:40px;color:#ccc;font-weight:900;line-height:1}
+.quote blockquote::before{content:"“";left:-4px;top:-6px}.quote blockquote::after{content:"”";right:-4px;bottom:-22px}
+.quote ul{list-style:none;margin:16px 0 0;padding:14px 0 0;border-top:1px solid #e3e3e3}
+.quote li{padding-left:24px;position:relative;margin:4px 0;color:#555}
+.quote li::before{content:"✓";position:absolute;left:2px;color:var(--purple);font-weight:900}
+.news{flex:0 0 26.5%;max-width:150px;scroll-snap-align:start;text-decoration:none;color:var(--ink)}
+.news .pic{aspect-ratio:1;border-radius:14px;border-radius:16px;display:grid;place-items:center;overflow:hidden;position:relative}
+.news .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.news small{display:block;color:var(--sub);margin:7px 0 1px 2px;font-size:11px}
+.news b{display:block;font-size:13px;letter-spacing:-.02em;padding:0 2px;line-height:1.35}
+/* AI ID */
+.ask{display:flex;align-items:center;gap:10px;margin:18px 0 0;padding:0 8px 0 18px;border-radius:999px;border:2px solid transparent;background:linear-gradient(#fff,#fff) padding-box,var(--grad) border-box;min-height:62px;text-align:left}
+.ask svg{width:26px;flex:none;color:#444}
+.ask input{border:0!important;background:transparent!important;padding:0!important;min-height:56px;flex:1;outline:none;font-size:16.5px}
+.ask button{border:0;background:var(--grad);color:#fff;border-radius:999px;width:44px;height:44px;font-size:20px;flex:none}
+.answer{display:grid;grid-template-columns:56px 1fr;gap:10px;margin:14px 18px 0;animation:inR .25s}
+.answer img{width:56px}
+.answer .bb{background:var(--gray);border-radius:4px 20px 20px 20px;padding:12px 16px}
+.answer a{color:var(--link);font-weight:700;text-decoration:none}
+.camcard{margin:18px 18px 0;border-radius:26px;padding:20px;background:#fff;border:1px solid var(--line)}
+.camcard h2{font-size:22px}
+.shot{width:100%;max-height:300px;object-fit:contain;border-radius:18px;background:#111;display:block;margin:14px 0 0}
+.steps{display:flex;gap:6px;margin:18px 0 8px}.steps i{flex:1;height:5px;border-radius:9px;background:var(--line)}.steps i.on{background:var(--grad)}
+.q{font-size:19px;font-weight:800;margin:4px 0 14px}
+.verdict{border-radius:22px;padding:20px;margin:0 18px;color:#fff}
+.verdict b{display:block;font-size:27px;font-weight:900}
+.verdict p{margin:6px 0 0;opacity:.95}
+.v-yes{background:var(--grad)}.v-no{background:linear-gradient(90deg,#EC6657,#E747A5)}.v-mid{background:linear-gradient(90deg,#9a9a9a,#7868F6)}
+.bub{display:inline-block;background:var(--gray);border-radius:20px;padding:10px 16px;margin:0 0 8px;font-size:16px}
+.deck{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 18px;padding:8px 18px 4px;scrollbar-width:none}
+.tcard{flex:0 0 132px;width:132px;height:184px;perspective:900px;scroll-snap-align:start;border:0;padding:0;background:none;display:block}
+.tcard .in{position:relative;display:block;width:132px;height:184px;transition:transform .6s;transform-style:preserve-3d}
+.tcard.flip .in{transform:rotateY(180deg)}
+.tcard .face{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.tcard .cb{background:linear-gradient(160deg,#4a33b8,var(--deep) 60%,#2b1a80)}
+.tcard .cb svg{width:100%;height:100%}
+.tcard .cf{transform:rotateY(180deg);background:#fff;border:2px solid var(--purple);padding:10px;display:flex;flex-direction:column;text-align:left;font-size:13px;line-height:1.45}
+.tcard .cf b{font-size:16px;font-weight:900;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:4px}
+.tcard .cf img{width:46px;margin-top:auto;align-self:flex-end}
+.tcard.dim{opacity:.4}
+.hint{text-align:center;color:var(--sub);font-size:14px;margin:12px 0 0}
+/* Guide */
+.rank{display:grid;grid-template-columns:40px 72px 1fr;gap:12px;align-items:center;padding:8px 18px;text-decoration:none}
+.rank .n{font-size:22px;font-weight:800;text-align:center;line-height:1}
+.rank .n small{display:block;font-size:10.5px;line-height:1.2;word-break:keep-all;color:var(--sub);font-weight:700;margin-top:4px}
+.rank .th{width:72px;height:72px;border-radius:12px;background:var(--gray);display:grid;place-items:center;border:1px solid var(--line);overflow:hidden}
+.rank .th svg{width:100%}
+
+.rank b{display:block;font-size:16.5px}
+.rank i{display:block;color:var(--sub);font-size:13px;margin-bottom:4px}
+.dhero{margin:10px 18px 0;border-radius:24px;padding:18px 16px;text-align:center;color:#fff;position:relative;overflow:hidden}
+.dhero .hph{width:64%;max-width:240px;aspect-ratio:4/3;margin:0 auto;border-radius:20px;overflow:hidden;background:rgba(255,255,255,.85);display:grid;place-items:center}.dhero .hph svg{width:90%}
+.dhero h1{font-size:26px;margin-top:10px}
+.dhero i{opacity:.9}
+.dhero .badge{background:rgba(255,255,255,.92)}
+.summary{margin:12px 18px 0;border-radius:22px;padding:18px 18px;text-align:center;background:linear-gradient(180deg,#EEF3FF,#fff 40%,#EEEBFF)}
+.summary .qm{display:none}
+.summary h3{font-size:19px}
+.summary p{margin:8px 0 0;color:#444}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0}
+.facts dt{font-weight:800;color:var(--bdgt)}.facts dd{margin:0}
+ul.cl{margin:10px 0 0;padding-left:20px}ul.cl li{margin:5px 0}
+table.cmp{width:100%;border-collapse:collapse;font-size:14px}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:9px 6px;text-align:left;vertical-align:top}
+table.cmp th{color:var(--sub);font-size:13px}
+.heads{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:13px;font-weight:700}
+.heads .hph2{display:grid;place-items:center;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--gray);margin-bottom:6px}.heads .hph2 svg{width:100%}
+.src{font-size:13px;color:var(--sub)}.src a{color:var(--link)}
+/* Gallery */
+.pcard{width:80%;max-width:340px;text-decoration:none}
+.pcard .pic{aspect-ratio:1;border-radius:24px;overflow:hidden;position:relative;background:linear-gradient(160deg,#EEF3FF,#EEEBFF)}
+.pcard .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pcard .fail{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;color:var(--bdgt);font-weight:700;font-size:14px}
+.pcard small{display:block;color:var(--sub);margin:12px 0 2px 4px;font-size:14px}
+.pcard b{display:block;font-size:18px;padding:0 4px}
+.hs.sm{gap:10px}.hs.sm .pcard{width:28%;max-width:120px}.hs.sm .pcard .pic{border-radius:14px}.hs.sm .pcard small{font-size:10.5px;margin:6px 0 1px 2px;line-height:1.3}.hs.sm .pcard b{font-size:12.5px;line-height:1.3;padding:0 2px}.hs.sm .pcard .fail{font-size:10px;padding:6px}.hs.sm .pcard.empty .pic{font-size:11px;border-width:1.5px}
+.pcard.empty .pic{border:2px dashed #d9d4f5;display:grid;place-items:center;color:var(--bdgt);font-weight:700}
+.big{width:100%;border-radius:22px;background:#111;display:block;min-height:220px;max-height:60vh;object-fit:contain}
+/* 수첩 */
+.prog{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:12px 0 0}
+.prog i{display:block;height:100%;background:var(--grad);border-radius:inherit}
+.stickers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:14px 18px 0}
+.st{border-radius:20px;padding:10px 6px 12px;text-align:center;background:var(--gray);position:relative}
+.st.on{background:linear-gradient(180deg,#FFF5DC,#fff);border:1.5px solid var(--yel)}
+.st .crown{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:900;color:#fff;background:var(--yel);border-radius:99px;padding:1px 8px}
+.st span{display:block;font-size:13.5px;font-weight:800;margin-top:2px}
+.st small{display:block;font-size:11.5px;color:var(--sub);line-height:1.3}
+.nm{position:relative}.nm img{width:100%;height:auto;display:block}.nm .bd{position:absolute;left:0;top:0;width:34%;height:auto}
+.st.off .nm{filter:grayscale(1);opacity:.3}
+.loghs{width:250px;border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;gap:10px;align-items:center}
+.loghs .th{width:56px;height:56px;flex:none;border-radius:12px;background:var(--gray);display:grid;place-items:center}
+.loghs .th svg{width:52px}
+.loghs b{display:block;font-size:15.5px;line-height:1.3}
+/* Reports */
+form{display:grid;gap:16px;padding:0 18px}
+form label{display:grid;gap:6px;font-weight:800;font-size:15.5px}
+form label small{font-weight:400;color:var(--sub)}
+input:not([type=file]),select,textarea{width:100%;min-height:54px;padding:12px 14px;border-radius:14px;border:1px solid transparent;background:var(--gray);font-size:16.5px}
+input:focus,select:focus,textarea:focus{border-color:var(--purple);background:#fff;outline:none}
+textarea{min-height:96px}
+input[type=file]{font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* 축하 */
+.modal{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:rgba(20,15,40,.55);padding:24px}
+.modal[hidden]{display:none}
+.pop{background:#fff;border-radius:28px;padding:24px;text-align:center;max-width:340px;width:100%;animation:popin .35s cubic-bezier(.2,1.4,.5,1)}
+.pop .nm{width:170px;margin:0 auto}
+.pop h2{font-size:28px;margin:8px 0 4px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes popin{from{transform:scale(.7);opacity:0}}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-10px;width:9px;height:14px;border-radius:2px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+
+/* Smart lens */
+.lens{position:absolute;inset:0;z-index:30;background:#000;color:#fff;overflow:hidden}
+.lens[hidden]{display:none}
+.lens video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lframe{position:absolute;left:12%;right:12%;top:22%;aspect-ratio:1;max-height:48%;margin:0 auto}
+.lframe i{position:absolute;width:38px;height:38px;border:4px solid #fff;border-radius:6px}
+.lframe i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}.lframe i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+.lframe i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}.lframe i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+.lscan{position:absolute;left:6%;right:6%;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#E747A5,#7868F6,transparent);box-shadow:0 0 14px #E747A5;animation:scan 2.2s ease-in-out infinite}
+@keyframes scan{0%{top:6%}50%{top:92%}100%{top:6%}}
+.ltop{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:14px;background:linear-gradient(rgba(0,0,0,.55),transparent)}
+.lclose{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:20px}
+.lbadge{font-weight:800;font-size:16px}.lbadge b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lres{position:absolute;left:14px;right:14px;bottom:128px;background:rgba(255,255,255,.96);color:var(--ink);border-radius:20px;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.lres:empty{display:none}
+.lres>b{display:block;font-size:19px;font-weight:900}
+.lres .bar{height:6px;border-radius:9px;background:var(--line);margin:8px 0 2px;overflow:hidden}.lres .bar i{display:block;height:100%;background:var(--grad)}
+.lres .row{margin-top:10px}.lres .btn{min-height:44px;font-size:15px}
+.lbot{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-around;padding:18px 20px calc(24px + var(--safe));background:linear-gradient(transparent,rgba(0,0,0,.6))}
+.lshot{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:var(--grad);box-shadow:0 0 0 4px rgba(255,255,255,.25)}
+.lshot:active{transform:scale(.94)}
+.lside{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.15)}
+.lside svg{width:24px}span.lside{background:none}
+
+.locbox{background:var(--gray);border-radius:16px;padding:14px}
+.locbox b{font-size:15.5px}.locbox small{font-weight:400;color:var(--sub)}
+.pmap{height:220px;border-radius:14px;margin-top:10px;overflow:hidden;background:#e9e9ef}
+.bigmap{height:auto;aspect-ratio:320/420;max-height:60vh;min-height:300px;margin:0 18px;border-radius:20px;overflow:hidden;background:#e9e9ef}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;padding:10px 18px 0;font-size:13px;color:#555}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.bars{padding:6px 18px 0}.bars .br{display:grid;grid-template-columns:110px 1fr 34px;gap:8px;align-items:center;font-size:14px;margin:7px 0}
+.bars .bt{height:12px;border-radius:9px;background:var(--line);overflow:hidden}.bars .bt i{display:block;height:100%;background:var(--grad)}
+.bars .br span:last-child{text-align:right;font-weight:800}
+
+.dexv .sec{margin-top:24px}
+.lookc{display:flex;gap:12px;align-items:center;background:linear-gradient(160deg,#FFF0F8,#EEEBFF);border-radius:20px;padding:14px}
+.lookc img{width:96px;height:96px;object-fit:contain;flex:none}
+.lookc ol{list-style:none;margin:0;padding:0;counter-reset:p}
+.lookc li{counter-increment:p;position:relative;padding-left:28px;margin:6px 0;font-size:14.5px;line-height:1.4}
+.lookc li::before{content:counter(p);position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;background:var(--grad);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:12px 18px 0}
+.pgrid button{all:unset;cursor:pointer;aspect-ratio:1;border-radius:12px;overflow:hidden;position:relative;background:var(--gray)}
+.pgrid img{width:100%;height:100%;object-fit:cover;display:block}
+.pgrid .tg{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.55);color:#fff;font-size:10px;padding:1px 5px;border-radius:6px}
+.acc{margin:10px 18px 0;border-bottom:1px solid var(--line)}
+.acc summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:12px 2px;font-size:18px;font-weight:800}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::after{content:"";width:9px;height:9px;border-right:2.5px solid #999;border-bottom:2.5px solid #999;transform:rotate(45deg);margin-right:6px;transition:.2s}
+.acc[open] summary::after{transform:rotate(-135deg)}
+.acc summary small{font-size:13px;font-weight:500;color:var(--sub);margin-left:6px}
+.acc ul.cl{margin:0 0 12px}
+#pv{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:80;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px}
+#pv img{max-width:100%;max-height:72vh;border-radius:14px}
+#pv p{color:#fff;text-align:center;margin:12px 0 0;font-size:14px}
+#pv button{position:absolute;top:14px;right:16px;all:unset;color:#fff;font-size:30px;cursor:pointer;position:absolute;top:10px;right:18px}
+
+.maker{display:flex;gap:10px;align-items:flex-end}
+.maker img{width:78px;height:78px;object-fit:contain;flex:none}
+.maker .bb{background:var(--gray);border-radius:18px 18px 18px 4px;padding:12px 14px;font-size:14.5px;line-height:1.5}
+.story{list-style:none;margin:16px 0 0;padding:0;position:relative}
+.story:before{content:"";position:absolute;left:19px;top:20px;bottom:20px;width:2px;background:linear-gradient(var(--pink),var(--purple))}
+.story li{display:flex;gap:12px;margin:0 0 16px;position:relative}
+.story .em{flex:none;width:40px;height:40px;border-radius:50%;background:#fff;border:2px solid #EEEBFF;display:grid;place-items:center;font-size:19px}
+.story li>div>b{display:block;font-size:16px;margin-top:8px}
+.story p{margin:4px 0 0;color:#444;font-size:14.5px;line-height:1.55}
+
+.logl{margin:12px 18px 0;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.logr{display:flex;align-items:center;gap:12px;padding:10px 14px;text-decoration:none;color:inherit;border-top:1px solid var(--line)}
+.logr:first-child{border-top:0}
+.logr .av{position:relative;width:48px;height:48px;flex:none;border-radius:50%;background:linear-gradient(160deg,#FFF0F8,#EEEBFF);display:grid;place-items:center}
+.logr .av>img:first-child{width:40px;height:40px;object-fit:contain}
+.logr .sp{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;border-radius:50%;object-fit:cover;border:2px solid #fff;background:var(--gray)}
+.logr .sp.q{display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--sub)}
+.logr .tx{flex:1;min-width:0}.logr .tx b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logr .tx small{color:var(--sub);font-size:12.5px}
+.badge.gr{background:var(--gray);color:#555}
+.nkb{all:unset;cursor:pointer;font-size:12.5px;color:var(--sub);border:1px solid var(--line);border-radius:99px;padding:3px 10px;background:#fff}
+
+.instcard{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;margin:14px 18px 0;width:calc(100% - 36px);background:linear-gradient(120deg,#FFF0F8,#EEEBFF);border-radius:20px;padding:12px 16px}
+.instcard .ic{width:44px;height:44px;border-radius:14px;background:#fff;display:grid;place-items:center;font-size:22px;flex:none}
+.instcard b{display:block;font-size:16px}.instcard small{color:var(--sub);font-size:13px}.instcard .go{margin-left:auto;font-size:22px;color:var(--purple)}
+.igm{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90;display:flex;align-items:flex-end;justify-content:center}
+.igb{background:#fff;width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom))}
+.igb p{font-size:15px;line-height:1.55;margin:10px 0}
+.ig{margin:12px 0 0;padding-left:22px;font-size:15.5px;line-height:1.6}.ig li{margin:6px 0}.ig small{color:var(--sub)}
+.ig .k{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px}
+.story p.mine{background:#FFF8E6;border-radius:10px;padding:6px 10px;color:#8a6a12;font-size:13px}
+
+.iucn{display:flex;gap:12px;align-items:center;background:var(--gray);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.iucn b{display:block;font-size:15px}.iucn small{color:var(--sub);font-size:12.5px;line-height:1.4;display:block;margin-top:2px}
+.ib{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:15px;color:#fff}
+.ib-CR{background:#D81E05}.ib-EN{background:#FC7F3F}.ib-VU{background:#F9E814;color:#333}.ib-NT{background:#CCE226;color:#333}.ib-LC{background:#60C659}
+.orgs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.org{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:16px;padding:12px}
+.org .oi{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;margin-bottom:4px}.org .oi svg{width:24px;height:24px}
+.org b{font-size:14.5px}.org small{font-size:12px;color:var(--sub)}
+
+.ggrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:12px 18px 0}
+.ggrid .gi{all:unset;cursor:pointer;position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--gray)}
+.ggrid img{width:100%;height:100%;object-fit:cover;display:block}
+.ggrid span{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 5px;font-size:11.5px;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.6));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.qg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.qg .btn{flex-direction:column;gap:4px;min-height:0;padding:6px 4px 8px;font-size:13.5px;border-radius:16px}
+.qg .btn img{width:100%;max-width:64px;aspect-ratio:1;border-radius:12px;display:block}
+.qback{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:4px;margin-left:auto;min-height:38px;padding:0 14px;border-radius:999px;background:#EEEBFF;color:var(--deep);font-size:14.5px;font-weight:800}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar" id="bar"></header>
+  <div id="deco"></div>
+  <nav class="menu" id="menu" aria-label="Main menu">
+    <a href="#/home" data-m="home">Home</a>
+    <a href="#/ai" data-m="ai"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 2l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 13l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></svg>AI ID</a>
+    <a href="#/dex" data-m="dex">Guide</a>
+    <a href="#/gallery" data-m="gallery">Gallery</a>
+    <a href="#/note" data-m="note">My notebook</a>
+  </nav>
+  <main id="main"><div id="view" class="view"></div></main>
+  <input type="file" id="gpick" accept="image/*" hidden><button class="fab" id="fab" type="button" aria-label="Open smart lens"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+  <div class="lens" id="lens" hidden role="dialog" aria-label="Smart lens">
+    <video id="lv" playsinline muted autoplay></video>
+    <div class="lframe"><i></i><i></i><i></i><i></i><span class="lscan"></span></div>
+    <div class="ltop"><button type="button" class="lclose" id="lclose" aria-label="Close lens">✕</button><span class="lbadge"><b>✦</b> Smart lens</span></div>
+    <div class="lres" id="lres"></div>
+    <div class="lbot"><label class="lside" for="gpick" aria-label="Choose from album"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></label><button type="button" class="lshot" id="lshot" aria-label="Snap to identify"></button><span class="lside"></span></div>
+  </div>
+  <div class="toast" id="toast" hidden><p id="toastTxt"></p><button type="button" id="toastBtn"></button></div>
+  <div class="modal" id="modal" hidden></div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* Reports 수집 주소: Google Apps Script 웹앱 URL을 넣으면 Reports가 단체 구글 시트에 쌓여요 */
+const REPORT_URL='';
+/* 앱 주소와 단체 카카오톡 채널 주소(pf.kakao.com/_xxxx) */
+const APP_URL='https://species-keeper.netlify.app';
+const CHANNEL_URL='https://pf.kakao.com/_cbrGn';
+const CHANNEL_NAME='Miracle';
+const SK='nami3en';
+const fresh=()=>({got:{},reports:[],checks:[],seen:{namsaengi:1},recent:[]});
+let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(SK))||{})}catch(e){S=fresh()}
+const save=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
+const NICKA=['River-guarding','Sun-loving','Bank-walking','Turtle-friendly','Stream-watching'];
+if(!S.nick){S.nick=NICKA[Math.floor(Math.random()*NICKA.length)]+' Keeper_'+(1000+Math.floor(Math.random()*9000));save()}
+
+const B=x=>'<circle cx="30" cy="30" r="27" fill="#fffaf0" stroke="#4029A7" stroke-width="3"/>'+x;
+const ACC={
+ glass:B('<circle cx="26" cy="26" r="10" fill="#bfe6ff" stroke="#2b2b2b" stroke-width="4"/><path d="M33 33 L43 43" stroke="#2b2b2b" stroke-width="6" stroke-linecap="round"/>'),
+ heart:B('<path d="M30 22 C26 14 14 16 15 26 C16 34 30 43 30 43 C30 43 44 34 45 26 C46 16 34 14 30 22Z" fill="#ff6b8a"/>'),
+ sun:B('<circle cx="30" cy="30" r="9" fill="#ffc93c"/><path d="M30 12V17M30 43V48M12 30H17M43 30H48M17 17L21 21M39 39L43 43M17 43L21 39M39 21L43 17" stroke="#ffb000" stroke-width="3.5" stroke-linecap="round"/>'),
+ wave:B('<path d="M12 26 Q18 20 24 26 T36 26 T48 26M12 36 Q18 30 24 36 T36 36 T48 36" stroke="#2f9fd6" stroke-width="4" fill="none" stroke-linecap="round"/>'),
+ mail:B('<rect x="14" y="19" width="32" height="22" rx="3" fill="#fff" stroke="#c9a25a" stroke-width="3"/><path d="M14 21 L30 33 L46 21" stroke="#c9a25a" stroke-width="3" fill="none"/>'),
+ star:B('<path d="M30 12 L35 24 L48 25 L38 33 L41 46 L30 39 L19 46 L22 33 L12 25 L25 24Z" fill="#ffc93c"/>'),
+ flag:B('<path d="M22 14 V46" stroke="#5a4a2a" stroke-width="4" stroke-linecap="round"/><path d="M24 15 L44 22 L24 30Z" fill="#2aa6a0"/>'),
+ map:B('<path d="M13 18 L23 14 L37 18 L47 14 L47 42 L37 46 L23 42 L13 46Z" fill="#f3e6b8" stroke="#b08a3c" stroke-width="2.5"/><path d="M18 34 Q28 24 42 30" stroke="#3a8ad1" stroke-width="3" fill="none"/>'),
+ book:B('<path d="M14 18 H28 V44 H14Z M32 18 H46 V44 H32Z" fill="#fff" stroke="#7a5a2e" stroke-width="3"/><path d="M18 24H24M18 30H24M36 24H42M36 30H42" stroke="#7a5a2e" stroke-width="2.5"/>'),
+ alert:B('<path d="M30 12 L48 44 H12Z" fill="#ffd2cc" stroke="#c8372b" stroke-width="3" stroke-linejoin="round"/><path d="M30 24V34" stroke="#c8372b" stroke-width="4" stroke-linecap="round"/><circle cx="30" cy="39" r="2.4" fill="#c8372b"/>'),
+ cam:B('<rect x="13" y="20" width="34" height="23" rx="4" fill="#4029A7"/><circle cx="30" cy="31" r="7" fill="#bfe6ff" stroke="#fff" stroke-width="2.5"/><rect x="23" y="15" width="14" height="6" rx="2" fill="#4029A7"/>'),
+ moon:B('<path d="M36 14 A16 16 0 1 0 46 38 A13 13 0 1 1 36 14Z" fill="#ffd96a"/>')
+};
+
+const nami=(acc,pop)=>'<div class="nm"'+(pop?' style="animation:popin .5s"':'')+'><img src="nami.png" alt="Brandon the turtle character">'+(ACC[acc]?'<svg class="bd" viewBox="0 0 60 60" aria-hidden="true">'+ACC[acc]+'</svg>':'')+'</div>';
+const EMO={bibari:'🐍',sangulttuk:'🦋',palsaekjo:'🐦',aegippul:'🪲',dujeom:'🪲',maengkkong:'🐸',dolphin:'🐬'};
+const head=k=>{
+  if(EMO[k])return '<div class="emo" style="width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(160deg,#E9F7EF,#EEEBFF);font-size:clamp(28px,8vw,72px)">'+EMO[k]+'</div>';
+  const P={namsaengi:{skin:'#7f7a4e',shell:'#6b4d24'},slider:{skin:'#5f7a3a',shell:'#4d6230'},jara:{skin:'#8b8a6a',shell:'#7d7b5e'},sinensis:{skin:'#3f4e3a',shell:'#4a4336'}}[k]||{skin:'#6f7f55',shell:'#5c4a30'};
+  let marks='';
+  if(k==='namsaengi')marks='<path d="M70 78 C80 72 88 80 98 74 C108 68 116 76 126 70" stroke="#e6e07a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M78 96 C88 90 96 98 108 92 C118 86 126 94 134 88" stroke="#e6e07a" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+  if(k==='slider')marks='<path d="M96 66 C112 64 126 66 140 72" stroke="#e8432f" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M66 88 H140M70 100 H136" stroke="#f1d54a" stroke-width="3" stroke-linecap="round"/>';
+  if(k==='sinensis')marks='<path d="M64 74 H142M64 82 H142M66 90 H140M68 98 H138M70 106 H134" stroke="#f1d54a" stroke-width="2.2" stroke-linecap="round"/>';
+  const snout=k==='jara'?'<path d="M46 70 L14 76 L44 86Z" fill="'+P.skin+'"/>':'';
+  return '<svg viewBox="0 0 200 150" role="img" aria-label="Side of the head">'+
+   '<path d="M120 120 C120 60 160 40 200 44 V150 H120Z" fill="'+P.shell+'"/>'+
+   (k!=='jara'?'<path d="M150 50 V150 M176 46 V150" stroke="rgba(0,0,0,.25)" stroke-width="4"/>':'')+
+   '<path d="M60 64 C60 50 80 44 100 48 C130 54 150 70 160 110 L150 130 C130 120 100 118 80 108 C66 100 56 86 60 64Z" fill="'+P.skin+'"/>'+
+   snout+marks+'<circle cx="86" cy="62" r="7" fill="#1d1d1d"/><circle cx="88" cy="60" r="2.2" fill="#fff"/></svg>';
+};
+
+
+const SP={
+ namsaengi:{no:'001',name:'Reeves’ turtle',sci:'Mauremys reevesii',en:"Reeves' turtle / Chinese pond turtle",kind:'Native',
+  tags:[['Native','teal'],['Natural Monument No. 453',''],['Endangered Class II','red'],['IUCN Endangered (EN)','red']],
+  facts:[['Taxonomy','Testudines, Geoemydidae (pond turtles)'],['Size','Shell usually 20–25 cm long, rarely over 30 cm'],['Diet','Omnivore: water plants, small fish, insects, dead animals'],['Habitat','Slow waters such as streams, lakes, reservoirs and ponds'],['Protection','Natural Monument (2005), Endangered Wildlife Class II, CITES Appendix II']],
+  look:['The shell is brown with three raised ridges (keels).','Bright green-yellow lines run in irregular wavy patterns along the head and neck.','No red marking behind the eye.','Their webbing is small, so they struggle in fast currents.','Older turtles lose their markings, and males can turn completely black. Females are bigger than males.'],
+  life:['By day they climb onto rocks or logs by the water to bask in the sun.','In winter they hibernate in the mud under water and come out again in spring.','They mate in the water, and females dig into soil near water to lay eggs from late spring to summer.'],
+  threat:['Concrete-lined, straightened rivers and sand and gravel mining have shrunk their habitat.','They were over-collected for medicine and the pet trade.','They compete with invasive turtles like red-eared sliders for food and basking spots.','They can hybridise with related invasive pond turtles.'],
+  act:['Don’t touch or catch it. It is a Natural Monument; catching one without a permit is punishable.','Don’t move it anywhere else.','Zoom in from a distance. It helps if the side of the head and the shell are visible.','Don’t post exact locations on social media; tell only the citizen group.'],
+  story:'Reeves’ turtles have been found in the Jungnangcheon stream in Seoul. Even city streams are home to our native turtle. A local citizen group watches over the stream’s turtles. (The group’s own introduction will go here.)'},
+ slider:{no:'002',name:'Red-eared slider',sci:'Trachemys scripta elegans',en:'Red-eared slider',kind:'Invasive',
+  tags:[['Invasive','red'],['Invasive species','red'],['From North America','']],
+  facts:[['Origin','North America, e.g. the southern US'],['Features','A thick red or orange stripe behind the eye'],['Problem','Brought in as pets, abandoned and spread through rivers']],
+  look:['There is a thick red (orange) stripe behind the eye. This is the surest clue.','Many straight yellow lines on the head and legs.','Old males may lose the stripe and turn darker.'],
+  life:['It takes over basking spots in the same places as Reeves’ turtles.','They live long and breed quickly.'],
+  threat:['It competes with native Reeves’ turtles for food and basking spots.'],
+  act:['Don’t catch it yourself. Tell the citizen group where it is.','Never release pet turtles into rivers (release is banned).'],story:''},
+ jara:{no:'003',name:'Softshell turtle',sci:'Pelodiscus sinensis (recent studies treat Korean softshells as P. maackii)',en:'Chinese softshell turtle',kind:'Native',
+  tags:[['Native','teal'],['Freshwater turtle','']],
+  facts:[['Features','Soft, leathery, flat shell'],['Snout','A tube-like pointed snout']],
+  look:['The shell has no hard scutes and is soft like leather.','The snout is long and pointed.','Flat body and large webbed feet make it a strong swimmer.'],
+  life:['It hides buried in sand or mud on the bottom.'],threat:['Habitat loss'],
+  act:['It can bite, so don’t touch it.','Along with the Reeves’ turtle, it is Korea’s native freshwater turtle.'],story:''},
+ sinensis:{no:'004',name:'Chinese stripe-necked turtle',sci:'Mauremys sinensis',en:'Chinese stripe-necked turtle',kind:'Invasive',
+  tags:[['Invasive','red'],['Looks like Reeves’','']],
+  facts:[['Origin','Southern China, Taiwan'],['Features','Many thin, straight yellow lines on the neck']],
+  look:['Many thin, straight yellow lines cover the head and neck, unlike the wavy lines of a Reeves’ turtle.','It is closely related to the Reeves’ turtle, so they are easy to confuse.'],
+  life:['Brought in as pets, then abandoned and found in rivers.'],
+  threat:['It may hybridise with Reeves’ turtles.'],
+  act:['Don’t catch it yourself; report it with a photo.'],story:''}
+,
+ cmydas:{no:'005',name:'Green sea turtle',sci:'Chelonia mydas',en:'Green sea turtle',kind:'Sea turtles',
+  tags:[['Sea turtles',''],['Protected marine species','teal'],['IUCN Endangered (EN)','red']],
+  facts:[['Habitat','Warm seas; often seen off Jeju in Korea'],['Diet','Mostly seagrass and algae as adults']],
+  look:['Smooth shell and paddle-like front flippers.','One pair of scales on top of the head.'],life:['Grazes in underwater seagrass meadows.'],threat:['Injured or killed by fishing nets (bycatch) and swallowed plastic.'],act:['If you see one on a beach or at sea, don’t touch it; call the Korea Coast Guard (122).','Never litter at sea. Sea turtles mistake plastic bags for food.'],story:''},
+ caretta:{no:'006',name:'Loggerhead sea turtle',sci:'Caretta caretta',en:'Loggerhead',kind:'Sea turtles',
+  tags:[['Sea turtles',''],['Protected marine species','teal'],['IUCN Vulnerable (VU)','red']],
+  facts:[['Habitat','Temperate and tropical seas'],['Diet','Hard prey such as crabs and clams']],
+  look:['A very large head and reddish-brown shell.'],life:['Crushes clams and crabs with its powerful jaws.'],threat:['Bycatch and marine litter'],act:['If you see one on a beach or at sea, don’t touch it; call the Korea Coast Guard (122).','Never litter at sea. Sea turtles mistake plastic bags for food.'],story:''},
+ hawksbill:{no:'007',name:'Hawksbill sea turtle',sci:'Eretmochelys imbricata',en:'Hawksbill',kind:'Sea turtles',
+  tags:[['Sea turtles',''],['Protected marine species','teal'],['IUCN Critically Endangered (CR)','red']],
+  facts:[['Habitat','Coral reefs in warm seas'],['Diet','Sponges and reef animals']],
+  look:['A pointed mouth like a hawk’s beak.','Shell scutes overlap like roof tiles.'],life:['Picks sponges out of narrow crevices with its beak.'],threat:['Hunting for its shell and habitat loss'],act:['If you see one on a beach or at sea, don’t touch it; call the Korea Coast Guard (122).','Never litter at sea. Sea turtles mistake plastic bags for food.'],story:''},
+ olive:{no:'008',name:'Olive ridley sea turtle',sci:'Lepidochelys olivacea',en:'Olive ridley',kind:'Sea turtles',
+  tags:[['Sea turtles',''],['Protected marine species','teal'],['IUCN Vulnerable (VU)','red']],
+  facts:[['Size','Shell about 60 cm, the smallest sea turtle'],['In Korea','First officially confirmed in Korean waters in 2019']],
+  look:['A rounded, olive-coloured shell.'],life:['Roams widely across the open ocean.'],threat:['Bycatch and marine litter'],act:['If you see one on a beach or at sea, don’t touch it; call the Korea Coast Guard (122).','Never litter at sea. Sea turtles mistake plastic bags for food.'],story:''},
+ leather:{no:'009',name:'Leatherback sea turtle',sci:'Dermochelys coriacea',en:'Leatherback',kind:'Sea turtles',
+  tags:[['Sea turtles',''],['Protected marine species','teal'],['IUCN Vulnerable (VU)','red']],
+  facts:[['Size','The largest turtle in the world'],['Diet','Jellyfish']],
+  look:['A leathery shell with raised ridges instead of hard scutes.'],life:['Travels the open ocean following jellyfish.'],threat:['Swallows plastic bags, mistaking them for jellyfish.'],act:['If you see one on a beach or at sea, don’t touch it; call the Korea Coast Guard (122).','Never litter at sea. Sea turtles mistake plastic bags for food.'],story:''},
+ yellowbelly:{no:'010',name:'Yellow-bellied slider',sci:'Trachemys scripta scripta',en:'Yellow-bellied slider',kind:'Invasive',
+  tags:[['Invasive','red'],['Invasive species (Trachemys)','red']],
+  facts:[['Origin','Southeastern US']],
+  look:['A thick yellow patch behind the eye and a yellow belly.','A close relative of the red-eared slider.'],life:['Found in rivers after being abandoned as pets.'],threat:['Competes with native turtles for food and basking spots.'],act:['Don’t catch it yourself; report a photo and location.','Never release pet turtles into rivers.'],story:''},
+ cooter:{no:'011',name:'River cooter',sci:'Pseudemys concinna',en:'River cooter',kind:'Invasive',
+  tags:[['Invasive','red'],['Invasive species','red']],
+  facts:[['Origin','Southeastern US'],['In Korea','Already breeding in the wild']],
+  look:['Many yellow lines on head and neck, and C-shaped marks on the shell.'],life:['Imported as a pet to replace the red-eared slider.'],threat:['Eats native wildlife and competes with Reeves’ turtles.'],act:['Don’t catch it yourself; report a photo and location.','Never release pet turtles into rivers.'],story:''},
+ redbelly:{no:'012',name:'Florida red-bellied cooter',sci:'Pseudemys nelsoni',en:'Florida red-bellied cooter',kind:'Invasive',
+  tags:[['Invasive','red'],['Invasive species','red']],
+  facts:[['Origin','Florida, USA']],
+  look:['A red-orange belly and red bands on a dark shell.'],life:['Found in rivers after being abandoned as pets.'],threat:['Competes with native turtles.'],act:['Don’t catch it yourself; report a photo and location.','Never release pet turtles into rivers.'],story:''},
+ peninsula:{no:'013',name:'Peninsula cooter',sci:'Pseudemys peninsularis',en:'Peninsula cooter',kind:'Invasive',
+  tags:[['Invasive','red']],
+  facts:[['Origin','Florida, USA']],
+  look:['Hairpin-shaped yellow lines on top of the head.'],life:['Still often abandoned in rivers.'],threat:['Competes with native turtles.'],act:['Don’t catch it yourself; report a photo and location.','Never release pet turtles into rivers.'],story:''},
+ alligator:{no:'014',name:'Alligator snapping turtle',sci:'Macrochelys temminckii',en:'Alligator snapping turtle',kind:'Invasive',
+  tags:[['Watch list (not yet found in the wild)','red'],['Invasive','red'],['Invasive species','red'],['Danger: powerful bite','red']],
+  facts:[['Origin','Southern US'],['In Korea','Kept as pets in Korea, but no wild record has been confirmed yet. Learn it now, because releases could seriously harm ecosystems.']],
+  look:['A rugged shell with three tall ridges like an alligator’s back.','A large head and hooked jaws.'],life:['Wiggles a pink lure on its tongue to catch fish.'],threat:['Eats large amounts of native fish and wildlife.'],act:['Never touch it; stay well away. It can injure fingers.','Please report a photo and location.'],story:''},
+ snapping:{no:'015',name:'Common snapping turtle',sci:'Chelydra serpentina',en:'Common snapping turtle',kind:'Invasive',
+  tags:[['Invasive','red'],['Invasive species','red'],['Danger: may bite people','red']],
+  facts:[['Origin','North America']],
+  look:['A small shell and a long tail with saw-like ridges.'],life:['Hides on the bottom, so it is hard to spot.'],threat:['Eats native wildlife and may attack people.'],act:['Never touch it; keep your distance.','Please report a photo and location.'],story:''},
+ epainted:{no:'016',name:'Eastern painted turtle',sci:'Chrysemys picta picta',en:'Eastern painted turtle',kind:'Invasive',
+  tags:[['Invasive','red']],
+  facts:[['Origin','Eastern North America'],['In Korea','Recorded in Jungnangcheon']],
+  look:['A smooth dark shell with red markings on the edge.'],life:['Found in city streams after being abandoned as pets.'],threat:['Competes with native turtles.'],act:['Don’t catch it yourself; report a photo and location.','Never release pet turtles into rivers.'],story:''},
+ wpainted:{no:'017',name:'Western painted turtle',sci:'Chrysemys picta bellii',en:'Western painted turtle',kind:'Invasive',
+  tags:[['Invasive','red']],
+  facts:[['Origin','Western North America'],['In Korea','First found in the wild in Korea at Ilsan Lake Park, 2019']],
+  look:['A colourful red and black pattern on the plastron.'],life:['Found in lakes and streams after being abandoned as pets.'],threat:['Competes with native turtles.'],act:['Don’t catch it yourself; report a photo and location.','Never release pet turtles into rivers.'],story:''},
+ musk:{no:'018',name:'Common musk turtle',sci:'Sternotherus odoratus',en:'Common musk turtle',kind:'Invasive',
+  tags:[['Watch list (not yet found in the wild)','red'],['Invasive','red']],
+  facts:[['Origin','North America'],['Size','A small turtle, about 10 cm'],['In Korea','Kept as pets in Korea, but no wild record has been confirmed yet. It hides underwater, so it is hard to find.']],
+  look:['Small, with two pale lines on the side of the head.'],life:['Lives mostly underwater, so it is hard to spot.','Gives off a strong smell when threatened.'],threat:['Eats native wildlife.'],act:['Don’t catch it yourself; report a photo and location.','Never release pet turtles into rivers.'],story:''}
+,
+ bibari:{no:'J01',name:'Chinese many-tooth snake',sci:'Sibynophis chinensis',en:'Chinese many-tooth snake',kind:'Jeju',
+  tags:[['Endangered Class I','green'],['A snake found only on Jeju','green'],['Keep location private','red']],
+  facts:[['Protection','Listed Endangered Class I in 2012 · the only reptile in Class I'],['Range in Korea','In Korea it lives only on Jeju'],['Size','A small snake, 30–60 cm long'],['Name','From the Jeju word ‘bibari’, meaning ‘young woman’']],
+  look:['A slender, small snake.'],life:['The National Institute of Ecology has run a restoration project since 2019.'],threat:['Its habitat is shrinking due to development.'],act:['Don’t catch or approach it—watch from afar.','Don’t post the location on social media; tell only the group or agencies.'],story:''},
+ sangulttuk:{no:'J02',name:'Hipparchia autonoe (butterfly)',sci:'Hipparchia autonoe',en:'Hermit butterfly (Hipparchia autonoe)',kind:'Jeju',
+  tags:[['Endangered Class I','green'],['High Hallasan','green']],
+  facts:[['Protection','Endangered Species Class I'],['Habitat','High grasslands of Hallasan']],
+  look:['A butterfly with brown wings and eyespots.'],life:['Seen only high on Hallasan.'],threat:['Climate change may shrink its habitat.'],act:['Don’t catch it—just take photos.','Stay on the trail; don’t enter the grassland.'],story:''},
+ palsaekjo:{no:'J03',name:'Fairy pitta',sci:'Pitta nympha',en:'Fairy pitta',kind:'Jeju',
+  tags:[['Endangered Class II','green'],['Natural Monument','green'],['Stay away from nests','red']],
+  facts:[['Protection','Endangered Species Class II · Natural Monument'],['Habitat','Jeju gotjawal forests (summer visitor)']],
+  look:['Its Korean name means ‘eight colors’—its feathers are that colorful.'],life:['Nests have been found in Jeju forests such as along Bijarim-ro.'],threat:['As forests shrink, nesting sites disappear.'],act:['Never go near a nest.','Recording its call is safer for the bird than taking photos.','Keep the location private; tell only agencies.'],story:''},
+ aegippul:{no:'J04',name:'Copris tripartitus (dung beetle)',sci:'Copris tripartitus',en:'Dung beetle (Copris tripartitus)',kind:'Jeju',
+  tags:[['Endangered Class II','green']],
+  facts:[['Protection','Endangered Species Class II'],['Jeju record','Moved to an alternative habitat during the Bijarim-ro road works']],
+  look:['A small, round, black dung beetle.'],life:['It rolls cow or horse dung for food and egg-laying.'],threat:['It declined as grazing fell and habitat was developed.'],act:['Don’t catch it—photograph and report it.'],story:''},
+ dujeom:{no:'J05',name:'Two-spotted stag beetle',sci:'Prosopocoilus astacoides blanchardi',en:'Stag beetle (Prosopocoilus astacoides blanchardi)',kind:'Jeju',
+  tags:[['Endangered Class II','green']],
+  facts:[['Protection','Endangered Species Class II'],['Jeju record','Confirmed in the Bijarim-ro forest']],
+  look:['A stag beetle with two spots on its back.'],life:['Seen in Jeju forests in summer.'],threat:['Forest development and illegal collecting threaten it.'],act:['Don’t collect it or take it home.','Please report a photo and location.'],story:''},
+ maengkkong:{no:'J06',name:'Boreal digging frog',sci:'Kaloula borealis',en:'Boreal digging frog',kind:'Jeju',
+  tags:[['Endangered Class II','green']],
+  facts:[['Protection','Endangered Species Class II'],['Jeju record','Confirmed by its call in the Bijarim-ro forest']],
+  look:['A small, round frog with short legs.'],life:['On rainy-season nights it calls ‘maeng-kkong’ from puddles.'],threat:['It declined as puddles and wetlands were filled in.'],act:['Recording its call makes a great report.','Watch your step on roads on rainy nights.'],story:''},
+ dolphin:{no:'J07',name:'Indo-Pacific bottlenose dolphin',sci:'Tursiops aduncus',en:'Indo-Pacific bottlenose dolphin',kind:'Jeju',
+  tags:[['Protected marine species','green'],['Jeju sea','green']],
+  facts:[['Protection','Managed as a protected marine species, not on the Ministry’s endangered list'],['Threats','Some swim with discarded fishing gear wrapped around them']],
+  look:['A grey dolphin with a short beak.'],life:['Travels in groups close to Jeju’s coast.'],threat:['Discarded nets and gear and boat tours threaten it.'],act:['Don’t chase it or get close by boat.','From shore, record group size and time and report it.'],story:''}
+};
+const ORDER=['namsaengi','slider','cooter','jara','peninsula','sinensis','redbelly','yellowbelly','epainted','snapping','wpainted','alligator','musk','cmydas','caretta','hawksbill','olive','leather','dolphin','bibari','sangulttuk','palsaekjo','aegippul','dujeom','maengkkong'];
+const FREQ={slider:'Common',cooter:'Common',jara:'Occasional',peninsula:'Occasional',namsaengi:'Rare',sinensis:'Rare',redbelly:'Rare',yellowbelly:'Very rare',epainted:'Very rare',snapping:'Very rare',wpainted:'Very rare',alligator:'Watch list',musk:'Watch list',cmydas:'Sea: occasional',caretta:'Sea: rare',hawksbill:'Sea: very rare',olive:'Sea: very rare',leather:'Sea: very rare',bibari:'Jeju · Class I',sangulttuk:'Jeju · Class I',palsaekjo:'Jeju forest',aegippul:'Jeju grassland',dujeom:'Jeju forest',maengkkong:'Jeju wetland',dolphin:'Jeju sea'};
+const CMP=['namsaengi','slider','jara','sinensis'];
+
+
+const KIND={namsaengi:['Native','Endangered'],slider:['Invasive'],jara:['Native'],sinensis:['Invasive'],cmydas:['Sea turtles','Endangered'],caretta:['Sea turtles','Endangered'],hawksbill:['Sea turtles','Endangered'],olive:['Sea turtles','Endangered'],leather:['Sea turtles','Endangered'],yellowbelly:['Invasive'],cooter:['Invasive'],redbelly:['Invasive'],peninsula:['Invasive'],alligator:['Invasive'],snapping:['Invasive'],epainted:['Invasive'],wpainted:['Invasive'],musk:['Invasive'],bibari:['Jeju','Endangered'],sangulttuk:['Jeju','Endangered'],palsaekjo:['Jeju','Endangered'],aegippul:['Jeju','Endangered'],dujeom:['Jeju','Endangered'],maengkkong:['Jeju','Endangered'],dolphin:['Jeju','Sea']};
+const HUE={namsaengi:'linear-gradient(160deg,#E747A5,#7868F6)',slider:'linear-gradient(160deg,#EC6657,#E747A5)',jara:'linear-gradient(160deg,#5aa9a0,#7868F6)',sinensis:'linear-gradient(160deg,#7868F6,#4029A7)'};
+const SUM={namsaengi:['Three-ridged shell, wavy yellow lines','No red stripe behind the eye and three ridges along the shell: that’s a Reeves’ turtle, a native Korean species and a Natural Monument.'],
+ slider:['Red stripe behind the eye','The easiest clue is the thick red (orange) stripe behind the eye. Abandoned pets have spread through rivers.'],
+ jara:['Soft shell, pointed snout','A native turtle with a leathery shell instead of hard scutes, and a tube-like snout.'],
+ sinensis:['Lines close together, like a ruler','Be suspicious of many thin, straight yellow neck lines. It can hybridise with Reeves’ turtles.'],cmydas:['The seagrass-eating sea turtle','The sea turtle seen most often in Korean waters.'],caretta:['The big-headed sea turtle','Known for its big head and reddish-brown shell.'],hawksbill:['A beak like a hawk','Known for its pointed beak and overlapping shell scutes.'],olive:['The smallest sea turtle','A small sea turtle with an olive shell.'],leather:['The biggest turtle','A giant sea turtle with a leathery shell.'],yellowbelly:['Yellow cheeks, yellow belly','An invasive relative of the red-eared slider.'],cooter:['C-marked shell','The most common invasive turtle after the red-eared slider.'],redbelly:['The red-bellied cooter','An invasive turtle with a red belly.'],peninsula:['Hairpin stripes','Known for hairpin-shaped stripes on the head.'],alligator:['The alligator-like turtle','A dangerous invasive turtle with a very strong bite.'],snapping:['The fierce long-tailed turtle','An invasive turtle that can bite people.'],epainted:['The painted turtle','An invasive turtle also found in Jungnangcheon.'],wpainted:['A colourful plastron','An invasive turtle with a colourful plastron.'],musk:['The small, smelly turtle','A small invasive turtle that hides underwater.'],bibari:['Korea’s rarest snake, found only on Jeju','The only Korean reptile in Endangered Class I. Don’t approach; share the location only with agencies.'],
+sangulttuk:['Butterfly of Hallasan’s high meadows','An Endangered Class I butterfly. Stay on the trail and meet it only through photos.'],
+palsaekjo:['Jeju’s rainbow bird of summer forests','Endangered Class II and a Natural Monument. Never go near nests; report by its call.'],
+aegippul:['The little dung-rolling cleaner','An Endangered Class II insect. Don’t catch it—photograph and report.'],
+dujeom:['Two spots: Jeju’s forest stag beetle','An Endangered Class II insect. Don’t collect it; share a photo and location.'],
+maengkkong:['The rainy-night ‘maeng-kkong’ chorus','An Endangered Class II frog. A recording of its call is the best report.'],
+dolphin:['Our dolphin neighbors of the Jeju sea','A protected marine species. Don’t chase by boat; from shore, note group size and time.']};
+const SRC='<p class="src">Sources: Korea Heritage Service natural monument records, Ministry of Environment endangered wildlife list, IUCN Red List, National Institute of Biological Resources, and news reports. Content still needs review by the citizen group and experts.</p>';
+const FP0=f=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f)+'?width=900';
+const PH=[
+ {local:'ph-smit.jpg',by:'J. Smit (lithograph)',lic:'Public domain',licUrl:'https://creativecommons.org/publicdomain/mark/1.0/',src:'#/gallery',cap:'19th-century scientific drawing · shell from above'},
+ {file:'Mauremys_reevesii_4271553.jpg',by:'Kim, Hyun-tae',lic:'CC BY 3.0',licUrl:'https://creativecommons.org/licenses/by/3.0/',src:'https://commons.wikimedia.org/wiki/File:Mauremys_reevesii_4271553.jpg',cap:'Reeves’ turtle photographed in Korea (2015)'},
+ {file:'Mauremys_reevesii_356786109.jpg',by:'MadMagpie (iNaturalist)',lic:'CC0 1.0',licUrl:'https://creativecommons.org/publicdomain/zero/1.0/',src:'https://commons.wikimedia.org/wiki/File:Mauremys_reevesii_356786109.jpg',cap:'Reeves’ turtle photographed in Japan (2023)'},
+ {file:'Chinemys_reevesii_03.jpg',by:'Σ64',lic:'CC BY-SA 3.0',licUrl:'https://creativecommons.org/licenses/by-sa/3.0/',src:'https://commons.wikimedia.org/wiki/File:Chinemys_reevesii_03.jpg',cap:'Reeves’ turtle (2008)'}
+];
+
+const FP=f=>{const p=PH.find(x=>x.file===f||x.local===f);return p&&p.local?p.local:FP0(f)};
+const TEMP_OK=true;
+const SPPH={
+ namsaengi:[{file:'Mauremys_reevesii_4271553.jpg',cap:'Reeves’ turtle photographed in Chungnam, Korea',ang:'In the wild',by:'Kim, Hyun-tae',lic:'CC BY 3.0',src:'https://commons.wikimedia.org/wiki/File:Mauremys_reevesii_4271553.jpg'},
+  {f:'tmp-u1.jpg',cap:'Reeves’ turtle walking on grass',ang:'Side view (head)',temp:1},{f:'tmp-n1.jpg',cap:'Reeves’ turtle crossing shallow water',ang:'Shell from above',temp:1},{f:'tmp-n5.jpg',cap:'Plastron of young Reeves’ turtles',ang:'Underside (plastron)',temp:1},{f:'tmp-n9.jpg',cap:'Reeves’ turtle basking on a rock',ang:'Basking',temp:1},{f:'tmp-u4.jpg',cap:'Reeves’ turtle mother and babies',ang:'Young Reeves’ turtle',temp:1},{f:'tmp-n6.jpg',cap:'Two Reeves’ turtles on a log',ang:'Basking',temp:1},{f:'tmp-n7.jpg',cap:'Reeves’ turtle with yellow neck lines',ang:'Side view (head)',temp:1},{f:'inat/namsaengi-1.jpg',cap:'Reeves’ turtle — wild observation photo',ang:'Field photo',by:'shihhaowang (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/128391990'},{f:'inat/namsaengi-3.jpg',cap:'Reeves’ turtle — wild observation photo',ang:'Field photo',by:'Paweł Pieluszyński (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/135261816'},{f:'inat/namsaengi-2.jpg',cap:'Reeves’ turtle — wild observation photo',ang:'Field photo',by:'chen_z (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/110086476'}],
+ slider:[{file:'Trachemys_scripta_elegans_partially_submerged,_three_quarter_view.jpg',cap:'Red-eared slider resting on a rock',ang:'Basking',by:'Grendelkhan',lic:'CC BY-SA',src:'https://commons.wikimedia.org/wiki/File:Trachemys_scripta_elegans_partially_submerged,_three_quarter_view.jpg'},
+  {f:'tmp-u3.jpg',cap:'Red-eared slider with a clear red stripe behind the eye',ang:'Side view (head)',temp:1},{f:'tmp-u2.jpg',cap:'An invasive slider related to the red-eared slider',ang:'Basking',temp:1},{f:'inat/slider-6.jpg',cap:'Red-eared slider — wild observation photo',ang:'Field photo',by:'no rights reserved (iNaturalist)',lic:'CC0',licUrl:'https://creativecommons.org/publicdomain/zero/1.0/',src:'https://www.inaturalist.org/observations/73968070'},{f:'inat/slider-4.jpg',cap:'Red-eared slider — wild observation photo',ang:'Field photo',by:'no rights reserved (iNaturalist)',lic:'CC0',licUrl:'https://creativecommons.org/publicdomain/zero/1.0/',src:'https://www.inaturalist.org/observations/105925502'},{f:'inat/slider-1.jpg',cap:'Red-eared slider — wild observation photo',ang:'Field photo',by:'Nelson Wisnik (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/18808638'}],
+ jara:[{f:'tmp-u5.jpg',cap:'Chinese softshell resting on a rock',ang:'Side view (whole)',temp:1},{file:'Pelodiscus_10122615.jpg',cap:'Softshell turtle by the water',ang:'Whole body',by:'Paolo (iNaturalist)',lic:'CC BY 4.0',src:'https://commons.wikimedia.org/wiki/File:Pelodiscus_10122615.jpg'},
+  {file:'Pelodiscus_124845931.jpg',cap:'Softshell turtle',ang:'Whole body',by:'Cristian Valls (iNaturalist)',lic:'CC BY-SA 3.0',src:'https://commons.wikimedia.org/wiki/File:Pelodiscus_124845931.jpg'},{f:'inat/jara-3.jpg',cap:'Softshell turtle — wild observation photo',ang:'Field photo',by:'Dan Treadwell (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/317455794'},{f:'inat/jara-4.jpg',cap:'Softshell turtle — wild observation photo',ang:'Field photo',by:'116916927065934112165 (iNaturalist)',lic:'CC BY 4.0',licUrl:'https://creativecommons.org/licenses/by/4.0/',src:'https://www.inaturalist.org/observations/245665'},{f:'inat/jara-5.jpg',cap:'Softshell turtle — wild observation photo',ang:'Field photo',by:'Tse Chung Yi (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/91118051'}],
+ sinensis:[{f:'tmp-u6.jpg',cap:'Chinese stripe-necked turtle on a branch',ang:'Side view (neck stripes)',temp:1},{f:'inat/sinensis-1.jpg',cap:'Chinese stripe-necked turtle — wild observation photo',ang:'Field photo',by:'Jeremy Gatten (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/182994294'},{f:'inat/sinensis-2.jpg',cap:'Chinese stripe-necked turtle — wild observation photo',ang:'Field photo',by:'Dick Snell (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/341010447'},{f:'inat/sinensis-5.jpg',cap:'Chinese stripe-necked turtle — wild observation photo',ang:'Field photo',by:'Charlotte Kirchner (iNaturalist)',lic:'CC BY 4.0',licUrl:'https://creativecommons.org/licenses/by/4.0/',src:'https://www.inaturalist.org/observations/188911328'}],
+ yellowbelly:[{f:'tmp-s0.jpg',cap:'Yellow-bellied slider on a log',ang:'Basking',temp:1}],
+ snapping:[{f:'tmp-s1.jpg',cap:'Snapping turtle crossing a road',ang:'Side view (whole)',temp:1}],
+ cooter:[{f:'tmp-s2.jpg',cap:'River cooter showing its plastron',ang:'Side view (whole)',temp:1},{f:'inat/cooter-6.jpg',cap:'River cooter — wild observation photo',ang:'Field photo',by:'Chris Evers (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/19314526'},{f:'inat/cooter-5.jpg',cap:'River cooter — wild observation photo',ang:'Field photo',by:'Christina Burns (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/2960533'},{f:'inat/cooter-2.jpg',cap:'River cooter — wild observation photo',ang:'Field photo',by:'texasturtles (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/32869388'}],
+ caretta:[{f:'tmp-s3.jpg',cap:'Loggerhead sea turtle swimming',ang:'Swimming',temp:1}],
+ cmydas:[{f:'tmp-s8.jpg',cap:'Green sea turtle over a reef',ang:'Shell from above',temp:1}],
+ epainted:[{f:'tmp-s4.jpg',cap:'Eastern painted turtle on a rock',ang:'Side view (whole)',temp:1}],
+ musk:[{f:'tmp-s5.jpg',cap:'Common musk turtle',ang:'Side view (whole)',temp:1}],
+ alligator:[{f:'tmp-s6.jpg',cap:'Alligator snapping turtle on land',ang:'Side view (whole)',temp:1}],
+ peninsula:[{f:'tmp-s7.jpg',cap:'Young peninsula cooter swimming',ang:'Juvenile',temp:1}],
+ redbelly:[{f:'tmp-s9.jpg',cap:'Florida red-bellied cooter showing its red belly',ang:'Side view (whole)',temp:1}],
+ wpainted:[{f:'tmp-s10.jpg',cap:'Young western painted turtle showing its colourful plastron',ang:'Underside (plastron)',temp:1}],
+ hawksbill:[{f:'tmp-s11.jpg',cap:'Hawksbill sea turtle showing its pointed beak',ang:'Side view (whole)',temp:1}],
+ olive:[{f:'tmp-s12.jpg',cap:'Olive ridley on a sandy beach',ang:'Side view (whole)',temp:1}],
+ leather:[{f:'tmp-s13.jpg',cap:'Leatherback with its long shell ridges',ang:'Side view (whole)',temp:1}],
+ bibari:[{f:'tmp-s14.jpg',cap:'Bibari snake showing its dark head band and pale collar',ang:'Head and full body',temp:1},{f:'inat/bibari-4.jpg',cap:'Chinese many-tooth snake — wild observation photo',ang:'Field photo',by:'Hao Chun Kung (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/28407129'},{f:'inat/bibari-5.jpg',cap:'Chinese many-tooth snake — wild observation photo',ang:'Field photo',by:'kolong (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/385576679'},{f:'inat/bibari-2.jpg',cap:'Chinese many-tooth snake — wild observation photo',ang:'Field photo',by:'Tim Woodward (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/62262401'}],
+ sangulttuk:[{f:'tmp-s15.jpg',cap:'Hipparchia autonoe resting on yellow flowers',ang:'Wing, side view',temp:1},{f:'inat/sangulttuk-2.jpg',cap:'Hipparchia autonoe (butterfly) — wild observation photo',ang:'Field photo',by:'maxpauel (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/127471418'},{f:'inat/sangulttuk-5.jpg',cap:'Hipparchia autonoe (butterfly) — wild observation photo',ang:'Field photo',by:'Марина Горбунова-Ëлкина (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/88277136'},{f:'inat/sangulttuk-6.jpg',cap:'Hipparchia autonoe (butterfly) — wild observation photo',ang:'Field photo',by:'Ray Turnbull (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/392632733'}],
+ aegippul:[{f:'tmp-s16.jpg',cap:'Copris tripartitus with its long head horn',ang:'Side view (whole)',temp:1},{f:'inat/aegippul-3.jpg',cap:'Copris tripartitus (dung beetle) — wild observation photo',ang:'Field photo',by:'Shou Saito (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/407959069'},{f:'inat/aegippul-4.jpg',cap:'Copris tripartitus (dung beetle) — wild observation photo',ang:'Field photo',by:'Junyoung Lee (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/416772034'},{f:'inat/aegippul-1.jpg',cap:'Copris tripartitus (dung beetle) — wild observation photo',ang:'Field photo',by:'leeyong12 (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/376241751'}],
+ palsaekjo:[{f:'tmp-p2.jpg',cap:'Fairy pitta walking on leaf litter — green back, red belly',ang:'Side view (ground)',temp:1},{f:'tmp-s22.jpg',cap:'Fairy pitta showing its chestnut crown and sky-blue shoulder',ang:'얼굴 가까이',temp:1},{f:'tmp-p1.jpg',cap:'Fairy pitta carrying an earthworm to its chicks',ang:'Side view (food)',temp:1},{f:'tmp-p5.jpg',cap:'Fairy pitta on a branch — bright red belly',ang:'Back/side view',temp:1},{f:'tmp-p4.jpg',cap:'Fairy pitta from the front — black eye stripe, white throat',ang:'Front view',temp:1},{f:'tmp-p3.jpg',cap:'The sky-blue shoulder patch is easy to see',ang:'View from above',temp:1},{f:'inat/palsaekjo-2.jpg',cap:'Fairy pitta — wild observation photo',ang:'Field photo',by:'范姜士豪 (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/153425653'},{f:'inat/palsaekjo-5.jpg',cap:'Fairy pitta — wild observation photo',ang:'Field photo',by:'Sam Hambly (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/157126259'},{f:'inat/palsaekjo-1.jpg',cap:'Fairy pitta — wild observation photo',ang:'Field photo',by:'Bruce Wedderburn (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/226781942'}],
+ dolphin:[{f:'tmp-s18.jpg',cap:'Indo-Pacific bottlenose dolphin leaping from the water',ang:'Side view (whole)',temp:1},{f:'inat/dolphin-4.jpg',cap:'Indo-Pacific bottlenose dolphin — wild observation photo',ang:'Field photo',by:'David Boulton (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/255129076'},{f:'inat/dolphin-5.jpg',cap:'Indo-Pacific bottlenose dolphin — wild observation photo',ang:'Field photo',by:'Heather and Andrew Hodgson (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/251314953'},{f:'inat/dolphin-3.jpg',cap:'Indo-Pacific bottlenose dolphin — wild observation photo',ang:'Field photo',by:'Tom Heijnen (iNaturalist)',lic:'CC BY 4.0',licUrl:'https://creativecommons.org/licenses/by/4.0/',src:'https://www.inaturalist.org/observations/112310299'}],
+ dujeom:[{f:'tmp-s19.jpg',cap:'Two-spotted stag beetle, male (left) and female (right)',ang:'Back view (full body)',temp:1},{f:'inat/dujeom-4.jpg',cap:'Two-spotted stag beetle — wild observation photo',ang:'Field photo',by:'Lupin (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/223473397'},{f:'inat/dujeom-1.jpg',cap:'Two-spotted stag beetle — wild observation photo',ang:'Field photo',by:'北马兜铃 (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/294255294'},{f:'inat/dujeom-3.jpg',cap:'Two-spotted stag beetle — wild observation photo',ang:'Field photo',by:'tetsuhiko (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/30302029'}],
+ maengkkong:[{f:'tmp-s20.jpg',cap:'Round-bodied boreal digging frog',ang:'Side view (whole)',temp:1},{f:'inat/maengkkong-3.jpg',cap:'Boreal digging frog — wild observation photo',ang:'Field photo',by:'Kim, Hyun-tae (iNaturalist)',lic:'CC BY 4.0',licUrl:'https://creativecommons.org/licenses/by/4.0/',src:'https://www.inaturalist.org/observations/2507559'},{f:'inat/maengkkong-4.jpg',cap:'Boreal digging frog — wild observation photo',ang:'Field photo',by:'ChenJX (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/123625097'},{f:'inat/maengkkong-5.jpg',cap:'Boreal digging frog — wild observation photo',ang:'Field photo',by:'Yvan Chen (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/375301492'}]};
+const photoList=k=>{const a=spPhotos(k);return a.filter(p=>p.temp).concat(a.filter(p=>!p.temp))};
+const spPhotos=k=>(SPPH[k]||[]).filter(p=>!p.temp||TEMP_OK);
+const thumbSrc=k=>{const a=spPhotos(k);const l=a.find(p=>p.f);const p=l||a[0];return p?(p.file?FP0(p.file):p.f):null};
+const thumb=k=>{const src=thumbSrc(k);return src?'<img src="'+src+'" alt="'+SP[k].name+' Photo" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block" data-k="'+k+'" onerror="this.outerHTML=HEADSVG[this.dataset.k]">':head(k)};
+const SLOTS=['Side view (head)','Shell from above','Underside (plastron)','Basking','Young Reeves’ turtle'];
+const ST=[
+ {k:'first',acc:'glass',name:'First ID',how:'Identify any species once'},
+ {k:'found',acc:'heart',name:'Found a Reeves’',how:'ID result: Reeves’ turtle'},
+ {k:'sun',acc:'sun',name:'Saw basking',how:'Report a basking turtle'},
+ {k:'swim',acc:'wave',name:'Saw swimming',how:'Report a swimming turtle'},
+ {k:'report1',acc:'mail',name:'First report',how:'1 report'},
+ {k:'report3',acc:'star',name:'Steady keeper',how:'3 reports'},
+ {k:'jungnang',acc:'flag',name:'Jungnang keeper',how:'Report at Jungnangcheon'},
+ {k:'explorer',acc:'map',name:'Stream explorer',how:'Report at two or more streams'},
+ {k:'scholar',acc:'book',name:'Guide expert',how:'Open 10+ guide pages'},
+ {k:'guard',acc:'alert',name:'Invasive watch',how:'Report an invasive turtle'},
+ {k:'photo',acc:'cam',name:'Photo study',how:'View 3 gallery photos'},
+ {k:'mission',acc:'moon',name:'Monthly mission',how:'Finish this month’s mission'}
+];
+
+const FACTS=[
+ ['Three ridges','A Reeves’ turtle’s shell has three raised ridges, which is why one English name includes "three keels" goes here.'],
+ ['Hibernation','In winter, Reeves’ turtles hibernate in the mud under water and come out again in spring.'],
+ ['Basking','Reeves’ turtles climb onto rocks and logs to bask in the sun. That’s the best time to spot them.'],
+ ['Watch for the red stripe','A red stripe behind the eye means it’s not a Reeves’ turtle but an invasive red-eared slider.'],
+ ['Two native species','Korea has only two native wild freshwater turtles: the Reeves’ turtle and the softshell turtle.'],
+ ['Natural Monument','The Reeves’ turtle became a Natural Monument in 2005. Catching one without a permit is punishable.'],
+ ['Omnivore','Reeves’ turtles are omnivores: they eat water plants, small fish, insects and even dead animals.'],
+ ['Stop releasing pets','Releasing pet turtles into rivers takes homes away from native turtles.'],
+ ['Egg-laying time','Females dig into soil near water to lay eggs from late spring to summer. Please watch quietly from far away.'],
+ ['Endangered Class II','The Reeves’ turtle is a Natural Monument and also an Endangered Species (Class II), so it’s protected twice over.'],
+ ['Ecosystem disruptor','The red-eared slider was designated an ecosystem-disturbing species in 2001. It competes with native turtles for food and basking spots.'],
+ ['Temperature decides sex','Whether a Reeves’ turtle egg becomes female or male depends on the soil temperature. That’s why nests must never be disturbed.'],
+ ['A beak, not teeth','Turtles have no teeth. They bite off food with a hard beak instead.'],
+ ['Lungs, even underwater','Turtles don’t have gills like fish. They breathe with lungs, poking just their nose above the water.'],
+ ['A house you can’t take off','A turtle’s shell is bone, formed from its ribs and spine. It can’t climb out of it like in cartoons.'],
+ ['Older males','Male Reeves’ turtles can turn completely black as they age, so they sometimes look like a different turtle.'],
+ ['Hide and tuck','When startled, a Reeves’ turtle tucks its head and legs into its shell. If you see it hide, you’re too close.'],
+ ['Soft-shelled turtle','The native Chinese softshell turtle has a leathery, soft shell, and a pointed, snorkel-like nose.'],
+ ['Can’t warm themselves','Turtles are cold-blooded, so their body temperature follows the air and water. That’s why basking matters so much.'],
+ ['Zoom from afar','Turtles dive when people come close. Zooming in from a distance is the first rule of watching them.'],
+ ['Turtles at sea, too','Sea turtles turn up off Korea’s south coast and Jeju. They are all protected animals too.'],
+ ['Please don’t feed them','Snacks and bread make turtles sick and dirty the water. Please just watch.'],
+ ['A snake found only on Jeju','In Korea the bibari snake lives only on Jeju, and it’s the only reptile in Endangered Class I.'],
+ ['Summer guest: fairy pitta','The fairy pitta is a migrant that comes to Jeju’s forests in summer to nest.'],
+ ['Butterfly of Hallasan’s summit','Hipparchia autonoe is an Endangered Class I butterfly seen only in Hallasan’s high meadows.'],
+ ['Rainy-season choir','Boreal digging frogs call ‘maeng-kkong’ from puddles on rainy nights—listening is the easiest way to find them.'],
+ ['Jeju’s sea dolphins','Indo-Pacific bottlenose dolphins are protected marine animals that travel in groups near Jeju’s coast.'],
+ ['Reports make keepers','One citizen’s photo becomes part of the group’s records. That’s why we’re all turtle keepers.']
+];
+const JF=new Set(['A snake found only on Jeju','Summer guest: fairy pitta','Butterfly of Hallasan’s summit','Rainy-season choir','Jeju’s sea dolphins']);
+let cardF='All';
+const factPool=()=>FACTS.map((f,i)=>i).filter(i=>cardF==='All'||(cardF==='Jeju species'?JF.has(FACTS[i][0])||FACTS[i][0]==='Reports make keepers':!JF.has(FACTS[i][0])));
+const pickFacts=(n,not)=>{const a=factPool().filter(i=>i!==not);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)};
+let tipIdx=Math.floor(Math.random()*FACTS.length);
+
+const FAQ=[
+ [/red|orange|ear|slider/i,'A red stripe behind the eye means it is an invasive red-eared slider. Please do not catch it; report where you saw it.','#/dex/slider','Red-eared slider guide'],
+ [/soft|nose|snout|flat|softshell/i,'A soft, flat shell and a pointed snout mean it is a native softshell turtle. It can bite, so do not touch it.','#/dex/jara','Softshell guide'],
+ [/thin|straight|chinese|stripe-neck|striped/i,'Many thin, straight yellow lines on the neck may mean an invasive Chinese stripe-necked turtle.','#/dex/sinensis','Stripe-necked guide'],
+ [/winter|hibernat|cold|now/i,'Reeves\' turtles hibernate in the mud under water in winter. Look for them on sunny days from spring to autumn.','#/dex/namsaengi','Reeves\' turtle guide'],
+ [/egg|nest|baby|young/i,'Females lay eggs in the soil near water from late spring to summer. If you see one nesting, watch quietly from far away.','#/dex/namsaengi','Reeves\' turtle guide'],
+ [/eat|food|feed/i,'Reeves\' turtles eat water plants, small fish, insects and dead animals. Please do not feed them.','#/dex/namsaengi','Reeves\' turtle guide'],
+ [/catch|touch|keep|take|pet/i,'Reeves\' turtles are a Natural Monument, so you may not catch or take them without a permit. Just take a photo and report it.','#/report','Report'],
+ [/release|free|let go/i,'Never release pet turtles into rivers. Releasing red-eared sliders is banned.','#/dex/slider','Red-eared slider guide'],
+ [/report|tell|send/i,'Write down the photo and place, then send it to the citizen group on KakaoTalk.','#/report','Report'],
+ [/photo|picture|look like/i,'You can see real photos of Reeves\' turtles in the Gallery.','#/gallery','Gallery'],
+ [/reeves|tell apart|identify|check|which/i,'Wavy yellow lines on the side of the head, three ridges on the shell and no red behind the eye mean it is likely a Reeves\' turtle.','#/ai','Go identify']
+];
+
+const answer=q=>{const f=FAQ.find(x=>x[0].test(q));return f?f.slice(1):['Hmm… I’m not sure about that yet. Shall we look at the guide together?','#/dex','View guide']};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const dayNo=()=>{const d=new Date();return d.getFullYear()*372+d.getMonth()*31+d.getDate()};
+const ym=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)};
+const MISSIONS=[{t:'Report one invasive turtle',test:r=>['Red-eared slider','Chinese stripe-necked turtle','Other turtles'].includes(r.name)},{t:'Report any species once',test:()=>true},{t:'Report once at Jungnangcheon',test:r=>r.stream==='Jungnangcheon'},{t:'Report once from Jeju',test:r=>/Jeju|한라산/.test(r.stream||'')}];
+const mission=()=>MISSIONS[new Date().getMonth()%MISSIONS.length];
+const missionDone=()=>S.reports.some(r=>r.ym===ym()&&mission().test(r));
+const season=()=>{const m=new Date().getMonth()+1;
+  if(m>=11||m<=2)return ['Winter: finding hidden life','Reeves’ turtles hibernate in the mud, while dolphins travel in groups off Jeju.'];
+  if(m<=4)return ['Spring: waking up','Turtles wake up to bask, and soon fairy pittas return to Jeju’s forests.'];
+  if(m<=8)return ['Summer of eggs and song','Watch turtle nests from afar, and record frog calls on rainy-season nights.'];
+  return ['Autumn: great for basking','On clear days, look for turtles on stream rocks and dolphins off Jeju’s coast.']};
+
+/* 스티커 */
+const queue=[];
+const award=k=>{if(S.got[k])return;const d=new Date();S.got[k]=(d.getMonth()+1)+'/'+d.getDate();save();queue.push(ST.find(s=>s.k===k));showNext()};
+const showNext=()=>{const m=$('#modal');if(!m.hidden||!queue.length)return;const s=queue.shift();const col=['#E747A5','#7868F6','#F4BC41','#4029A7','#EC6657'];
+  m.innerHTML='<div class="confetti">'+Array.from({length:26},(_,i)=>'<i style="left:'+(Math.random()*100)+'%;background:'+col[i%5]+';animation-delay:'+(Math.random()*.5)+'s"></i>').join('')+'</div><div class="pop" role="dialog" aria-label="Sticker earned"><p class="note" style="margin:0">New sticker!</p>'+nami(s.acc,1)+'<h2>'+esc(s.name)+'</h2><p style="margin:0 0 16px">'+esc(s.how)+' ✓</p><button class="btn dark w" type="button" id="ok">Add to notebook</button></div>';
+  m.hidden=false;$('#ok').focus();$('#ok').onclick=()=>{m.hidden=true;showNext();renderBar()}};
+const checkAll=()=>{if(S.dexOpen&&Object.keys(S.dexOpen).length>=10)award('scholar');if(missionDone())award('mission')};
+const toast=(t,b,fn)=>{$('#toastTxt').textContent=t;$('#toastBtn').textContent=b;$('#toast').hidden=false;$('#toastBtn').onclick=()=>{$('#toast').hidden=true;fn&&fn()};clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').hidden=true,7000)};
+
+/* 공통 조각 */
+const FOOT='<footer class="ft"><b>Brandon’s Species Keeper</b>A non-profit citizen-science app protecting endangered species with citizens—from the turtles of Jungnangcheon to the wildlife of Jeju.<nav><a href="index.html">한국어 버전</a><a href="#/gallery">Photo credits & licences</a><a href="#/privacy">Privacy</a><a href="#/about">About the group</a></nav>No login needed; your records stay on this phone only.</footer>';
+const sh=(t,p,href)=>'<a class="sh" '+(href?'href="'+href+'"':'')+'><div><h2>'+t+'</h2>'+(p?'<p>'+p+'</p>':'')+'</div>'+(href?'<span class="arr">›</span>':'')+'</a>';
+const gh=(top,title,sub,left)=>'<div class="ghead'+(left?' left':'')+'"><span class="gt">'+top+'</span><h1>'+title+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div>';
+const ICON={
+ cam:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+ book:'<svg viewBox="0 0 24 24" fill="none"><path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z" fill="#7868F6"/><path d="M14 4v6l2-1.5L18 10V4" fill="#E747A5"/></svg>',
+ pic:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="#7EC8E3"/><circle cx="9" cy="10" r="2" fill="#FFE39A"/><path d="M3 17l6-5 4 3 3-2 5 4v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" fill="#4BA36B"/></svg>',
+ mail:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2" fill="#F4BC41"/><path d="M3 8l9 6 9-6" stroke="#fff" stroke-width="1.8" fill="none"/></svg>',
+ star:'<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z" fill="#F4BC41"/></svg>',
+ vs:'<svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="6" fill="#E747A5"/><circle cx="16" cy="12" r="6" fill="#7868F6" opacity=".85"/></svg>',
+ map:'<svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z" fill="#E747A5"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg>',
+ news:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" fill="#EEEBFF"/><path d="M8 9h8M8 12h8M8 15h5" stroke="#5345EF" stroke-width="1.8" stroke-linecap="round"/></svg>'
+};
+
+/* 화면 */
+let photoFile=null,photoUrl=null,lastResult=null;
+const setPhoto=f=>{photoFile=f;if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=f?URL.createObjectURL(f):null};
+const V={};
+let timer=null;
+
+const XMAS=()=>'<img class="xstrip" src="xm/strip.png" alt="Happy Holidays · Merry Christmas">';
+let relRow=()=>'';
+const ICON_GRID='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>';
+const DECO=()=>{const m=new Date().getMonth()+1,dd=new Date().getDate();
+ if(m===12&&dd<=26||m===11&&dd>=20)return '<div class="deco xm">'+XMAS()+'</div>';
+ const W=['<svg viewBox="0 0 50 50"><g stroke="#3D8BE8" stroke-width="5" stroke-linecap="round"><path d="M25 5v40M7.7 15l34.6 20M7.7 35l34.6-20"/></g><circle cx="25" cy="25" r="5" fill="#3D8BE8"/></svg>',
+ '<svg viewBox="0 0 44 50"><path d="M22 3 40 40H4z" fill="#2E9E6A"/><path d="M22 3 34 27H10z" fill="#3FB57D"/><rect x="18" y="40" width="8" height="8" fill="#8A5A2B"/><circle cx="16" cy="30" r="2.6" fill="#E8504A"/><circle cx="27" cy="22" r="2.6" fill="#FFC83D"/></svg>',
+ '<svg viewBox="0 0 56 50"><path d="M8 12h30v24a10 10 0 0 1-10 10H18A10 10 0 0 1 8 36z" fill="#E8504A"/><path d="M38 18h5a7 7 0 0 1 0 14h-5" fill="none" stroke="#E8504A" stroke-width="5"/><path d="M8 20h30" stroke="#fff" stroke-width="3" stroke-dasharray="4 4"/></svg>',
+ '<svg viewBox="0 0 50 50"><circle cx="25" cy="34" r="13" fill="#F4F1EA" stroke="#C9C2B4" stroke-width="2"/><circle cx="25" cy="15" r="9" fill="#F4F1EA" stroke="#C9C2B4" stroke-width="2"/><path d="M25 16l7 2-7 2z" fill="#F08A2C"/><circle cx="22" cy="13" r="1.5" fill="#333"/><path d="M16 24h18" stroke="#3D8BE8" stroke-width="4" stroke-linecap="round"/></svg>',
+ '<svg viewBox="0 0 60 44"><path d="M6 28c0-12 10-19 22-19s22 7 22 19z" fill="#3FB57D"/><path d="M18 11v17M28 9v19M38 11v17M10 20h40" stroke="#1F7A4D" stroke-width="2.5"/><circle cx="53" cy="24" r="6" fill="#7BCB9A"/><path d="M12 28l-3 8M44 28l3 8" stroke="#7BCB9A" stroke-width="5" stroke-linecap="round"/><path d="M48 6l2 4 4 1-4 2-2 4-2-4-4-2 4-1z" fill="#FFC83D"/></svg>',
+ '<svg viewBox="0 0 50 50"><path d="M25 4l6 13 14 2-10 10 2 14-12-7-12 7 2-14L5 19l14-2z" fill="#FFC83D"/></svg>',
+ '<svg viewBox="0 0 50 50"><rect x="7" y="18" width="36" height="28" rx="3" fill="#7868F6"/><rect x="4" y="12" width="42" height="10" rx="3" fill="#9A8CFA"/><path d="M25 12v34" stroke="#FFC83D" stroke-width="5"/><path d="M25 12c-8-10-16-4-10 0M25 12c8-10 16-4 10 0" fill="none" stroke="#FFC83D" stroke-width="4"/></svg>'];
+ const N=['<svg viewBox="0 0 50 50"><g fill="#F28AB2"><circle cx="25" cy="13" r="9"/><circle cx="37" cy="25" r="9"/><circle cx="25" cy="37" r="9"/><circle cx="13" cy="25" r="9"/></g><circle cx="25" cy="25" r="7" fill="#FFC83D"/></svg>',
+ '<svg viewBox="0 0 50 50"><path d="M8 42C8 18 24 6 44 6c0 22-14 36-36 36z" fill="#3FB57D"/><path d="M8 42 36 14" stroke="#1F7A4D" stroke-width="3"/></svg>',
+ '<svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="11" fill="#FFC83D"/><g stroke="#FFC83D" stroke-width="4" stroke-linecap="round"><path d="M25 3v6M25 41v6M3 25h6M41 25h6M9 9l4 4M37 37l4 4M9 41l4-4M37 13l4-4"/></g></svg>',
+ '<svg viewBox="0 0 60 30"><path d="M2 18c7-12 14-12 21 0s14 12 21 0 10-10 14-4" fill="none" stroke="#3D8BE8" stroke-width="6" stroke-linecap="round"/></svg>'];
+ const set=(m>=11||m<=2)?W:N.concat(W[4],W[5],N[0]);
+ return '<div class="deco" aria-hidden="true">'+set.join('')+'</div>'};
+V.home=()=>{
+  const sn=season(),fact=FACTS[tipIdx];
+  const winter=(()=>{const m=new Date().getMonth()+1;return m>=11||m<=2})();
+  const SL=[
+   {img:'tmp-n1.jpg',bg:'linear-gradient(160deg,#B9B3F5,#7868F6)',acc:'moon',t:sn[0],p:sn[1],h:'#/dex',tag:'Season news',lab:[]},
+   {img:thumbSrc('dolphin')||'b2.jpg',t:'Our Jeju sea neighbors: bottlenose dolphins',p:'Don’t chase by boat—watch from shore',h:'#/dex/dolphin',tag:'Jeju',lab:[]},
+   {img:'tmp-n9.jpg',t:'Monthly mission',p:mission().t+(missionDone()?' · Done!':''),h:'#/report',tag:'Missions',lab:[]},
+   {img:thumbSrc('palsaekjo')||'b3.jpg',t:'Fairy pittas of Jeju’s summer forests',p:'Stay away from nests; report by their call',h:'#/dex/palsaekjo',tag:'Jeju',lab:[]},
+   {img:'tmp-n5.jpg',t:'3 ways to spot a Reeves’ turtle',p:'No red stripe · wavy lines · three ridges',h:'#/ai',tag:'Seoul streams',lab:[]},
+   {img:thumbSrc('slider')||'b1.jpg',t:'Never release pets into the wild',p:'Released pets take homes from native species',h:'#/dex/slider',tag:'Please',lab:[]}];
+  const sp=(k,l)=>[thumbSrc(k),l||SP[k].name,'#/dex/'+k];
+  const REL=[
+   {more:'#/dex',it:[sp('namsaengi','Reeves'),sp('maengkkong','Digging frog'),sp('bibari','Bibari snake')]},
+   {more:'#/dex/dolphin',it:[sp('dolphin','Dolphin'),sp('cmydas','Green turtle'),[ICON.mail,'Sighting','#/report']]},
+   {more:'#/note',it:[[ICON.mail,'Report','#/report'],[ICON.map,'Report map','#/map'],[ICON.star,'My notebook','#/note']]},
+   {more:'#/dex/palsaekjo',it:[sp('palsaekjo','Fairy pitta'),sp('sangulttuk','Grayling'),[ICON.mail,'Call report','#/report']]},
+   {more:'#/ai',it:[sp('namsaengi','Reeves'),sp('slider','Slider'),[ICON.vs,'Compare','#/compare']]},
+   {more:'#/dex/slider',it:[sp('slider','Slider'),sp('cooter','Cooter'),sp('snapping','Snapper')]}];
+  relRow=n=>{const r=REL[n]||REL[0];return r.it.map(x=>'<a class="ri" href="'+x[2]+'" title="'+esc(x[1])+'" aria-label="'+esc(x[1])+'">'+(x[0]&&x[0].startsWith('<svg')?'<span class="rico">'+x[0]+'<small>'+esc(x[1])+'</small></span>':'<img src="'+(x[0]||'')+'" alt="">')+'</a>').join('')+'<a class="rmore" href="'+r.more+'">More <span aria-hidden="true">›</span></a>'};
+  const rec=S.recent.filter(k=>SP[k]).slice(0,6);
+  const news=[
+   ['Jeju sea news','Keeping dolphins safe from discarded fishing gear',thumbSrc('dolphin'),'#/dex/dolphin'],
+   ['A guest in the city stream','Reeves’ turtles have been found in Jungnangcheon',thumbSrc('namsaengi'),'#/dex/namsaengi'],
+   ['A snake found only on Jeju','Why do we hide where bibari snakes live?',thumbSrc('bibari'),'#/dex/bibari'],
+   ['Hibernation special','Where do Reeves’ turtles spend the winter?','n-winter.jpg','#/dex/namsaengi'],
+   ['Top of Hallasan','This butterfly lives only in high meadows',thumbSrc('sangulttuk'),'#/dex/sangulttuk'],
+   ['Invasive species story','How did red-eared sliders get into our rivers?',thumbSrc('slider'),'#/dex/slider']];
+  return {menu:'home',html:
+  (isStandalone()?'':'<button type="button" class="instcard" id="inst"><span class="ic">📲</span><span><b>Install as an app</b><small>Put Brandon on your home screen</small></span><span class="go">›</span></button>')+
+  '<a class="testcard" href="#/test"><span class="ic"><img src="nami.png" alt=""></span><span><b>What kind of keeper am I? Take the test</b><small>Find the activities that suit your type</small></span><span class="arr">›</span></a>'+
+    '<div class="bwrap"><div class="banner" id="banner">'+SL.concat(SL,SL).map((s,j)=>'<a class="slide'+(j===SL.length?' on':'')+'" href="'+s.h+'" aria-hidden="'+(j===SL.length?'false':'true')+'"><span class="sart"'+(s.img?'':' style="background:'+s.bg+'"')+'>'+(s.img?'<img src="'+s.img+'" alt="">'+s.lab.map(l=>'<span class="lab" style="color:'+l[5]+';left:'+l[1]+'%;top:'+l[2]+'%;font-size:'+l[3]+'cqw;transform:translate(-50%,-50%) rotate('+l[4]+'deg)">'+l[0]+'</span>').join(''):nami(s.acc).replace('<div class="nm"','<div class="nm" style="width:46%;margin:3% auto 0"'))+'</span><span class="cap"><span class="ctag">'+esc(s.tag)+'</span><b>'+esc(s.t)+'</b><small>'+esc(s.p)+'</small></span></a>').join('')+
+   '</div><div class="bctl"><button type="button" id="bp" aria-label="Pause">❚❚</button><span id="bn">1 / '+SL.length+'</span><button type="button" id="bx" aria-label="Next">+</button></div>'+
+  '<div class="bthumb" id="brel">'+relRow(0)+'</div></div>'+
+  '<div class="circles"><a href="#/ai"><span class="c dk">'+ICON.cam+'</span>Identify</a><a href="#/dex"><span class="c yl">'+ICON.book+'</span>Guide</a><a href="#/gallery"><span class="c">'+ICON.pic+'</span>Gallery</a><a href="#/report"><span class="c">'+ICON.mail+'</span>Report</a><a href="#/note"><span class="c">'+ICON.star+'</span>Missions</a><a href="#/map"><span class="c">'+ICON.map+'</span>Map</a><a href="#/compare"><span class="c">'+ICON.vs+'</span>Look-alikes</a><a href="#/about"><span class="c">'+ICON.news+'</span>Group news</a></div>'+
+  '<section class="sec">'+sh('Recently viewed','','#/dex')+
+   (rec.length?'<div class="hs">'+rec.map(k=>'<a class="hist" href="#/dex/'+k+'"><span class="th" style="overflow:hidden">'+thumb(k)+'</span><span><b>'+SP[k].name+'</b><small>'+SP[k].sci+'</small><span class="badge'+(SP[k].kind==='Invasive'?' red':'')+'">'+SP[k].kind+'</span></span></a>').join('')+'</div>':'<p class="note pad" style="margin:10px 18px 0">Nothing viewed yet. Start with the guide or ID.</p>')+'</section>'+
+  '<section class="sec">'+sh('Brandon’s tip','Updated '+(new Date().getMonth()+1)+'/'+new Date().getDate())+
+   '<div class="quote"><div class="who"><img src="nami.png" alt=""><span><b>Today’s wildlife fact</b><small>Brandon’s pick</small></span></div><blockquote id="tipq">'+fact[1]+'</blockquote><ul><li id="tipt">'+fact[0]+'</li><li>Don’t approach—zoom in from afar</li></ul><button type="button" class="btn w" id="tipn" style="margin-top:12px">↻ Show another fact</button></div></section>'+
+  '<section class="sec">'+sh('This month’s keeper news','From Seoul’s streams to Jeju’s sea','#/about')+
+   '<div class="hs">'+news.map(n=>'<a class="news" href="'+n[3]+'"><div class="pic" style="background:var(--gray)">'+(n[2]?'<img src="'+n[2]+'" alt="" loading="lazy" onerror="this.remove()">':'')+'</div><small>'+n[0]+'</small><b>'+n[1]+'</b></a>').join('')+'</div></section>'+FOOT,
+  after(){
+    if($('#inst'))$('#inst').onclick=installGuide;
+    if($('#tipn'))$('#tipn').onclick=()=>{tipIdx=pickFacts(1,tipIdx)[0];const f=FACTS[tipIdx];$('#tipq').textContent=f[1];$('#tipt').textContent=f[0];$('#tipq').animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:300})};
+    const bn=$('#banner'),sl=[...document.querySelectorAll('.slide')],N=SL.length;let i=N,run=true,hold=0,se=0;
+    const step=()=>sl[1].offsetLeft-sl[0].offsetLeft;
+    const mark=n=>{if(n===i)return;const r=n%N;if(r!==i%N){const br=$('#brel');br.innerHTML=relRow(r);br.animate([{opacity:0},{opacity:1}],{duration:250})}sl[i].classList.remove('on');sl[i].setAttribute('aria-hidden','true');i=n;sl[i].classList.add('on');sl[i].setAttribute('aria-hidden','false');$('#bn').textContent=(r+1)+' / '+N};
+    const jump=n=>{bn.style.scrollSnapType='none';bn.scrollLeft=n*step();void bn.offsetWidth;bn.style.scrollSnapType='';};
+    requestAnimationFrame(()=>jump(N));
+    const go=n=>{bn.scrollTo({left:n*step(),behavior:'smooth'});mark(n)};
+    bn.addEventListener('scroll',()=>{const n=Math.round(bn.scrollLeft/step());if(sl[n]&&n!==i)mark(n);clearTimeout(se);se=setTimeout(()=>{const k=Math.round(bn.scrollLeft/step());if(k<N||k>=2*N){const t=k<N?k+N:k-N;jump(t);mark(t)}},140)},{passive:true});
+    bn.addEventListener('touchstart',()=>{hold=Date.now()},{passive:true});
+    timer=setInterval(()=>{if(run&&Date.now()-hold>6000)go(i+1)},4500);
+    document.querySelectorAll('[data-dg]').forEach(a=>a.onclick=e=>{const g=QG[+a.dataset.dg],ks=g[2]?g[2].map(x=>x[1]):null;if(ks&&ks.length===1){e.preventDefault();location.hash='#/dex/'+ks[0]}else{dexF=ks?'Jeju':'All'}});
+    $('#bp').onclick=()=>{run=!run;$('#bp').textContent=run?'❚❚':'▶';$('#bp').setAttribute('aria-label',run?'Pause':'Play')};
+    $('#bx').onclick=()=>go(i+1);
+  }};
+};
+
+const cardBack='<svg viewBox="0 0 100 140" aria-hidden="true"><rect x="6" y="6" width="88" height="128" rx="9" fill="none" stroke="#a99cf5" stroke-width="1"/><circle cx="12" cy="12" r="2.5" fill="none" stroke="#a99cf5"/><circle cx="88" cy="12" r="2.5" fill="none" stroke="#a99cf5"/><circle cx="12" cy="128" r="2.5" fill="none" stroke="#a99cf5"/><circle cx="88" cy="128" r="2.5" fill="none" stroke="#a99cf5"/>'+
+ '<g fill="#c8bfff"><circle cx="38" cy="24" r="2"/><circle cx="44" cy="24" r="2.6"/><circle cx="50" cy="24" r="3.4"/><circle cx="56" cy="24" r="2.6"/><circle cx="62" cy="24" r="2"/><circle cx="38" cy="116" r="2"/><circle cx="44" cy="116" r="2.6"/><circle cx="50" cy="116" r="3.4"/><circle cx="56" cy="116" r="2.6"/><circle cx="62" cy="116" r="2"/></g>'+
+ '<circle cx="50" cy="70" r="25" fill="none" stroke="#a99cf5" stroke-dasharray="2 3"/><circle cx="50" cy="70" r="20" fill="none" stroke="#a99cf5" stroke-width=".8"/>'+
+ '<path d="M36 76 C36 60 46 54 55 55 C64 56 67 64 67 76Z" fill="#c8bfff"/><path d="M47 57V76M56 55V76M63 60V76" stroke="#7868F6" stroke-width="1.6"/><circle cx="35" cy="69" r="7" fill="#e2dcff"/><circle cx="33" cy="67.5" r="1.4" fill="#2b1a80"/>'+
+ '<path d="M22 44 l1.5 3 3 1.5-3 1.5-1.5 3-1.5-3-3-1.5 3-1.5z M78 98 l1.5 3 3 1.5-3 1.5-1.5 3-1.5-3-3-1.5 3-1.5z" fill="#e2dcff"/></svg>';
+const QS=['Is the shell soft and flat, with a pointed snout?','Is there a red or orange stripe behind the eye?','Are the yellow neck lines thin, straight and close together? (like ruled lines)','Are there wavy yellow-green lines on the neck and three ridges along the shell?'];
+V.ai=()=>{
+  const deckF=pickFacts(6);
+  return {menu:'ai',html:
+  '<div class="ghead"><span class="gt">'+esc(S.nick)+'</span><h1>Learn about protected species with Brandon</h1>'+
+   '<form class="ask" id="ask" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M19 2.5v3M17.5 4h3" stroke-width="1.5"/></svg><input id="q" placeholder="Ask anything (e.g. What if I see dolphins?)" aria-label="Ask Brandon" autocomplete="off"><button type="submit" aria-label="Ask">›</button></form></div>'+
+  '<div class="chips">'+['What if I see dolphins?','Where do bibari snakes live?','Can I see them in winter?','Can I touch it?','How to spot one','Can I release my pet?'].map(c=>'<button class="chip" type="button" data-q="'+c+'">'+c+'</button>').join('')+'</div>'+
+  '<div id="ans"></div>'+
+  '<div class="camcard" id="cam"><h2>Identify from a photo</h2><p class="note" style="margin:4px 0 12px">Don’t approach—zoom in from afar so its features are clear.</p>'+
+   (photoUrl?'<img class="shot" src="'+photoUrl+'" alt="Photo to identify">':'')+
+   '<button type="button" class="btn grad w" id="openLens" style="margin-top:12px">✦ Turn on smart lens</button><label class="btn w" for="pick" style="margin-top:8px">'+(photoUrl?'Choose another photo':'Choose a photo from album')+'</label><p class="note" style="margin:8px 0 0">The smart lens AI only recognizes turtles for now. For other species, use the questions below.</p><input type="file" id="pick" accept="image/*" hidden>'+
+   '<div id="quiz"></div></div>'+
+  '<section class="sec">'+sh('Today’s wildlife card','Facts about protected species from Seoul’s streams to Jeju!')+
+   '<div class="chips" style="margin-top:12px">'+['All','Turtles','Jeju species'].map(f=>'<button class="chip'+(cardF===f?' on':'')+'" type="button" data-cf="'+f+'">'+f+'</button>').join('')+'</div>'+
+   '<div class="pad" style="margin-top:10px"><span class="bub">'+(cardF==='Turtles'?'How many ridges are on a Reeves’ turtle’s shell?':'Where do bibari snakes live?')+'</span><br><span class="bub">Draw today’s card!</span></div>'+
+   '<div class="deck" id="deck">'+deckF.map((fi,i)=>'<button type="button" class="tcard" data-i="'+i+'" aria-label="Card '+(i+1)+'"><span class="in"><span class="face cb">'+cardBack+'</span><span class="face cf"><b>'+FACTS[fi][0]+'</b>'+FACTS[fi][1]+'<img src="nami.png" alt=""></span></span></button>').join('')+'</div>'+
+   '<p class="hint" id="hint">Swipe left or right and pick a card</p><div class="pad" id="redeal" hidden style="margin-top:6px"><button type="button" class="btn grad w" id="shuffle">🔀 Shuffle and draw again</button></div></section>'+FOOT,
+  after(){
+    const ask=q=>{q=q.trim();if(!q)return;const a=answer(q);$('#ans').innerHTML='<div class="answer"><img src="nami.png" alt="브랜든"><div class="bb">'+esc(a[0])+'<br><a href="'+a[1]+'">'+esc(a[2])+' ›</a></div></div>'};
+    $('#ask').onsubmit=e=>{e.preventDefault();ask($('#q').value)};
+    document.querySelectorAll('.chips [data-q]').forEach(b=>b.onclick=()=>{$('#q').value=b.dataset.q;ask(b.dataset.q)});
+    $('#openLens').onclick=openLens;
+    $('#pick').onchange=e=>{setPhoto(e.target.files[0]||null);render(true);setTimeout(()=>$('#cam').scrollIntoView({behavior:'smooth'}),50)};
+    quiz(0);
+    $('#deck').onclick=e=>{const c=e.target.closest('.tcard');if(!c)return;
+      if(document.querySelector('.tcard.flip')){if(!c.classList.contains('flip'))c.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:250});return}
+      S.cards=(S.cards||0)+1;save();c.classList.add('flip');document.querySelectorAll('.tcard').forEach(x=>{if(x!==c)x.classList.add('dim')});$('#hint').textContent='You got a new fact! Cards drawn so far: '+S.cards+'.';$('#redeal').hidden=false};
+    document.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{cardF=b.dataset.cf;render(true);setTimeout(()=>{const d=$('#deck');if(d)d.scrollIntoView({block:'center'})},30)});
+    $('#shuffle').onclick=()=>{const y=$('#deck').getBoundingClientRect().top+window.scrollY;render(true);setTimeout(()=>{const d=$('#deck');if(d)d.scrollIntoView({block:'center'})},30)};
+  }};
+};
+const QG=[
+ ['ic/g-turtle.jpg','Turtles',null],
+ ['ic/g-dolphin.jpg','Dolphin',[['Grey body and short beak, traveling in groups near Jeju’s coast?','dolphin']]],
+ ['ic/g-snake.jpg','Snake',[['Small and slender, with a dark head band and a pale collar?','bibari']]],
+ ['ic/g-bird.jpg','Bird',[['Chestnut crown, sky-blue shoulder patch and a pale buff belly?','palsaekjo']]],
+ ['ic/g-butterfly.jpg','Butterfly',[['Seen in Hallasan’s high meadows, with brown wings and eyespots?','sangulttuk']]],
+ ['ic/g-insect.jpg','Insect',[['Round and black with a horn on the head? (near cow/horse dung)','aegippul'],['Large jaws and two black spots on the back (pronotum)?','dujeom']]],
+ ['ic/g-frog.jpg','Frog',[['Round body, short legs, and a ‘maeng-kkong’ call on rainy nights?','maengkkong']]]];
+let qGroup=null;
+const quiz=i=>{
+  const box=$('#quiz');
+  if(qGroup===null){
+    box.innerHTML='<p class="q" style="margin-top:14px">What kind of animal is it?</p><div class="qg">'+QG.map((g,n)=>'<button type="button" class="btn" data-g="'+n+'"><img src="'+g[0]+'" alt="">'+g[1]+'</button>').join('')+'</div>';
+    box.onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;qGroup=+b.dataset.g;quiz(0)};return}
+  const G=QG[qGroup],Q=G[2]?G[2].map(x=>x[0]):QS,N=Q.length;
+  box.innerHTML='<div class="steps">'+Q.map((_,j)=>'<i class="'+(j<=i?'on':'')+'"></i>').join('')+'</div><p class="note" style="margin:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap"><img src="'+G[0]+'" alt="" style="width:26px;height:26px;border-radius:8px">'+G[1]+' · Question '+(i+1)+' / '+N+' <button type="button" class="qback" data-back="1">← Choose again</button></p><p class="q">'+Q[i]+'</p><div class="row"><button class="btn dark" data-a="y">Yes</button><button class="btn" data-a="n">No</button><button class="btn" data-a="u">Can’t see</button></div>';
+  box.onclick=e=>{if(e.target.closest('[data-back]')){qGroup=null;return quiz(0)}
+    const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+    if(!G[2]){const R={0:'jara',1:'slider',2:'sinensis',3:'namsaengi'};
+      if(a==='y'){qGroup=null;return result(R[i])}if(a==='u'&&(i===1||i===3)){qGroup=null;return result('unknown')}if(i+1<N)return quiz(i+1);qGroup=null;return result('unknown')}
+    if(a==='y'){const k=G[2][i][1];qGroup=null;return result(k)}
+    if(i+1<N)return quiz(i+1);qGroup=null;result('unknown')};
+};
+const result=k=>{lastResult=k;S.checks.push({k,t:Date.now()});if(SP[k])S.seen[k]=1;save();award('first');if(k==='namsaengi')award('found');location.hash='#/result'};
+V.result=()=>{
+  const k=lastResult||'unknown',sp=SP[k];
+  const jeju=sp&&KIND[k]&&KIND[k].includes('Jeju');
+  const cls=(k==='namsaengi'||jeju)?'v-yes':(k==='slider'||k==='sinensis')?'v-no':'v-mid';
+  const t=k==='namsaengi'?'Likely a Reeves’ turtle!':k==='slider'?'It’s a red-eared slider':k==='sinensis'?'Looks like a Chinese stripe-necked turtle':k==='jara'?'It’s a softshell turtle':jeju?'Looks like a '+sp.name:'Hard to tell';
+  const m=k==='namsaengi'?'It’s a Natural Monument. Don’t touch it; take a photo from a distance and report it.':k==='slider'?'It’s a designated invasive species. Don’t catch it; report its location.':k==='sinensis'?'An invasive turtle that looks like a Reeves’ turtle. Please report it with a photo.':k==='jara'?'A native turtle. It can bite, so don’t touch it.':jeju?SUM[k][1]:'Retake the photo so its features are clear, or ask the group to check it.';
+  return {menu:'ai',title:'ID result',back:true,html:
+   gh('AI ID result',sp?sp.name:'Needs another look','Question-based ID is only a guide. The group and experts make the final call.')+
+   (photoUrl?'<div class="pad"><img class="shot" style="margin:0 0 14px" src="'+photoUrl+'" alt="ID photo"></div>':'')+
+   '<div class="verdict '+cls+'"><b>'+t+'</b><p>'+m+'</p></div>'+
+   (lastAI&&lastAI.k===k?'<div class="card" style="margin:12px 18px 0;background:#F4F2FF"><b>🤖 AI lens result '+lastAI.pc+'%</b><p class="note" style="margin:4px 0 0">'+(k==='namsaengi'?'The AI has learned this app’s 9 protected species plus 3 look-alike turtles (river cooter, soft-shell turtle, Chinese stripe-necked turtle). <b>Other turtles or animals it hasn’t learned may still be misjudged.</b> No red stripe behind the eye, Shell에 세로 선 3줄이 있는지 꼭 OK해 주세요.':'The AI result is for reference. Report it with a photo and the group will confirm.')+'</p></div>':'')+
+   '<div class="answer"><img src="nami.png" alt="브랜든"><div class="bb">'+(k==='namsaengi'?'It might be my friend! Please report it.':jeju?'A precious Jeju friend! Don’t approach—just report it.':k==='unknown'?'That’s okay, an expert can check your photo.':'Added to your guide!')+'</div></div>'+
+   '<div class="row pad" style="margin-top:18px"><a class="btn dark" href="#/report">Report this</a>'+(sp?'<a class="btn" href="#/dex/'+k+'">View guide</a>':'')+'</div>'+FOOT};
+};
+
+let dexF='All';
+V.dex=()=>({menu:'dex',html:
+  gh('Species guide','18 turtles + 7 protected species of Jeju','Reeves’ turtle first · turtles by how often seen · Jeju protected species last')+
+  '<div class="chips">'+['All','Native','Sea turtles','Invasive','Endangered','Jeju'].map(f=>'<button class="chip'+(dexF===f?' on':'')+'" type="button" data-f="'+f+'">'+f+'</button>').join('')+'</div>'+
+  '<div style="margin-top:8px">'+ORDER.filter(k=>dexF==='All'||KIND[k].includes(dexF)).map(k=>{const s=SP[k],o=S.seen[k];
+    return '<a class="rank" href="#/dex/'+k+'"><span class="n">'+(ORDER.indexOf(k)+1)+'<small>'+esc(FREQ[k]||'')+'</small></span><span class="th">'+thumb(k)+'</span><span><b>'+s.name+'</b><i>'+s.sci.split(' (')[0]+'</i>'+s.tags.slice(0,2).map(t=>'<span class="badge'+(t[1]==='red'?' red':'')+'">'+t[0]+'</span>').join('')+(o?'<span class="badge yel">Met</span>':'')+'</span></a>'}).join('')+'</div>'+'<div class="pad" style="margin-top:18px"><a class="btn w" href="#/compare">Compare look-alike turtles</a></div>'+FOOT,
+  after(){document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{dexF=b.dataset.f;render(true)})}});
+
+V.dexItem=k=>{
+  const s=SP[k];if(!s)return V.dex();
+  S.dexOpen=S.dexOpen||{};S.dexOpen[k]=1;S.recent=[k,...S.recent.filter(x=>x!==k)].slice(0,8);save();setTimeout(checkAll,400);
+  const L=(t,a,o)=>a&&a.length?'<details class="acc"'+(o?' open':'')+'><summary><span>'+t+'<small>'+a.length+'</small></span></summary><ul class="cl">'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul></details>':'';
+  const sm=SUM[k];
+  return {menu:'dex',title:s.name,back:true,cls:'dexv',after(){document.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{const p=photoList(k)[+b.dataset.pv];const d=document.createElement('div');d.id='pv';d.innerHTML='<button type="button" aria-label="Close">×</button><img src="'+(p.file?FP0(p.file):p.f)+'" alt=""><p><b>'+esc(p.cap)+'</b><br>'+esc(p.ang||'')+' · '+(p.temp?'Source unverified':esc(p.lic)+' · '+esc(p.by))+'</p>';d.onclick=()=>d.remove();document.body.appendChild(d)})},html:
+   '<div class="ghead" style="padding:14px 0 4px"><div class="dhero" style="background:'+(HUE[k]||(KIND[k]&&KIND[k].includes('Sea turtles')?'linear-gradient(160deg,#4FB3D9,#4029A7)':'linear-gradient(160deg,#EC6657,#7868F6)'))+';margin-top:0"><div class="hph">'+thumb(k)+'</div>'+'<h1>'+s.name+'</h1><i>'+s.sci+'</i><div style="margin-top:10px">'+s.tags.map(t=>'<span class="badge'+(t[1]==='red'?' red':'')+'">'+t[0]+'</span>').join('')+'</div></div></div>'+
+   '<section class="sec" style="margin-top:22px">'+sh('1-minute summary','The key points, fast')+'<div class="summary"><span class="qm">“</span><h3>'+sm[0]+'</h3><p>'+sm[1]+'</p></div></section>'+
+   '<section class="sec">'+sh('Basic facts')+'<div class="pad" style="margin-top:12px"><div class="card"><dl class="facts">'+s.facts.map(f=>'<dt>'+f[0]+'</dt><dd>'+f[1]+'</dd>').join('')+'</dl></div></div></section>'+
+   (k==='namsaengi'?'<section class="sec">'+sh('Look here','Three ID points')+'<div class="pad" style="margin-top:12px"><div class="lookc"><img src="nami.png" alt="브랜든"><ol><li><b>No red stripe</b> behind the eye</li><li><b>Wavy yellow lines</b> on the neck</li><li><b>Three ridges</b> along the shell</li></ol></div></div></section>':'')+
+(spPhotos(k).length?'<section class="sec">'+sh('Real photos',spPhotos(k).length+' photos · tap to enlarge')+'<div class="pgrid">'+photoList(k).map((p,n)=>'<button type="button" data-pv="'+n+'" aria-label="'+esc(p.cap)+'"><img src="'+(p.file?FP0(p.file):p.f)+'" alt="" loading="lazy" onerror="this.parentNode.remove()">'+'</button>').join('')+'</div>'+(spPhotos(k).some(p=>p.temp)?'<p class="note pad" style="margin:8px 0 0;font-size:12.5px">Some photos are temporary until their source is confirmed.</p>':'')+'</section>':'')+
+   '<section class="sec">'+L('Appearance',s.look,1)+L('How it lives',s.life)+L('Threats',s.threat)+'</section>'+
+   '<section class="sec">'+sh('A word from Brandon')+'<div class="quote"><div class="who"><img src="nami.png" alt=""><span><b>If you meet one</b><small>Brandon’s request</small></span></div><blockquote>'+(s.act[0]||'')+'</blockquote><ul>'+s.act.slice(1).map(a=>'<li>'+a+'</li>').join('')+'</ul></div></section>'+
+   (s.story?'<section class="sec">'+sh('Jungnangcheon story')+'<div class="pad" style="margin-top:10px"><p style="margin:0">'+s.story+'</p></div></section>':'')+
+   '<section class="sec">'+sh('Check protection status','Korean and global status side by side')+'<div class="pad" style="margin-top:12px">'+(IUCN[k]?'<div class="iucn"><span class="ib ib-'+IUCN[k]+'">'+IUCN[k]+'</span><span><b>Global status (IUCN Red List): '+IUCNK[IUCN[k]]+'</b><small>'+(k==='cmydas'?'Downlisted from Endangered to Least Concern in 2025, thanks to conservation efforts.':'Status can change, so check the latest below.')+'</small></span></div>':'')+
+   '<div class="orgs">'+ORGS.map(o=>'<a class="org" href="'+o.u(sciQ(s.sci))+'" target="_blank" rel="noopener"><span class="oi" style="background:'+o.bg+'">'+o.i+'</span><b>'+o.n+'</b><small>'+o.d+'</small></a>').join('')+'</div>'+
+   '<p class="note" style="margin:10px 0 0">Each button opens search results for “'+esc(sciQ(s.sci))+'”. On the NIE site, search for “'+s.name+'”.</p></div></section>'+
+   (k==='namsaengi'?'<section class="sec">'+sh('More real photos','When the site opens, search "Reeves’ turtle"')+'<div class="row pad" style="margin-top:12px"><a class="btn" href="https://species.nibr.go.kr/" target="_blank" rel="noopener">NIBR species guide</a><a class="btn" href="https://www.nie.re.kr/nie/pgm/edSearch/main.do?menuNo=200133" target="_blank" rel="noopener">NIE endangered species</a></div></section>':'')+
+   (KIND[k].includes('Jeju')?'<div class="row pad" style="margin-top:22px"><a class="btn dark" href="#/report">Found one? Report it</a></div>':'<div class="row pad" style="margin-top:22px"><a class="btn dark" href="#/compare">Compare look-alikes</a>'+(k==='namsaengi'?'<a class="btn" href="#/gallery">Gallery</a>':'')+'</div>')+
+   '<div class="pad" style="margin-top:18px">'+SRC+'</div>'+FOOT};
+};
+
+V.compare=()=>({menu:'dex',title:'Compare look-alikes',back:true,html:
+  gh('Side by side','4 look-alike turtles','The surest clues are in bold')+
+  '<div class="pad"><div class="heads">'+CMP.map(k=>'<a href="#/dex/'+k+'" style="text-decoration:none"><span class="hph2">'+thumb(k)+'</span>'+SP[k].name+'</a>').join('')+'</div>'+
+  '<div class="card" style="margin-top:14px;overflow-x:auto"><table class="cmp"><tr><th></th><th>Reeves’ turtle</th><th>Red-eared slider</th><th>Softshell turtle</th><th>Stripe-necked</th></tr>'+
+  '<tr><th>Native?</th><td>Native</td><td>Invasive</td><td>Native</td><td>Invasive</td></tr>'+
+  '<tr><th>Behind eye</th><td>No red marking</td><td><b>Thick red stripe</b></td><td>No markings</td><td>No red stripe</td></tr>'+
+  '<tr><th>Neck lines</th><td><b>Wavy</b> yellow-green</td><td>Straight yellow lines</td><td>Almost none</td><td><b>Thin, straight, close</b></td></tr>'+
+  '<tr><th>Shell</th><td>Brown, 3 ridges</td><td>Olive-brown, yellow pattern</td><td><b>Soft leather</b></td><td>Brown to black</td></tr>'+
+  '<tr><th>Snout</th><td>Normal</td><td>Normal</td><td><b>Pointed</b></td><td>Normal</td></tr>'+
+  '<tr><th>If you meet one</th><td>Report, don’t touch</td><td>Report location</td><td>Don’t touch</td><td>photos & reports</td></tr></table></div><div style="margin-top:14px">'+SRC+'</div></div>'+FOOT});
+
+let galF='All';
+const GALG={'All':()=>true,'Reeves’ turtle':k=>k==='namsaengi','Other turtles':k=>k!=='namsaengi'&&!KIND[k].includes('Sea turtles')&&!KIND[k].includes('Jeju'),'Sea turtles':k=>KIND[k].includes('Sea turtles'),'Jeju species':k=>KIND[k].includes('Jeju')};
+const galList=()=>{
+  if(galF!=='All')return ORDER.filter(GALG[galF]).flatMap(k=>photoList(k).map(p=>({k,p})));
+  const T=ORDER.filter(k=>!KIND[k].includes('Jeju')),J=ORDER.filter(k=>KIND[k].includes('Jeju')),mix=[];
+  for(let i=0;i<Math.max(T.length,J.length);i++){if(T[i])mix.push(T[i]);if(J[i])mix.push(J[i])}
+  const first=mix.filter(k=>photoList(k).length).map(k=>({k,p:photoList(k)[0]}));
+  const rest=mix.flatMap(k=>photoList(k).slice(1).map(p=>({k,p})));
+  return first.concat(rest)};
+V.gallery=()=>{const L=galList(),sp=new Set(L.map(x=>x.k)).size;return {menu:'gallery',html:
+  gh('Species gallery','From Seoul’s streams to Jeju’s sea',L.length+' photos · '+sp+' species · locations are never shown.')+
+  '<div class="chips">'+Object.keys(GALG).map(f=>'<button class="chip'+(galF===f?' on':'')+'" type="button" data-g="'+f+'">'+f+'</button>').join('')+'</div>'+
+  '<div class="ggrid">'+L.map((x,n)=>'<button type="button" class="gi" data-gi="'+n+'"><img src="'+(x.p.file?FP0(x.p.file):x.p.f)+'" alt="'+esc(x.p.cap)+'" loading="lazy" onerror="this.parentNode.remove()"><span>'+esc(SP[x.k].name)+'</span></button>').join('')+'</div>'+
+  (L.some(x=>x.p.temp)?'<p class="note pad" style="margin:10px 0 0;font-size:12.5px">Some photos are temporary until their source is confirmed.</p>':'')+
+  '<section class="sec">'+sh('More in outside guides','Photo copyright belongs to each site and photographer')+'<div class="row pad" style="margin-top:12px"><a class="btn" href="https://species.nibr.go.kr/" target="_blank" rel="noopener">NIBR species guide</a><a class="btn" href="https://www.nie.re.kr/nie/pgm/edSearch/main.do?menuNo=200133" target="_blank" rel="noopener">NIE endangered species</a></div></section>'+FOOT,
+  after(){
+    document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{galF=b.dataset.g;render(true)});
+    document.querySelectorAll('[data-gi]').forEach(b=>b.onclick=()=>{const x=L[+b.dataset.gi];S.photoSeen=S.photoSeen||{};S.photoSeen[x.p.f||x.p.file]=1;save();if(Object.keys(S.photoSeen).length>=3)setTimeout(()=>award('photo'),400);
+      const d=document.createElement('div');d.id='pv';d.innerHTML='<button type="button" aria-label="Close">×</button><img src="'+(x.p.file?FP0(x.p.file):x.p.f)+'" alt=""><p><b>'+esc(SP[x.k].name)+'</b> · '+esc(x.p.cap)+'<br><small>'+(x.p.temp?'Source unverified':esc(x.p.lic||'')+' · '+esc(x.p.by||''))+'</small></p><a class="btn" href="#/dex/'+x.k+'" style="margin-top:12px;background:#fff">View in guide</a>';
+      d.onclick=e=>{if(e.target.tagName!=='A')d.remove()};d.querySelector('a').onclick=()=>d.remove();document.body.appendChild(d)});
+  }}};
+
+V.photo=i=>{const p=PH[i];if(!p)return V.gallery();S.photoSeen=S.photoSeen||{};S.photoSeen[i]=1;save();if(Object.keys(S.photoSeen).length>=3)setTimeout(()=>award('photo'),400);
+  return {menu:'gallery',title:'Real photos',back:true,html:
+   gh('Real photo '+(i+1)+' / '+PH.length,esc(p.cap),'')+
+   '<div class="pad"><img class="big" src="'+FP(p.file||p.local)+'" alt="'+esc(p.cap)+'"><p class="src" style="margin:10px 0 0">Photo: '+esc(p.by)+' · <a href="'+p.licUrl+'" target="_blank" rel="noopener">'+esc(p.lic)+'</a> · <a href="'+p.src+'" target="_blank" rel="noopener">View original</a></p></div>'+
+   '<section class="sec">'+sh('Look for these in the photo')+'<div class="pad" style="margin-top:10px"><ul class="cl"><li>① No red stripe behind the eye</li><li>② Wavy yellow-green lines on the neck</li><li>③ Three ridges along the shell</li></ul><div style="margin-top:12px">'+pointer()+'</div></div></section>'+
+   '<div class="row pad" style="margin-top:20px">'+(i>0?'<a class="btn" href="#/photo/'+(i-1)+'">‹ Prev</a>':'')+(i<PH.length-1?'<a class="btn dark" href="#/photo/'+(i+1)+'">Next ›</a>':'')+'</div>'+FOOT}};
+
+V.note=()=>{const n=ST.filter(s=>S.got[s.k]).length;
+  const nm={namsaengi:'Reeves’ turtle',slider:'Red-eared slider',jara:'Softshell turtle',sinensis:'Chinese stripe-necked turtle',unknown:'Hard to tell'};
+  const logs=[...S.reports.map(r=>({t:r.t,k:{'Reeves’ turtle':'namsaengi','Red-eared slider':'slider','Softshell turtle':'jara','Chinese stripe-necked turtle':'sinensis'}[r.name],ty:'Reports',txt:r.name+' · '+r.stream})),...S.checks.map(c=>({t:c.t,k:c.k,ty:'ID',txt:nm[c.k]}))].sort((a,b)=>b.t-a.t).slice(0,20);
+  const fd=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()};
+  return {menu:'note',after(){$('#nk').onclick=()=>{const w=$('#nkw');w.innerHTML='<input id="nki" maxlength="20" value="'+esc(S.nick)+'" style="flex:1;min-width:0"><button type="button" class="btn dark" id="nks" style="flex:none;padding:0 16px">저장</button>';const i=$('#nki');i.focus();i.select();const sv=()=>{const v=i.value.trim().slice(0,20);if(v){S.nick=v;save()}render(true)};$('#nks').onclick=sv;i.onkeydown=e=>{if(e.key==='Enter')sv()}}},html:
+  '<div class="ghead left"><div id="nkw" style="display:flex;gap:8px;align-items:center"><span class="gt">'+esc(S.nick)+'</span><button type="button" id="nk" class="nkb" aria-label="Edit name">✏️ Edit name</button></div><h1>My keeper notebook</h1><p>Stickers '+n+' / '+ST.length+(S.type?' · '+esc(S.type):'')+'</p><div class="prog"><i style="width:'+(n/ST.length*100)+'%"></i></div></div>'+
+  '<section class="sec" style="margin-top:14px">'+sh('[Monthly mission] '+esc(mission().t),missionDone()?'Done! You earned the sticker.':'Complete it to earn the ’Monthly mission’ sticker.','#/report')+'</section>'+
+  '<section class="sec">'+sh('Sticker collection','Earned stickers show the date')+'<div class="stickers">'+ST.map(s=>'<div class="st '+(S.got[s.k]?'on':'off')+'">'+(S.got[s.k]?'<span class="crown">GET</span>':'')+nami(s.acc)+'<span>'+s.name+'</span><small>'+(S.got[s.k]?esc(S.got[s.k]):s.how)+'</small></div>').join('')+'</div></section>'+
+  '<section class="sec">'+sh('My records','Saved on this phone only')+(logs.length?'<div class="logl">'+logs.map(l=>{const ts=SP[l.k]?thumbSrc(l.k):null;return '<'+(SP[l.k]?'a href="#/dex/'+l.k+'"':'div')+' class="logr"><span class="av"><img src="nami.png" alt="">'+(ts?'<img class="sp" src="'+ts+'" alt="" onerror="this.remove()">':'<span class="sp q">?</span>')+'</span><span class="tx"><b>'+esc(l.txt)+'</b><small>'+fd(l.t)+'</small></span><span class="badge'+(l.ty==='Reports'?'':' gr')+'">'+l.ty+'</span></'+(SP[l.k]?'a':'div')+'>'}).join('')+'</div>':'<div class="pad" style="margin-top:12px"><div class="maker"><img src="nami.png" alt="브랜든"><div class="bb">No records yet! Identify or report a turtle and I’ll jot it all down here for you.</div></div></div>')+'</section>'+
+  '<div class="pad" style="margin-top:24px"><a class="btn dark w" href="#/report">Report</a></div>'+FOOT};
+};
+
+const pad2=n=>String(n).padStart(2,'0');
+const nowLocal=()=>{const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+pad2(d.getHours())+':'+pad2(d.getMinutes())};
+V.report=()=>{const pre={namsaengi:'Reeves’ turtle',slider:'Red-eared slider',jara:'Softshell turtle',sinensis:'Chinese stripe-necked turtle',unknown:'Not sure'}[lastResult]||'Reeves’ turtle';
+  const opt=a=>a.map(x=>'<option'+(x===pre?' selected':'')+'>'+x+'</option>').join('');
+  return {menu:'note',title:'Report',back:true,html:
+  gh('Tell the citizen group','Report a turtle','Reports go only to the group via KakaoTalk. Please do not post exact locations on social media.')+
+  (photoUrl?'<div class="pad"><img class="shot" style="margin:0 0 16px" src="'+photoUrl+'" alt="Report photo"></div>':'')+
+  '<form id="f"><label>Photo <small>'+(photoUrl?'Your ID photo is attached':'Optional')+'</small><input type="file" id="rp" accept="image/*"></label>'+
+  '<div class="two"><label>Which species?<select id="sp">'+opt(['Reeves’ turtle','Red-eared slider','Softshell turtle','Chinese stripe-necked turtle','Other turtles','Sea turtles','Chinese many-tooth snake','Hipparchia autonoe (butterfly)','Fairy pitta','Copris tripartitus (dung beetle)','Two-spotted stag beetle','Boreal digging frog','Indo-Pacific bottlenose dolphin','Not sure'])+'</select></label><label>Place<select id="stream"><optgroup label="Seoul streams"><option>Jungnangcheon</option><option>Cheonggyecheon</option><option>Yangjaecheon</option><option>Tancheon</option><option>Anyangcheon</option></optgroup><optgroup label="Jeju"><option>Jeju coast</option><option>Jeju forest / gotjawal</option><option>Hallasan / oreum</option><option>Jeju streams / wetlands</option></optgroup><option>Other</option></select></label></div>'+
+  '<label>Nearest bridge or landmark <small>e.g. rocks under Wolgye Bridge 1</small><input id="place" required></label>'+
+  '<div class="locbox"><b>📍 Location <small>optional · exact location goes only to the group</small></b><div class="row" style="margin-top:8px"><button type="button" class="btn" id="geo">Use my location</button><button type="button" class="btn" id="pickmap">Pick on map</button></div><div id="pmap" class="pmap" hidden></div><p class="note" id="locmsg" style="margin:6px 0 0">Add a location to show it on the report map.</p></div>'+
+  '<div class="two"><label>Time seen<input id="when" type="datetime-local" value="'+nowLocal()+'" required></label><label>What was it doing?<select id="act"><option>Basking</option><option>Swimming</option><option>Walking on land</option><option>Seems to be laying eggs</option><option>Seems injured</option><option>Other</option></select></label></div>'+
+  '<div class="two"><label>Count<input id="count" type="number" min="1" value="1" inputmode="numeric"></label><label>Name / nickname <small>Optional</small><input id="who" value="'+esc(S.nick)+'"></label></div>'+
+  '<label>Notes <small>Optional</small><textarea id="memo"></textarea></label><button class="btn dark w" type="submit">Create report</button></form><div id="out" class="pad"></div>'+FOOT,
+  after(){
+    LOC=null;
+    const geoFail=t=>{$('#locmsg').innerHTML=t;$('#pickmap').click()};
+    $('#geo').onclick=()=>{if(!navigator.geolocation||inFrame){geoFail('Location is blocked on this screen. <b>Tap the nearest bridge on the sketch map below.</b>');return}$('#locmsg').textContent='Finding your location…';navigator.geolocation.getCurrentPosition(p=>{setLoc(p.coords.latitude,p.coords.longitude)},er=>{geoFail(er&&er.code===1?'Location permission is off. Allow it for your browser in phone settings, or <b>pick on the sketch map below.</b>':'Couldn’t get your location. <b>Pick on the sketch map below.</b>')},{enableHighAccuracy:true,timeout:10000})};
+    const sketch=el=>{el._s=1;el.style.height='360px';riverMap(el,{at:LOC,pick:(a,b,near)=>{setLoc(a,b);if(!$('#place').value.trim())$('#place').value=near+' area';$('#locmsg').innerHTML+='<br><small>Sketch-map locations are approximate, based on the nearest bridge.</small>'}})};
+    $('#pickmap').onclick=async()=>{const el=$('#pmap');el.hidden=false;if(el._m||el._s)return;const L=inFrame?null:await leaf();if(!L){sketch(el);return}const m=L.map(el).setView(LOC||[37.625,127.065],14);const tl=tiles(L,m);el._m=m;let ok=0;tl.on('tileload',()=>ok=1);setTimeout(()=>{if(!ok){m.remove();el._m=null;sketch(el)}},5000);let mk=LOC?L.marker(LOC).addTo(m):null;m.on('click',e=>{if(mk)mk.setLatLng(e.latlng);else mk=L.marker(e.latlng).addTo(m);setLoc(e.latlng.lat,e.latlng.lng,true)})};
+    $('#rp').onchange=e=>{const f=e.target.files[0];if(f)setPhoto(f)};
+    $('#f').onsubmit=e=>{e.preventDefault();
+      const r={name:$('#sp').value,stream:$('#stream').value,place:$('#place').value.trim().slice(0,200),when:$('#when').value,act:$('#act').value,count:Math.max(1,parseInt($('#count').value)||1),who:$('#who').value.trim().slice(0,60),memo:$('#memo').value.trim().slice(0,800),lat:LOC?LOC[0]:null,lng:LOC?LOC[1]:null};
+      if(!r.place){$('#place').focus();return}
+      const txt='[Species Keeper report]\nSpecies: '+r.name+'\nStream: '+r.stream+'\nPlace: '+r.place+'\nTime: '+r.when.replace('T',' ')+'\nCount: '+r.count+'\nBehaviour: '+r.act+(r.memo?'\nNotes: '+r.memo:'')+(r.who?'\nReporter: '+r.who:'')+(r.lat?'\nLocation: https://maps.google.com/?q='+r.lat.toFixed(5)+','+r.lng.toFixed(5):'');
+      S.reports.push({...r,t:Date.now(),ym:ym()});sendReport(r);const k={'Reeves’ turtle':'namsaengi','Red-eared slider':'slider','Softshell turtle':'jara','Chinese stripe-necked turtle':'sinensis'}[r.name];if(k)S.seen[k]=1;save();
+      const share=()=>shareReport(txt);
+      $('#out').innerHTML='<div class="wcard" style="margin-top:18px"><h3 style="font-size:20px">Almost done!</h3><p class="note" style="margin:4px 0 12px">Your report is complete once sent on KakaoTalk.</p>'+(CHANNEL_URL?'<a class="btn grad w" id="chan" href="'+CHANNEL_URL.replace(/\/$/,'')+'/chat" target="_blank" rel="noopener">Send to KakaoTalk channel “'+CHANNEL_NAME+'”</a><p class="note" style="margin:6px 0 10px">When the chat opens, <b>paste</b> the text and attach the photo. The report text is copied for you.</p>':'')+'<button class="btn'+(CHANNEL_URL?'':' grad')+' w" type="button" id="share">Send with photo via KakaoTalk</button><p class="note" id="shmsg" style="margin:8px 0 0">Pick <b>KakaoTalk</b> (or any messenger) in the share sheet and choose the group chat. If only the photo arrives, long-press the chat box and <b>paste</b> — the text is already copied.</p><textarea readonly id="txt" style="margin-top:10px;min-height:170px"></textarea><button class="btn w" type="button" id="copy" style="margin-top:8px">Copy text</button><a class="btn w" href="#/map" style="margin-top:8px">View on report map</a>'+(REPORT_URL?'<p class="note" style="margin:8px 0 0">Also saved automatically to the group’s report box.</p>':'')+'</div>';
+      $('#txt').value=txt+(photoFile?'':'\n(please send the photo separately)');
+      if($('#share'))$('#share').onclick=share;
+      if($('#chan'))$('#chan').addEventListener('click',()=>copyText($('#txt').value));
+      $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#txt').value);$('#copy').textContent='Copied'}catch(x){$('#txt').select();$('#copy').textContent='Press and hold the text to copy'}};
+      $('#out').scrollIntoView({behavior:'smooth'});
+      toast('Your report is complete once sent on KakaoTalk','Send',share);
+      award('report1');if(S.reports.length>=3)award('report3');if(r.act==='Basking')award('sun');if(r.act==='Swimming')award('swim');if(r.stream==='Jungnangcheon')award('jungnang');
+      if(new Set(S.reports.map(x=>x.stream)).size>=2)award('explorer');if(['Red-eared slider','Chinese stripe-necked turtle','Other turtles'].includes(r.name))award('guard');checkAll();
+    }}};
+};
+
+const TQ=[['Out in nature, what do you do first?',['take photos first','watch quietly for a long time','tell my friends']],['You found a protected species! You…',['Zoom in from afar and take a detailed photo','Note its behavior and the time','tell the group chat right away']],['You spot a pod of dolphins from a Jeju beach. You…',['Wait for the moment they leap','Count them and track where they go','Call family and friends to watch together']],['What do you enjoy more?',['collecting nice photos','organising the guide','being with people']]];
+const TT=[['Photographer keeper','Good photos are the best records. Don’t approach—zoom in from afar so features are clear.'],['Observer keeper','Patient watching reveals how protected species live. Note behavior, time and numbers carefully.'],['Connector keeper','You spread the word fast! Bring people together with reports and missions.']];
+let tAns=[];
+V.test=()=>{const i=tAns.length;
+  if(i>=TQ.length){const c=[0,0,0];tAns.forEach(a=>c[a]++);const w=c.indexOf(Math.max(...c));S.type=TT[w][0];save();tAns=[];
+    return {menu:'home',title:'Keeper test',back:true,html:gh('Test result','I am a '+TT[w][0]+'!',TT[w][1])+'<div class="pad" style="max-width:240px;margin:0 auto">'+nami('star')+'</div><div class="row pad" style="margin-top:16px"><a class="btn dark" href="#/dex">Browse the guide</a><a class="btn" href="#/report">Go report</a></div>'+FOOT}}
+  return {menu:'home',title:'Keeper test',back:true,html:gh('Question '+(i+1)+' / '+TQ.length,TQ[i][0],'')+'<div class="pad" style="display:grid;gap:10px">'+TQ[i][1].map((o,j)=>'<button class="btn w" type="button" data-t="'+j+'">'+o+'</button>').join('')+'</div>'+FOOT,
+   after(){document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tAns.push(+b.dataset.t);render(true)})}};
+};
+V.about=()=>({menu:'home',title:'About the group',back:true,html:gh('Our partner','Jungnangcheon citizen group','Led by Lee Jeong-suk')+
+ '<div class="pad"><div class="card"><p style="margin:0">A citizen group that watches over and protects the turtles of Jungnangcheon stream. (The group’s introduction and contact details will go here.)</p></div></div>'+
+ '<section class="sec">'+sh('Who made this app','How Brandon, who grew up on Jeju, got here')+
+ '<div class="pad" style="margin-top:12px"><div class="maker"><img src="nami.png" alt="브랜든"><div class="bb">Hi! I’m <b>Brandon</b>. Let me tell you how a kid from Jeju ended up protecting the turtles of Seoul’s Jungnangcheon!</div></div>'+
+ '<ol class="story">'+
+ '<li><span class="em">🌊</span><div><b>Growing up on an island</b><p>Brandon grew up on Jeju, surrounded by sea and forest. Having nature so close sparked his dream of studying biology and the environment.</p><p class="note mine">✏️ For Brandon to fill in: one real moment on Jeju when he got interested in nature or wildlife</p></div></li>'+
+ '<li><span class="em">🎬</span><div><b>Off to Jungnangcheon with a camera</b><p>Following that interest, Brandon visited a citizen group at Seoul’s Jungnangcheon with a film director to make a documentary about Reeves’ turtles. A native turtle living in the middle of Seoul was the perfect main character.</p></div></li>'+
+ '<li><span class="em">😮</span><div><b>Then, something strange</b><p>People walking by saw a protected Reeves’ turtle and said, “That’s an invasive one,” then walked on. A rare native turtle was being mistaken for an invasive species. On top of that, the group didn’t have enough people to watch the stream, so their monitoring was shrinking.</p></div></li>'+
+ '<li><span class="em">💡</span><div><b>“What if everyone became a keeper?”</b><p>If the group is short on people, every walker can be its eyes. An app that lets anyone with a phone tell a Reeves’ turtle from a red-eared slider and report it to the group right away. No login, done in 30 seconds.</p></div></li>'+
+ '<li><span class="em">🛠️</span><div><b>One documentary, one app</b><p>Brandon planned and designed the app, collected and sorted the turtle photos, made the design calls, and tested it in the field. He’s open that the coding was done with help from AI (Claude). The documentary helps people <b>know</b> the Reeves’ turtle; the app helps them <b>protect</b> it.</p></div></li>'+
+ '<li><span class="em">🏝️</span><div><b>Back to Jeju</b><p>Now he plans to bring what he learned at Jungnangcheon home to Jeju, expanding the app so citizens can help protect the island’s species too, like the sea turtles off its coast.</p></div></li>'+
+ '</ol>'+
+ '<div class="card" style="margin-top:14px;background:linear-gradient(160deg,#FFF0F8,#EEEBFF)"><b style="font-size:16px">🎬 Documentary coming soon</b><p class="note" style="margin:6px 0 0">Brandon’s documentary about the turtles of Jungnangcheon will be available right here.</p></div>'+
+ '<div class="quote" style="margin:14px 0 0"><div class="who"><img src="nami.png" alt=""><span><b>A word from Brandon</b><small>Maker</small></span></div><blockquote>(Space for Brandon to write in his own words.)</blockquote></div>'+
+ '</div></section>'+
+ '<p class="note pad" style="margin-top:18px">Use the app’s "Report" and send it via KakaoTalk.</p>'+FOOT});
+V.privacy=()=>({menu:'home',title:'Privacy',back:true,html:gh('Privacy','This app collects no data','')+'<div class="pad"><ul class="cl"><li>There is no login, and nothing is stored on a server.</li><li>Stickers and records are saved only on this phone.</li><li>Photos and reports are only shared when you send them yourself via KakaoTalk.</li><li>Deleting the app deletes your records too.</li></ul></div>'+FOOT});
+
+const pointer=()=>'<svg viewBox="0 0 340 200" role="img" aria-label="Reeves’ turtle ID points diagram" style="width:100%;background:#F7F7F7;border-radius:14px">'+
+ '<path d="M150 150 C150 80 200 56 250 58 C300 62 326 100 324 150Z" fill="#6b4d24"/><path d="M190 64 V150 M228 58 V150 M268 62 V150" stroke="#4a3317" stroke-width="5"/>'+
+ '<path d="M146 152 H328" stroke="#4a3317" stroke-width="6" stroke-linecap="round"/>'+
+ '<path d="M70 80 C70 64 92 56 112 60 C136 66 152 86 158 130 L144 146 C120 136 98 128 84 116 C72 106 66 96 70 80Z" fill="#7f7a4e"/>'+
+ '<path d="M80 92 C90 86 98 94 108 88 C118 82 126 90 136 84" stroke="#e6e07a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M90 110 C100 104 108 112 120 106 C130 100 138 108 146 102" stroke="#e6e07a" stroke-width="3.5" fill="none" stroke-linecap="round"/>'+
+ '<circle cx="94" cy="74" r="6" fill="#1d1d1d"/>'+
+ '<g font-family="Noto Sans KR" font-weight="900" font-size="14" fill="#4029A7">'+
+ '<circle cx="118" cy="26" r="12" fill="#F4BC41"/><text x="114" y="31">1</text><path d="M118 38 L104 66" stroke="#F4BC41" stroke-width="3"/><text x="136" y="31" fill="#1d2b2c" font-weight="700">No red stripe behind eye</text>'+
+ '<circle cx="34" cy="150" r="12" fill="#F4BC41"/><text x="30" y="155">2</text><path d="M46 146 L88 112" stroke="#F4BC41" stroke-width="3"/><text x="10" y="182" fill="#1d2b2c" font-weight="700">Wavy yellow lines on the neck</text>'+
+ '<circle cx="306" cy="26" r="12" fill="#F4BC41"/><text x="302" y="31">3</text><path d="M300 36 L268 70" stroke="#F4BC41" stroke-width="3"/><text x="196" y="194" fill="#1d2b2c" font-weight="700">3 ridges on shell</text></g></svg>';
+
+
+window.HEADSVG={};ORDER.forEach(k=>HEADSVG[k]=head(k));
+
+
+/* ---------- Reports 저장과 지도 ---------- */
+let LOC=null;
+const setLoc=(a,b,fromMap)=>{LOC=[+a.toFixed?+a:a,+b];LOC=[Math.round(a*1e5)/1e5,Math.round(b*1e5)/1e5];$('#locmsg').textContent='Location added ('+LOC[0].toFixed(4)+', '+LOC[1].toFixed(4)+') · shared only with the group';};
+let _leaf=null;
+const leaf=async()=>{if(window.L)return window.L;if(_leaf)return _leaf;_leaf=loadScript('https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js').then(()=>window.L).catch(()=>null);return _leaf};
+const tiles=(L,m)=>L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(m);
+const thumb64=f=>new Promise(ok=>{if(!f)return ok(null);const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,640/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.7).split(',')[1])};img.onerror=()=>ok(null);img.src=URL.createObjectURL(f)});
+async function sendReport(r){
+  if(!REPORT_URL)return;
+  try{const photo=await thumb64(photoFile);await fetch(REPORT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...r,photo})})}catch(e){}
+}
+const SPCOL={'Reeves’ turtle':'#E747A5','Red-eared slider':'#EC6657','Softshell turtle':'#2a9d8f','Chinese stripe-necked turtle':'#7868F6'};
+const colOf=n=>SPCOL[n]||'#8A8A8A';
+V.map=()=>({menu:'home',title:'Report map',back:true,html:
+  gh('Report map','Where were turtles spotted?','Reeves’ turtle locations are hidden for their protection. Other turtles are shown only to about 1 km.')+
+  '<div class="chips" id="mf"><button class="chip on" data-m="all">All reports</button><button class="chip" data-m="mine">My reports</button></div>'+
+  '<div class="bigmap" id="bigmap"></div>'+
+  '<div class="legend">'+Object.keys(SPCOL).map(n=>'<span><i style="background:'+SPCOL[n]+'"></i>'+n+'</span>').join('')+'<span><i style="background:#8A8A8A"></i>Other turtles</span></div>'+
+  '<section class="sec">'+sh('Report stats','Reports by species')+'<div class="bars" id="bars"><p class="note">Loading…</p></div><p class="note pad" id="mnote" style="margin:10px 0 0"></p></section>'+FOOT,
+  async after(){
+    let mode='all',pub=null;
+    const mine=S.reports.map(r=>({name:r.name,stream:r.stream,lat:r.lat,lng:r.lng,month:r.ym,mine:1}));
+    if(REPORT_URL){try{const res=await fetch(REPORT_URL);pub=await res.json()}catch(e){pub=null}}
+    const L=inFrame?null:await leaf();let m=null,layer=null,sk=!L;
+    if(L&&$('#bigmap')){m=L.map($('#bigmap')).setView([37.625,127.065],12);const tl=tiles(L,m);layer=L.layerGroup().addTo(m);let ok=0;tl.on('tileload',()=>ok=1);setTimeout(()=>{if(!ok&&$('#bigmap')){m.remove();m=null;layer=null;sk=1;draw()}},5000)}
+    const draw=()=>{
+      const data=mode==='mine'?mine:(pub||mine);
+      if(sk&&$('#bigmap'))riverMap($('#bigmap'),{dots:data.filter(d=>d.lat!=null&&d.lng!=null&&(mode==='mine'||d.name!=='Reeves’ turtle')).map(d=>({lat:d.lat,lng:d.lng,c:colOf(d.name),t:d.name}))});
+      if(layer){layer.clearLayers();const pts=[];data.forEach(d=>{if(d.lat==null||d.lng==null)return;if(mode!=='mine'&&d.name==='Reeves’ turtle')return;const ll=[d.lat,d.lng];pts.push(ll);L.circleMarker(ll,{radius:mode==='mine'?8:11,color:'#fff',weight:2,fillColor:colOf(d.name),fillOpacity:.9}).bindPopup('<b>'+esc(d.name)+'</b><br>'+esc(d.stream||'')+(d.month?' · '+esc(d.month):'')).addTo(layer)});if(pts.length)m.fitBounds(pts,{padding:[30,30],maxZoom:15})}
+      const c={};data.forEach(d=>c[d.name]=(c[d.name]||0)+1);const arr=Object.entries(c).sort((a,b)=>b[1]-a[1]);const mx=arr.length?arr[0][1]:1;
+      $('#bars').innerHTML=arr.length?arr.map(([n,v])=>'<div class="br"><span>'+esc(n)+'</span><span class="bt"><i style="width:'+(v/mx*100)+'%;background:'+colOf(n)+'"></i></span><span>'+v+'</span></div>').join(''):'<p class="note">No reports yet. Be the first!</p>';
+      $('#mnote').textContent=mode==='mine'?'Your reports are saved only on this phone.':(pub?'All reports in the group’s report box. Total '+data.length:'The group’s report box isn’t connected yet, so only your reports are shown.');
+    };
+    $('#mf').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;document.querySelectorAll('#mf .chip').forEach(x=>x.classList.toggle('on',x===b));draw()};
+    draw();
+  }});
+
+
+
+/* Jungnangcheon Stream 약도: 인터넷 지도(Leaflet)를 못 쓸 때도 작동 (좌표는 다리 기준 대략값) */
+const BR=[['Sanggye Br.',37.6635,127.0525],['Changdong Br.',37.6528,127.0473],['Nokcheon Br.',37.6418,127.0518],['Wolgye 1 Br.',37.6312,127.0585],['Ihwa Br.',37.6185,127.0640],['Jungnang Br.',37.5960,127.0705],['Jangan Br.',37.5800,127.0700],['Gunja Br.',37.5640,127.0695],['Salgoji Br.',37.5560,127.0450]];
+const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+const RW=320,RH=420,LAT0=37.672,LAT1=37.548,LNG0=127.030,LNG1=127.082;
+const rxy=(la,ln)=>[20+(ln-LNG0)/(LNG1-LNG0)*(RW-40),16+(LAT0-la)/(LAT0-LAT1)*(RH-40)];
+const rll=(x,y)=>[LAT0-(y-16)/(RH-40)*(LAT0-LAT1),LNG0+(x-20)/(RW-40)*(LNG1-LNG0)];
+function riverMap(el,o){
+  o=o||{};const P=BR.map(b=>rxy(b[1],b[2]));const hb=rxy(37.549,127.036);
+  const path='M'+[rxy(37.672,127.050)].concat(P,[hb]).map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L');
+  let h='<svg viewBox="0 0 '+RW+' '+RH+'" style="width:100%;height:100%;display:block;touch-action:manipulation" role="img" aria-label="Jungnangcheon sketch map">'+
+   '<rect width="'+RW+'" height="'+RH+'" fill="#EEF5EC"/>'+
+   '<path d="M0 '+(RH-14)+' C80 '+(RH-30)+' 200 '+(RH-6)+' '+RW+' '+(RH-22)+' L'+RW+' '+RH+' L0 '+RH+'Z" fill="#9CCBEA"/><text x="'+(RW-60)+'" y="'+(RH-4)+'" font-size="11" fill="#2b6c99" font-weight="700">Han River</text>'+
+   '<path d="'+path+'" fill="none" stroke="#9CCBEA" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>'+
+   '<path d="'+path+'" fill="none" stroke="#5FA8D8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'+
+   '<text x="'+(rxy(37.672,127.050)[0]+12)+'" y="26" font-size="11" fill="#555">↑ to Uijeongbu</text>'+
+   BR.map((b,i)=>{const p=P[i],r=p[0]>RW/2;return '<g data-br="'+i+'" style="cursor:pointer"><circle cx="'+p[0]+'" cy="'+p[1]+'" r="11" fill="transparent"/><rect x="'+(p[0]-9)+'" y="'+(p[1]-2.5)+'" width="18" height="5" rx="2" fill="#555"/><text x="'+(r?p[0]-14:p[0]+14)+'" y="'+(p[1]+4)+'" font-size="12" fill="#333" text-anchor="'+(r?'end':'start')+'">'+b[0]+'</text></g>'}).join('')+
+   (o.dots||[]).map(d=>{const p=rxy(d.lat,d.lng);return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="7" fill="'+d.c+'" stroke="#fff" stroke-width="2"><title>'+esc(d.t||'')+'</title></circle>'}).join('')+
+   '<g id="rmk" style="display:none"><circle r="9" fill="#E747A5" stroke="#fff" stroke-width="3"/></g></svg>';
+  el.innerHTML=h;const svg=el.querySelector('svg'),mk=svg.querySelector('#rmk');
+  const put=(la,ln)=>{const p=rxy(la,ln);mk.setAttribute('transform','translate('+p[0]+','+p[1]+')');mk.style.display=''};
+  if(o.at)put(o.at[0],o.at[1]);
+  if(o.pick){svg.addEventListener('click',e=>{const r=svg.getBoundingClientRect();let x=(e.clientX-r.left)/r.width*RW,y=(e.clientY-r.top)/r.height*RH;
+    const g=e.target.closest('[data-br]');let near=null;
+    if(g){const b=BR[+g.dataset.br];x=rxy(b[1],b[2])[0];y=rxy(b[1],b[2])[1];near=b[0]}
+    else{let bd=1e9;BR.forEach((b,i)=>{const p=P[i],d=(p[0]-x)**2+(p[1]-y)**2;if(d<bd){bd=d;near=b[0]}})}
+    const ll=rll(x,y);put(ll[0],ll[1]);o.pick(ll[0],ll[1],near)})}
+}
+
+
+
+/* ---------- Protection · 외부 기관 ---------- */
+const IUCN={namsaengi:'EN',slider:'LC',yellowbelly:'LC',jara:'VU',sinensis:'CR',cmydas:'LC',caretta:'VU',hawksbill:'CR',olive:'VU',leather:'VU',alligator:'VU',snapping:'LC',musk:'LC'};
+const IUCNK={CR:'Critically Endangered (CR)',EN:'Endangered (EN)',VU:'Vulnerable (VU)',NT:'Near Threatened (NT)',LC:'Least Concern (LC)'};
+const sciQ=t=>String(t||'').split('(')[0].trim().split(/\s+/).slice(0,2).join(' ');
+const ICO=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
+const ORGS=[
+ {n:'National Institute of Ecology',d:'Korea’s endangered species',bg:'linear-gradient(135deg,#2a9d8f,#1d6f66)',i:ICO('<path d="M12 21c-4-2-7-6-7-11 4 0 7 2 7 6 0-4 3-6 7-6 0 5-3 9-7 11z"/><path d="M12 21v-6"/>'),u:q=>'https://www.nie.re.kr/nie/pgm/edSearch/main.do?menuNo=200133'},
+ {n:'IUCN Red List',d:'Global extinction risk',bg:'linear-gradient(135deg,#EC6657,#b8352a)',i:ICO('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'),u:q=>'https://www.iucnredlist.org/search?query='+encodeURIComponent(q)+'&searchType=species'},
+ {n:'iNaturalist',d:'Citizen observations worldwide',bg:'linear-gradient(135deg,#7FB539,#4e7d1c)',i:ICO('<circle cx="7" cy="14" r="4"/><circle cx="17" cy="14" r="4"/><path d="M11 14h2M5 10l2-5h2M19 10l-2-5h-2"/>'),u:q=>'https://www.inaturalist.org/taxa/search?q='+encodeURIComponent(q)},
+ {n:'GBIF',d:'Global distribution data',bg:'linear-gradient(135deg,#7868F6,#4029A7)',i:ICO('<path d="M12 21s6-5.5 6-10a6 6 0 0 0-12 0c0 4.5 6 10 6 10z"/><circle cx="12" cy="11" r="2"/>'),u:q=>'https://www.gbif.org/species/search?q='+encodeURIComponent(q)}
+];
+
+/* ---------- 앱 설치 ---------- */
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
+window.addEventListener('appinstalled',()=>{deferredInstall=null;const b=$('#inst');if(b)b.remove()});
+const isStandalone=()=>window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function installGuide(){
+  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/i.test(ua),and=/Android/i.test(ua),kakao=/KAKAOTALK/i.test(ua),inapp=kakao||/NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua),sams=/SamsungBrowser/i.test(ua);
+  if(deferredInstall&&!inapp){deferredInstall.prompt();deferredInstall.userChoice.finally(()=>deferredInstall=null);return}
+  let h='<b style="font-size:18px">📲 Install as an app</b>';
+  if(inapp){h+='<p>'+(ios?'You’re inside another app, where installing isn’t possible. Open this page in Safari first.':'You’re inside another app, where installing isn’t possible. Open this page in Chrome first.')+'</p>'+(kakao?'<a class="btn grad w" href="kakaotalk://web/openExternal?url='+encodeURIComponent(location.href.split('#')[0])+'">'+(ios?'Open in Safari':'Open in browser')+'</a>':'<p class="note">Use the <b>⋮ / ···</b> menu and choose “Open in browser”.</p>')}
+  else if(ios&&/CriOS/i.test(ua)){h+='<ol class="ig"><li>Tap the <b>Share button</b> <span class="k">⬆︎</span> at the right of the address bar</li><li>Tap <b>“Add to Home Screen”</b></li><li>Tap <b>“Add”</b>. Done!</li></ol>'}
+  else if(ios){h+='<ol class="ig"><li>Tap the <b>“···” button</b> next to the address bar <small>(or the Share button <span class="k">⬆︎</span> if you see it)</small></li><li>Tap <b>“Share”</b></li><li>Scroll down and tap <b>“Add to Home Screen”</b> <small>(or “More”)</small></li><li>Make sure <b>“Open as Web App”</b> is on, then tap <b>“Add”</b>. Done!</li></ol><p class="note">This works in Safari only. If you opened it inside KakaoTalk, open it in Safari first.</p>'}
+  else if(sams){h+='<ol class="ig"><li>Tap the <b>≡ menu</b> at the bottom</li><li>Tap <b>“Add page to” → “Home screen”</b></li></ol>'}
+  else if(and){h+='<ol class="ig"><li>Tap the <b>⋮ menu</b> at the top right</li><li>Tap <b>“Install app”</b> or <b>“Add to Home screen”</b></li><li>Tap “Install” and Brandon appears on your home screen</li></ol><p class="note">If it’s not in the menu, refresh the page and try again.</p>'}
+  else{h+='<p>Open <b>'+esc(location.host)+'</b> on your phone and tap this button again. On desktop Chrome, use the install icon at the right of the address bar.</p>'}
+  const d=document.createElement('div');d.className='igm';d.innerHTML='<div class="igb">'+h+'<button type="button" class="btn w" style="margin-top:12px">Close</button></div>';d.onclick=e=>{if(e.target===d||e.target.tagName==='BUTTON')d.remove()};document.body.appendChild(d);
+}
+
+/* 카톡 공유: Photo+글 → 글만 → 복사+Photo 저장 순서로 시도 */
+const copyText=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(x){return false}}};
+const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+async function shareReport(txt){
+  const full=$('#txt')?$('#txt').value:txt,msg=$('#shmsg');
+  const copied=await copyText(full);
+  const say=h=>{if(msg)msg.innerHTML=h};
+  if(navigator.share){
+    let pf=photoFile;
+    if(pf&&!/^image\/(jpeg|png|webp|gif)$/.test(pf.type)){try{const b64=await thumb64(pf);if(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);pf=new File([u],'turtle.jpg',{type:'image/jpeg'})}}catch(e){}}
+    const tries=[];
+    if(pf&&navigator.canShare&&navigator.canShare({files:[pf]}))tries.push({files:[pf],text:full});
+    tries.push({text:full});
+    for(const d of tries){
+      try{await navigator.share(d);say(d.files?'✅ Share sheet opened. If the text is missing, <b>paste</b> it into the chat.':'✅ Text sent. Please attach the photo separately in the chat.');return}
+      catch(e){if(e&&e.name==='AbortError')return}
+    }
+  }
+  say((copied?'📋 <b>Report text copied.</b> ':'📋 Long-press the text below to copy it. ')+'Direct sharing is blocked on this screen. <b>Open KakaoTalk</b>, paste into the group chat, then attach the photo.'+(photoFile?' (Attach the photo from your album in the chat.)':'')+(isMobile&&!inFrame?'<br><button type="button" class="btn w" style="margin-top:8px" id="openkt">Open KakaoTalk</button>':'<br><small>Please open KakaoTalk from your phone’s home screen.</small>'));
+  const ok=$('#openkt');if(ok)ok.onclick=()=>{const and=/Android/i.test(navigator.userAgent);const url=and?'intent://launch#Intent;scheme=kakaotalk;package=com.kakao.talk;end':'kakaotalk://launch';const t=Date.now();try{window.location.href=url}catch(e){}setTimeout(()=>{if(!document.hidden&&Date.now()-t<2500)ok.outerHTML='<small>KakaoTalk didn’t open. Please open it from your home screen.</small>'},1600)};
+}
+
+/* ---------- Smart lens ---------- */
+let lastAI=null,lstream=null,lmodel=null,lmodelTried=false,lloop=0,lbusy=false,ltop=null,lhintI=0,lhintT=0;
+const LHINTS=['Fit the turtle inside the frame','Show the side of the head','Is there a red stripe behind the eye?','Are the yellow neck lines wavy?','Look for three ridges on the shell'];
+const loadScript=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
+async function loadModel(){
+  if(lmodelTried)return lmodel;lmodelTried=true;
+  try{
+    const r=await fetch('model/metadata.json',{cache:'no-store'});if(!r.ok)return null;
+    await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.7.4/dist/tf.min.js');
+    await loadScript('https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.4/dist/teachablemachine-image.min.js');
+    lmodel=await window.tmImage.load('model/model.json','model/metadata.json');
+  }catch(e){lmodel=null}
+  return lmodel;
+}
+const keyOf=label=>{const l=String(label).trim().toLowerCase();return ORDER.find(k=>k===l||SP[k].name===label||SP[k].sci.toLowerCase()===l)||(/(Turtles\s*아님|none|other|background)/i.test(label)?'none':null)};
+function showRes(html){$('#lres').innerHTML=html}
+function hintRes(){showRes('<b>Brandon is looking…</b><p class="note" style="margin:4px 0 0">'+LHINTS[lhintI%LHINTS.length]+'</p><p class="note" style="margin:6px 0 0">When ready, tap the middle button to snap!</p>')}
+async function openLens(){
+  const L=$('#lens');L.hidden=false;hintRes();
+  lhintT=setInterval(()=>{lhintI++;if(!ltop)hintRes()},2600);
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;
+    lstream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    const v=$('#lv');v.srcObject=lstream;await v.play().catch(()=>{});
+  }catch(e){
+    showRes('<b>Can’t open the camera</b><p class="note" style="margin:4px 0 8px">Allow camera access, or choose a photo with the album button at bottom left.</p><label class="btn dark w" for="gpick">Take / choose photo</label>');
+    clearInterval(lhintT);return;
+  }
+  const m=await loadModel();
+  if(!m&&!$('#lens').hidden){clearInterval(lhintT);showRes('<span class="badge">AI in training</span><b>Photo mode for now</b><p class="note" style="margin:4px 0 0">Automatic AI recognition is still learning from turtle photos. Snap a photo showing the side of the head, and <b>three quick questions</b> will tell you which turtle it is.</p>')}
+  if(m&&!$('#lens').hidden){
+    const tick=async()=>{
+      if($('#lens').hidden)return;
+      if(!lbusy){lbusy=true;try{const p=await m.predict($('#lv'));p.sort((a,b)=>b.probability-a.probability);const t=p[0],k=keyOf(t.className),pc=Math.round(t.probability*100);
+        ltop=k&&k!=='none'?{k,pc}:null;
+        if(k==='none')showRes('<b>No target animal in view</b><p class="note" style="margin:4px 0 0">Fill the square with the animal</p>');
+        else if(k)showRes('<span class="badge'+(SP[k].kind==='Invasive'?' red':'')+'">'+SP[k].kind+'</span><b>'+SP[k].name+' '+pc+'%</b><div class="bar"><i style="width:'+pc+'%"></i></div><p class="note" style="margin:2px 0 0">'+(pc>=85?'Almost certain! Snap to record it.':'Move a bit closer and show the side of the head.')+'</p>');
+      }catch(e){}lbusy=false}
+      lloop=setTimeout(tick,600);
+    };tick();
+  }
+}
+function closeLens(){
+  $('#lens').hidden=true;clearTimeout(lloop);clearInterval(lhintT);ltop=null;
+  if(lstream){lstream.getTracks().forEach(t=>t.stop());lstream=null}
+  $('#lv').srcObject=null;
+}
+$('#lclose').onclick=closeLens;
+$('#lshot').onclick=()=>{
+  const v=$('#lv');if(!lstream||!v.videoWidth){$('#gpick').click();return}
+  const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+  const hit=ltop&&ltop.pc>=85?ltop.k:null;
+  c.toBlob(b=>{const f=new File([b],'lens.jpg',{type:'image/jpeg'});setPhoto(f);closeLens();
+    if(hit){lastAI={k:hit,pc:ltop.pc};result(hit)}else{if(location.hash==='#/ai')render(true);else location.hash='#/ai';setTimeout(()=>{const q=$('#cam');q&&q.scrollIntoView({behavior:'smooth'})},150);toast('Photo added. Answer the questions to identify it','OK')}
+  },'image/jpeg',.9);
+};
+
+/* 라우터 */
+let pendingPick=false,prevDepth=0;
+function renderBar(){
+  const n=ST.filter(s=>S.got[s.k]).length;
+  return n;
+}
+let curV=null;
+function render(same){
+  clearInterval(timer);
+  const parts=(location.hash.replace(/^#\/?/,'')||'home').split('/'),r=parts[0];
+  let v;
+  if(r==='dex'&&parts[1])v=V.dexItem(parts[1]);else if(r==='photo')v=V.photo(parseInt(parts[1])||0);else v=(V[r]||V.home)();
+  curV=v;
+  const n=ST.filter(s=>S.got[s.k]).length;
+  $('#deco').innerHTML=(r==='home'&&!v.back)?DECO():'';
+  $('#bar').innerHTML=(v.back?'<button class="back" type="button" id="back" aria-label="Back">‹</button><span class="ttl">'+esc(v.title||'')+'</span>':'<a class="logo" href="#/home"><img class="lg" src="logo.png" alt=""><span class="lt">Brandon’s Species Keeper</span></a>')+
+   '<a class="lang" href="index.html'+location.hash+'">한국어</a><a class="ib" href="#/note" aria-label="'+n+' stickers"><svg viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>'+(n?'<span class="dot">'+n+'</span>':'')+'</a>'+
+   ''+
+   '<a class="ib" href="#/about" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></a>';
+  if($('#back'))$('#back').onclick=()=>{history.length>1?history.back():(location.hash='#/home')};
+  const depth=v.back?1:0,view=$('#view');
+  view.className='view'+(v.cls?' '+v.cls:'')+(!same&&depth<prevDepth?' fromL':'');void view.offsetWidth;view.innerHTML=v.html;
+  document.querySelectorAll('#menu a').forEach(a=>a.classList.toggle('on',a.dataset.m===v.menu));
+  const on=document.querySelector('#menu a.on');if(on&&!same)on.scrollIntoView({inline:'nearest',block:'nearest'});
+  if(!same)$('#main').scrollTop=0;
+  prevDepth=depth;$('#toast').hidden=true;
+  if(v.after)v.after();
+}
+$('#gpick').onchange=e=>{const f=e.target.files[0];if(!f)return;closeLens();setPhoto(f);e.target.value='';if(location.hash==='#/ai')render(true);else location.hash='#/ai';setTimeout(()=>{const c=$('#cam');c&&c.scrollIntoView({behavior:'smooth'})},120)};
+$('#fab').onclick=openLens;
+addEventListener('hashchange',()=>render(false));
+render(false);showNext();
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>

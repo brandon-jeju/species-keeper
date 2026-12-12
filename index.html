@@ -1,0 +1,1290 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Brandon의 보호종 지킴이</title>
+<meta name="description" content="사진 한 장으로 보호종을 확인하고 바로 제보하는 시민 참여 앱 — 중랑천 남생이부터 제주 보호종까지">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Brandon의 보호종 지킴이">
+<meta property="og:title" content="Brandon의 보호종 지킴이">
+<meta property="og:description" content="사진 한 장으로 보호종을 확인하고 바로 제보해요 — 중랑천 남생이부터 제주 바다까지 🐢🐬">
+<meta property="og:url" content="https://species-keeper.netlify.app/">
+<meta property="og:image" content="https://species-keeper.netlify.app/og-image-v5.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* VOICE: 하천에서 한 손으로 쓰는 다정한 현장 앱. 브랜든이 짧게 말을 건다.
+   IDEA: 책 앱처럼 익숙한 흰 화면 + 분홍→보라 그라데이션으로 '발견'의 순간을 표시.
+   PICTURE: 모든 화면 맨 위에 연분홍 그라데이션 머리글과 그라데이션 글자.
+   COLOUR and TYPE: 흰 바탕, 회색 #F7F7F7 카드, 진회색 #333 선택, 노랑 #F4BC41 포인트, 분홍 #E747A5→보라 #7868F6, 짙은 보라 #4029A7. Pretendard.
+   LAYOUT: 앱바 + 메인 메뉴 줄(위) + 스크롤 본문 + 오른쪽 아래 카메라 버튼. */
+:root{--bg:#fff;--gray:#F7F7F7;--line:#EAEAEA;--ink:#1A1A1A;--sub:#8A8A8A;--yel:#F4BC41;--yel2:#E6B03C;--dark:#333333;--pink:#E747A5;--purple:#7868F6;--deep:#4029A7;--bdg:#EEEBFF;--bdgt:#5345EF;--link:#9955EE;--red:#EC6657;--tint:#F4E3EF;--grad:linear-gradient(90deg,#E747A5,#7868F6);--safe:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:#fff;color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif;overflow:hidden;letter-spacing:-.01em}
+h1,h2,h3{margin:0;line-height:1.3;text-wrap:balance;font-weight:800}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--purple);outline-offset:2px}
+.app{display:grid;grid-template-rows:auto auto auto 1fr;height:100dvh;max-width:560px;margin:0 auto;position:relative;overflow:hidden;background:#fff}
+/* 앱바 */
+.bar{display:flex;align-items:center;gap:6px;height:58px;padding:0 10px 0 18px}
+.logo{display:flex;align-items:center;gap:6px;text-decoration:none;font-weight:900;font-size:21px;letter-spacing:-.04em}
+.logo span.f{width:30px;height:30px;border-radius:50%;background:#1A1A1A;display:grid;place-items:center;overflow:hidden}
+.logo span.f img{width:40px;margin-top:6px;margin-left:6px}
+.logo img.lg{height:30px;width:auto;display:block;flex:none}
+.logo .lt{font-size:15px;letter-spacing:-.04em;line-height:1.2;white-space:nowrap}
+.logo{min-width:0;flex:1}
+.lang{flex:none;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:800;text-decoration:none;color:#333}
+.bar .back{border:0;background:none;font-size:30px;width:40px;height:44px;margin-left:-10px;line-height:1}
+.bar .ttl{font-weight:800;font-size:19px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .sp{flex:1}
+.ib{position:relative;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;text-decoration:none}
+.ib svg{width:26px;height:26px}
+.ib .dot{position:absolute;top:6px;right:2px;background:var(--yel);color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:0 6px;line-height:17px}
+/* 메인 메뉴 */
+.menu{display:flex;gap:26px;padding:0 18px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none;background:#fff}
+.menu a{flex:none;text-decoration:none;font-size:17.5px;color:#444;padding:10px 0 11px;border-bottom:3px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:3px}
+.menu a.on{font-weight:800;color:var(--ink);border-color:var(--ink)}
+.menu a svg{width:16px;height:16px}
+main{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.view{animation:inR .26s ease-out;padding-bottom:110px}
+.view.fromL{animation:inL .26s ease-out}
+@keyframes inR{from{transform:translateX(24px);opacity:0}}
+@keyframes inL{from{transform:translateX(-24px);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.pad{padding:0 18px}
+/* 공통 그라데이션 머리글 */
+.ghead{background:linear-gradient(180deg,var(--tint),#fff);padding:26px 18px 20px;text-align:center}
+.ghead.left{text-align:left}
+.gt{font-weight:900;font-size:25px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline}
+.ghead h1{font-size:25px;margin-top:2px}
+.ghead p{color:var(--sub);margin:6px 0 0;font-size:15px}
+/* 칩 */
+.chips{display:flex;flex-wrap:wrap;gap:8px 6px;padding:4px 18px}
+.chip{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:14.5px;color:#555}
+.chip.on{background:var(--dark);border-color:var(--dark);color:#fff;font-weight:800}
+/* 섹션 */
+.sec{margin-top:34px}
+.sh{display:flex;align-items:flex-start;gap:8px;padding:0 18px;text-decoration:none}
+.sh div{flex:1}
+.sh h2{font-size:22px}
+.sh p{margin:2px 0 0;color:var(--sub);font-size:15px}
+.sh .arr{font-size:26px;line-height:1;color:#333;margin-top:2px}
+.hs{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 18px;padding:14px 18px 2px;scrollbar-width:none}
+.hs>*{flex:none;scroll-snap-align:start}
+.card{background:var(--gray);border-radius:22px;padding:18px}
+.wcard{background:#fff;border:1px solid var(--line);border-radius:22px;padding:18px}
+.badge{display:inline-block;background:var(--bdg);color:var(--bdgt);font-size:13px;font-weight:700;border-radius:6px;padding:2px 8px;margin:0 4px 4px 0}
+.badge.red{background:#FDECEA;color:var(--red)}
+.badge.yel{background:#FFF5DC;color:#B7861B}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:54px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:#fff;font-weight:800;font-size:16.5px;text-decoration:none;color:var(--ink)}
+.btn.dark{background:var(--dark);border-color:var(--dark);color:#fff}
+.btn.grad{background:var(--grad);border:0;color:#fff}
+.btn.w{width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>.btn{flex:1 1 140px}
+.note{font-size:14px;color:var(--sub)}
+/* 카메라 버튼 */
+.fab{position:absolute;right:18px;bottom:calc(22px + var(--safe));width:62px;height:62px;border-radius:50%;border:0;background:var(--grad);color:#fff;display:grid;place-items:center;box-shadow:0 8px 22px rgba(120,104,246,.4);z-index:8}
+.fab svg{width:30px;height:30px}
+/* 토스트 */
+.toast{position:absolute;left:18px;right:18px;bottom:calc(98px + var(--safe));background:#222;color:#fff;border-radius:18px;padding:14px 14px 14px 20px;display:flex;align-items:center;gap:12px;z-index:9;animation:up .3s}
+.toast[hidden]{display:none}
+.toast p{margin:0;flex:1;font-size:15.5px}
+.toast button{border:0;background:#fff;color:#222;border-radius:999px;padding:10px 16px;font-weight:800;white-space:nowrap}
+@keyframes up{from{transform:translateY(20px);opacity:0}}
+/* 바닥글 */
+footer.ft{margin-top:44px;border-top:1px solid var(--line);padding:24px 18px 10px;font-size:13.5px;color:var(--sub)}
+footer.ft b{display:block;font-size:17px;color:var(--ink);margin-bottom:8px}
+footer.ft nav{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0}
+footer.ft a{text-decoration:none;color:#555}
+/* 홈 */
+.testcard{display:flex;align-items:center;gap:14px;margin:14px 18px 0;background:var(--gray);border-radius:20px;padding:14px 16px;text-decoration:none}
+.testcard .ic{width:58px;height:58px;border-radius:16px;background:linear-gradient(#fff,#fff) padding-box,var(--grad) border-box;border:2px solid transparent;display:grid;place-items:center;flex:none;overflow:hidden}
+.testcard .ic img{width:54px;height:54px;object-fit:contain;filter:drop-shadow(0 1px 1px rgba(0,0,0,.15))}
+.testcard b{display:block;font-size:16px;line-height:1.35;word-break:keep-all}.testcard small{color:var(--sub);font-size:14px}
+.testcard .arr{margin-left:auto;font-size:24px;color:#999}
+.bwrap{position:relative;margin-top:10px}
+.banner{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 12.5% 16px;margin-bottom:-10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.banner::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:center;position:relative;display:block;text-decoration:none;color:#fff;border-radius:22px;overflow:hidden;background:#2b1a80;box-shadow:0 8px 22px rgba(40,25,110,.18);transition:transform .35s,opacity .35s;transform:scale(.94);opacity:.75}
+.slide.on{transform:none;opacity:1}
+.sart{position:relative;display:block;aspect-ratio:8/9;overflow:hidden;container-type:inline-size}
+.slide .cap{position:absolute;left:0;right:0;bottom:0;padding:50px 16px 100px;background:linear-gradient(transparent,rgba(15,10,40,.78))}
+.slide .cap b{display:block;margin:6px 0 0;color:#fff;font-size:20px;line-height:1.25;text-shadow:0 2px 8px rgba(0,0,0,.35)}
+.slide .cap small{color:rgba(255,255,255,.88);font-size:13.5px}
+.slide .cap .ctag{background:rgba(255,255,255,.92);color:var(--deep)}
+.deco{display:flex;justify-content:center;align-items:center;gap:2px;margin:0 0 4px;height:44px;background:#fff}
+.deco.xm{height:86px;margin:0 0 4px;background:linear-gradient(#fff,#FBF7EE)}
+.xstrip{height:84px;width:auto;max-width:100%;object-fit:contain;display:block}
+.xcards{display:flex;align-items:center;justify-content:center;gap:10px;height:100%}
+.xc{all:unset;cursor:pointer;display:block;flex:0 0 auto;width:46px;height:61px;border-radius:4px;overflow:hidden;background:#fff;box-shadow:0 3px 8px rgba(60,40,20,.22),0 0 0 2px #fff;transform:rotate(var(--r));transition:transform .2s}
+.xc.xbig{width:54px;height:72px;flex:0 0 auto}
+.xc:active{transform:rotate(0) scale(1.08)}
+.xc img{width:100%;height:100%;object-fit:cover;display:block}
+.deco svg{height:38px;width:auto;flex:0 0 auto}
+.deco svg:nth-child(odd){transform:rotate(-8deg)}.deco svg:nth-child(even){transform:rotate(7deg) translateY(3px)}
+.bthumb{position:absolute;z-index:5;left:calc(12.5% + 10px);right:calc(12.5% + 10px);bottom:26px;display:flex;align-items:center;gap:4px;padding:5px;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);border:1px solid rgba(255,255,255,.5);border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.bthumb .ri{flex:0 0 auto;width:52px;height:52px;border-radius:6px;overflow:hidden;text-decoration:none;display:block;background:rgba(255,255,255,.85)}
+.bthumb .ri img{width:100%;height:100%;object-fit:cover;display:block}
+.bthumb .rico{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--deep)}
+.bthumb .rico svg{width:18px;height:18px}
+.bthumb .rico small{font-size:9.5px;font-weight:700;color:#555;letter-spacing:-.03em;white-space:nowrap}
+.bthumb .rmore{margin-left:auto;padding:0 6px 0 8px;font-size:14px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.45);text-decoration:none;white-space:nowrap;display:flex;align-items:center;gap:4px}
+.bthumb .rmore span{font-size:20px;line-height:1;margin-top:-2px}
+.kinds{display:flex;gap:10px;overflow-x:auto;padding:18px 18px 2px;scrollbar-width:none}
+.kinds::-webkit-scrollbar{display:none}
+.kinds a{flex:0 0 auto;width:62px;text-align:center;text-decoration:none;color:#333;font-size:13px;font-weight:700}
+.kinds img{width:58px;height:58px;border-radius:16px;display:block;margin:0 auto 6px;box-shadow:0 2px 8px rgba(60,40,10,.10)}
+.sart img{width:100%;height:100%;object-fit:cover;display:block}
+.lab{position:absolute;white-space:nowrap;text-align:center;font-weight:900;line-height:1.15;color:#4A2E14;letter-spacing:-.03em}
+.cap{display:block;padding:10px 16px 12px;min-width:0}
+.cap .ctag{display:inline-block;vertical-align:2px;height:22px;line-height:18px;font-size:11.5px;font-weight:800;color:var(--bdgt);background:var(--bdg);border-radius:6px;padding:2px 8px;margin-bottom:6px}
+.cap b{display:inline;font-size:17px;line-height:1.3;margin-left:6px;font-weight:900;letter-spacing:-.03em}
+.cap small{display:block;color:var(--sub);font-size:13px;line-height:1.4;margin-top:4px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.bctl{position:absolute;right:calc(12.5% + 10px);top:10px;display:flex;gap:6px;z-index:2}
+.bctl button,.bctl span{border:0;background:rgba(30,20,60,.55);color:#fff;border-radius:999px;height:26px;min-width:26px;padding:0 8px;font-size:12px;font-weight:700;display:grid;place-items:center}
+.circles{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:20px 14px 2px;scroll-padding:0 14px}
+.circles::-webkit-scrollbar{display:none}
+.circles a{flex:0 0 calc((100% - 16px) / 5.5);scroll-snap-align:start;min-width:0;text-align:center;text-decoration:none;font-size:12.5px;letter-spacing:-.03em;font-weight:600;line-height:1.3;color:#333;word-break:keep-all}
+.circles .c{width:54px;height:54px;border-radius:50%;background:var(--gray);display:grid;place-items:center;margin:0 auto 6px}
+.circles .c svg{width:27px;height:27px}
+.circles .c.dk{background:#1A1A1A}.circles .c.yl{background:radial-gradient(#FFE39A,var(--yel))}
+.hist{width:190px;display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:8px;text-decoration:none}
+.hist .th{width:44px;height:44px;border-radius:10px;background:var(--gray);flex:none;display:grid;place-items:center}
+.hist .th svg{width:42px}
+.hist b{display:block;font-size:14px;line-height:1.25}.hist small{color:var(--sub);display:block;font-size:11px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hist .badge{font-size:11px;padding:1px 6px;margin:0}.hist>span:last-child{min-width:0}
+.quote{margin:14px 18px 0;background:var(--gray);border-radius:22px;padding:20px}
+.quote .who{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+.quote .who img{width:54px;height:54px;border-radius:50%;background:#fff;object-fit:contain}
+.quote .who b{display:block}.quote .who small{color:var(--sub)}
+.quote blockquote{margin:0;padding:0 26px;position:relative;font-size:16.5px;color:#333}
+.quote blockquote::before,.quote blockquote::after{position:absolute;font-size:40px;color:#ccc;font-weight:900;line-height:1}
+.quote blockquote::before{content:"“";left:-4px;top:-6px}.quote blockquote::after{content:"”";right:-4px;bottom:-22px}
+.quote ul{list-style:none;margin:16px 0 0;padding:14px 0 0;border-top:1px solid #e3e3e3}
+.quote li{padding-left:24px;position:relative;margin:4px 0;color:#555}
+.quote li::before{content:"✓";position:absolute;left:2px;color:var(--purple);font-weight:900}
+.news{flex:0 0 26.5%;max-width:150px;scroll-snap-align:start;text-decoration:none;color:var(--ink)}
+.news .pic{aspect-ratio:1;border-radius:14px;border-radius:16px;display:grid;place-items:center;overflow:hidden;position:relative}
+.news .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.news small{display:block;color:var(--sub);margin:7px 0 1px 2px;font-size:11px}
+.news b{display:block;font-size:13px;letter-spacing:-.02em;padding:0 2px;line-height:1.35}
+/* AI 판별 */
+.ask{display:flex;align-items:center;gap:10px;margin:18px 0 0;padding:0 8px 0 18px;border-radius:999px;border:2px solid transparent;background:linear-gradient(#fff,#fff) padding-box,var(--grad) border-box;min-height:62px;text-align:left}
+.ask svg{width:26px;flex:none;color:#444}
+.ask input{border:0!important;background:transparent!important;padding:0!important;min-height:56px;flex:1;outline:none;font-size:16.5px}
+.ask button{border:0;background:var(--grad);color:#fff;border-radius:999px;width:44px;height:44px;font-size:20px;flex:none}
+.answer{display:grid;grid-template-columns:56px 1fr;gap:10px;margin:14px 18px 0;animation:inR .25s}
+.answer img{width:56px}
+.answer .bb{background:var(--gray);border-radius:4px 20px 20px 20px;padding:12px 16px}
+.answer a{color:var(--link);font-weight:700;text-decoration:none}
+.camcard{margin:18px 18px 0;border-radius:26px;padding:20px;background:#fff;border:1px solid var(--line)}
+.camcard h2{font-size:22px}
+.shot{width:100%;max-height:300px;object-fit:contain;border-radius:18px;background:#111;display:block;margin:14px 0 0}
+.steps{display:flex;gap:6px;margin:18px 0 8px}.steps i{flex:1;height:5px;border-radius:9px;background:var(--line)}.steps i.on{background:var(--grad)}
+.q{font-size:19px;font-weight:800;margin:4px 0 14px}
+.verdict{border-radius:22px;padding:20px;margin:0 18px;color:#fff}
+.verdict b{display:block;font-size:27px;font-weight:900}
+.verdict p{margin:6px 0 0;opacity:.95}
+.v-yes{background:var(--grad)}.v-no{background:linear-gradient(90deg,#EC6657,#E747A5)}.v-mid{background:linear-gradient(90deg,#9a9a9a,#7868F6)}
+.bub{display:inline-block;background:var(--gray);border-radius:20px;padding:10px 16px;margin:0 0 8px;font-size:16px}
+.deck{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 18px;padding:8px 18px 4px;scrollbar-width:none}
+.tcard{flex:0 0 132px;width:132px;height:184px;perspective:900px;scroll-snap-align:start;border:0;padding:0;background:none;display:block}
+.tcard .in{position:relative;display:block;width:132px;height:184px;transition:transform .6s;transform-style:preserve-3d}
+.tcard.flip .in{transform:rotateY(180deg)}
+.tcard .face{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
+.tcard .cb{background:linear-gradient(160deg,#4a33b8,var(--deep) 60%,#2b1a80)}
+.tcard .cb svg{width:100%;height:100%}
+.tcard .cf{transform:rotateY(180deg);background:#fff;border:2px solid var(--purple);padding:10px;display:flex;flex-direction:column;text-align:left;font-size:13px;line-height:1.45}
+.tcard .cf b{font-size:16px;font-weight:900;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:4px}
+.tcard .cf img{width:46px;margin-top:auto;align-self:flex-end}
+.tcard.dim{opacity:.4}
+.hint{text-align:center;color:var(--sub);font-size:14px;margin:12px 0 0}
+/* 도감 */
+.rank{display:grid;grid-template-columns:40px 72px 1fr;gap:12px;align-items:center;padding:8px 18px;text-decoration:none}
+.rank .n{font-size:22px;font-weight:800;text-align:center;line-height:1}
+.rank .n small{display:block;font-size:10.5px;line-height:1.2;word-break:keep-all;color:var(--sub);font-weight:700;margin-top:4px}
+.rank .th{width:72px;height:72px;border-radius:12px;background:var(--gray);display:grid;place-items:center;border:1px solid var(--line);overflow:hidden}
+.rank .th svg{width:100%}
+
+.rank b{display:block;font-size:16.5px}
+.rank i{display:block;color:var(--sub);font-size:13px;margin-bottom:4px}
+.dhero{margin:10px 18px 0;border-radius:24px;padding:18px 16px;text-align:center;color:#fff;position:relative;overflow:hidden}
+.dhero .hph{width:64%;max-width:240px;aspect-ratio:4/3;margin:0 auto;border-radius:20px;overflow:hidden;background:rgba(255,255,255,.85);display:grid;place-items:center}.dhero .hph svg{width:90%}
+.dhero h1{font-size:26px;margin-top:10px}
+.dhero i{opacity:.9}
+.dhero .badge{background:rgba(255,255,255,.92)}
+.summary{margin:12px 18px 0;border-radius:22px;padding:18px 18px;text-align:center;background:linear-gradient(180deg,#EEF3FF,#fff 40%,#EEEBFF)}
+.summary .qm{display:none}
+.summary h3{font-size:19px}
+.summary p{margin:8px 0 0;color:#444}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0}
+.facts dt{font-weight:800;color:var(--bdgt)}.facts dd{margin:0}
+ul.cl{margin:10px 0 0;padding-left:20px}ul.cl li{margin:5px 0}
+table.cmp{width:100%;border-collapse:collapse;font-size:14px}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:9px 6px;text-align:left;vertical-align:top}
+table.cmp th{color:var(--sub);font-size:13px}
+.heads{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;font-size:13px;font-weight:700}
+.heads .hph2{display:grid;place-items:center;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--gray);margin-bottom:6px}.heads .hph2 svg{width:100%}
+.src{font-size:13px;color:var(--sub)}.src a{color:var(--link)}
+/* 사진관 */
+.pcard{width:80%;max-width:340px;text-decoration:none}
+.pcard .pic{aspect-ratio:1;border-radius:24px;overflow:hidden;position:relative;background:linear-gradient(160deg,#EEF3FF,#EEEBFF)}
+.pcard .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pcard .fail{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;color:var(--bdgt);font-weight:700;font-size:14px}
+.pcard small{display:block;color:var(--sub);margin:12px 0 2px 4px;font-size:14px}
+.pcard b{display:block;font-size:18px;padding:0 4px}
+.hs.sm{gap:10px}.hs.sm .pcard{width:28%;max-width:120px}.hs.sm .pcard .pic{border-radius:14px}.hs.sm .pcard small{font-size:10.5px;margin:6px 0 1px 2px;line-height:1.3}.hs.sm .pcard b{font-size:12.5px;line-height:1.3;padding:0 2px}.hs.sm .pcard .fail{font-size:10px;padding:6px}.hs.sm .pcard.empty .pic{font-size:11px;border-width:1.5px}
+.pcard.empty .pic{border:2px dashed #d9d4f5;display:grid;place-items:center;color:var(--bdgt);font-weight:700}
+.big{width:100%;border-radius:22px;background:#111;display:block;min-height:220px;max-height:60vh;object-fit:contain}
+/* 수첩 */
+.prog{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:12px 0 0}
+.prog i{display:block;height:100%;background:var(--grad);border-radius:inherit}
+.stickers{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:14px 18px 0}
+.st{border-radius:20px;padding:10px 6px 12px;text-align:center;background:var(--gray);position:relative}
+.st.on{background:linear-gradient(180deg,#FFF5DC,#fff);border:1.5px solid var(--yel)}
+.st .crown{position:absolute;top:-8px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:900;color:#fff;background:var(--yel);border-radius:99px;padding:1px 8px}
+.st span{display:block;font-size:13.5px;font-weight:800;margin-top:2px}
+.st small{display:block;font-size:11.5px;color:var(--sub);line-height:1.3}
+.nm{position:relative}.nm img{width:100%;height:auto;display:block}.nm .bd{position:absolute;left:0;top:0;width:34%;height:auto}
+.st.off .nm{filter:grayscale(1);opacity:.3}
+.loghs{width:250px;border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;gap:10px;align-items:center}
+.loghs .th{width:56px;height:56px;flex:none;border-radius:12px;background:var(--gray);display:grid;place-items:center}
+.loghs .th svg{width:52px}
+.loghs b{display:block;font-size:15.5px;line-height:1.3}
+/* 제보 */
+form{display:grid;gap:16px;padding:0 18px}
+form label{display:grid;gap:6px;font-weight:800;font-size:15.5px}
+form label small{font-weight:400;color:var(--sub)}
+input:not([type=file]),select,textarea{width:100%;min-height:54px;padding:12px 14px;border-radius:14px;border:1px solid transparent;background:var(--gray);font-size:16.5px}
+input:focus,select:focus,textarea:focus{border-color:var(--purple);background:#fff;outline:none}
+textarea{min-height:96px}
+input[type=file]{font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+/* 축하 */
+.modal{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:rgba(20,15,40,.55);padding:24px}
+.modal[hidden]{display:none}
+.pop{background:#fff;border-radius:28px;padding:24px;text-align:center;max-width:340px;width:100%;animation:popin .35s cubic-bezier(.2,1.4,.5,1)}
+.pop .nm{width:170px;margin:0 auto}
+.pop h2{font-size:28px;margin:8px 0 4px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+@keyframes popin{from{transform:scale(.7);opacity:0}}
+.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.confetti i{position:absolute;top:-10px;width:9px;height:14px;border-radius:2px;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+
+/* 스마트 렌즈 */
+.lens{position:absolute;inset:0;z-index:30;background:#000;color:#fff;overflow:hidden}
+.lens[hidden]{display:none}
+.lens video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.lframe{position:absolute;left:12%;right:12%;top:22%;aspect-ratio:1;max-height:48%;margin:0 auto}
+.lframe i{position:absolute;width:38px;height:38px;border:4px solid #fff;border-radius:6px}
+.lframe i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}.lframe i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+.lframe i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}.lframe i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+.lscan{position:absolute;left:6%;right:6%;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#E747A5,#7868F6,transparent);box-shadow:0 0 14px #E747A5;animation:scan 2.2s ease-in-out infinite}
+@keyframes scan{0%{top:6%}50%{top:92%}100%{top:6%}}
+.ltop{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:14px;background:linear-gradient(rgba(0,0,0,.55),transparent)}
+.lclose{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:20px}
+.lbadge{font-weight:800;font-size:16px}.lbadge b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lres{position:absolute;left:14px;right:14px;bottom:128px;background:rgba(255,255,255,.96);color:var(--ink);border-radius:20px;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.lres:empty{display:none}
+.lres>b{display:block;font-size:19px;font-weight:900}
+.lres .bar{height:6px;border-radius:9px;background:var(--line);margin:8px 0 2px;overflow:hidden}.lres .bar i{display:block;height:100%;background:var(--grad)}
+.lres .row{margin-top:10px}.lres .btn{min-height:44px;font-size:15px}
+.lbot{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-around;padding:18px 20px calc(24px + var(--safe));background:linear-gradient(transparent,rgba(0,0,0,.6))}
+.lshot{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:var(--grad);box-shadow:0 0 0 4px rgba(255,255,255,.25)}
+.lshot:active{transform:scale(.94)}
+.lside{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.15)}
+.lside svg{width:24px}span.lside{background:none}
+
+.locbox{background:var(--gray);border-radius:16px;padding:14px}
+.locbox b{font-size:15.5px}.locbox small{font-weight:400;color:var(--sub)}
+.pmap{height:220px;border-radius:14px;margin-top:10px;overflow:hidden;background:#e9e9ef}
+.bigmap{height:auto;aspect-ratio:320/420;max-height:60vh;min-height:300px;margin:0 18px;border-radius:20px;overflow:hidden;background:#e9e9ef}
+.legend{display:flex;flex-wrap:wrap;gap:6px 12px;padding:10px 18px 0;font-size:13px;color:#555}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.bars{padding:6px 18px 0}.bars .br{display:grid;grid-template-columns:110px 1fr 34px;gap:8px;align-items:center;font-size:14px;margin:7px 0}
+.bars .bt{height:12px;border-radius:9px;background:var(--line);overflow:hidden}.bars .bt i{display:block;height:100%;background:var(--grad)}
+.bars .br span:last-child{text-align:right;font-weight:800}
+
+.dexv .sec{margin-top:24px}
+.lookc{display:flex;gap:12px;align-items:center;background:linear-gradient(160deg,#FFF0F8,#EEEBFF);border-radius:20px;padding:14px}
+.lookc img{width:96px;height:96px;object-fit:contain;flex:none}
+.lookc ol{list-style:none;margin:0;padding:0;counter-reset:p}
+.lookc li{counter-increment:p;position:relative;padding-left:28px;margin:6px 0;font-size:14.5px;line-height:1.4}
+.lookc li::before{content:counter(p);position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;background:var(--grad);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+.pgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:12px 18px 0}
+.pgrid button{all:unset;cursor:pointer;aspect-ratio:1;border-radius:12px;overflow:hidden;position:relative;background:var(--gray)}
+.pgrid img{width:100%;height:100%;object-fit:cover;display:block}
+.pgrid .tg{position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.55);color:#fff;font-size:10px;padding:1px 5px;border-radius:6px}
+.acc{margin:10px 18px 0;border-bottom:1px solid var(--line)}
+.acc summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:12px 2px;font-size:18px;font-weight:800}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::after{content:"";width:9px;height:9px;border-right:2.5px solid #999;border-bottom:2.5px solid #999;transform:rotate(45deg);margin-right:6px;transition:.2s}
+.acc[open] summary::after{transform:rotate(-135deg)}
+.acc summary small{font-size:13px;font-weight:500;color:var(--sub);margin-left:6px}
+.acc ul.cl{margin:0 0 12px}
+#pv{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:80;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:20px}
+#pv img{max-width:100%;max-height:72vh;border-radius:14px}
+#pv p{color:#fff;text-align:center;margin:12px 0 0;font-size:14px}
+#pv button{position:absolute;top:14px;right:16px;all:unset;color:#fff;font-size:30px;cursor:pointer;position:absolute;top:10px;right:18px}
+
+.maker{display:flex;gap:10px;align-items:flex-end}
+.maker img{width:78px;height:78px;object-fit:contain;flex:none}
+.maker .bb{background:var(--gray);border-radius:18px 18px 18px 4px;padding:12px 14px;font-size:14.5px;line-height:1.5}
+.story{list-style:none;margin:16px 0 0;padding:0;position:relative}
+.story:before{content:"";position:absolute;left:19px;top:20px;bottom:20px;width:2px;background:linear-gradient(var(--pink),var(--purple))}
+.story li{display:flex;gap:12px;margin:0 0 16px;position:relative}
+.story .em{flex:none;width:40px;height:40px;border-radius:50%;background:#fff;border:2px solid #EEEBFF;display:grid;place-items:center;font-size:19px}
+.story li>div>b{display:block;font-size:16px;margin-top:8px}
+.story p{margin:4px 0 0;color:#444;font-size:14.5px;line-height:1.55}
+
+.logl{margin:12px 18px 0;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.logr{display:flex;align-items:center;gap:12px;padding:10px 14px;text-decoration:none;color:inherit;border-top:1px solid var(--line)}
+.logr:first-child{border-top:0}
+.logr .av{position:relative;width:48px;height:48px;flex:none;border-radius:50%;background:linear-gradient(160deg,#FFF0F8,#EEEBFF);display:grid;place-items:center}
+.logr .av>img:first-child{width:40px;height:40px;object-fit:contain}
+.logr .sp{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;border-radius:50%;object-fit:cover;border:2px solid #fff;background:var(--gray)}
+.logr .sp.q{display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--sub)}
+.logr .tx{flex:1;min-width:0}.logr .tx b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.logr .tx small{color:var(--sub);font-size:12.5px}
+.badge.gr{background:var(--gray);color:#555}
+.nkb{all:unset;cursor:pointer;font-size:12.5px;color:var(--sub);border:1px solid var(--line);border-radius:99px;padding:3px 10px;background:#fff}
+
+.instcard{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;margin:14px 18px 0;width:calc(100% - 36px);background:linear-gradient(120deg,#FFF0F8,#EEEBFF);border-radius:20px;padding:12px 16px}
+.instcard .ic{width:44px;height:44px;border-radius:14px;background:#fff;display:grid;place-items:center;font-size:22px;flex:none}
+.instcard b{display:block;font-size:16px}.instcard small{color:var(--sub);font-size:13px}.instcard .go{margin-left:auto;font-size:22px;color:var(--purple)}
+.igm{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90;display:flex;align-items:flex-end;justify-content:center}
+.igb{background:#fff;width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom))}
+.igb p{font-size:15px;line-height:1.55;margin:10px 0}
+.ig{margin:12px 0 0;padding-left:22px;font-size:15.5px;line-height:1.6}.ig li{margin:6px 0}.ig small{color:var(--sub)}
+.ig .k{display:inline-block;border:1px solid var(--line);border-radius:6px;padding:0 6px}
+.story p.mine{background:#FFF8E6;border-radius:10px;padding:6px 10px;color:#8a6a12;font-size:13px}
+
+.iucn{display:flex;gap:12px;align-items:center;background:var(--gray);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.iucn b{display:block;font-size:15px}.iucn small{color:var(--sub);font-size:12.5px;line-height:1.4;display:block;margin-top:2px}
+.ib{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:15px;color:#fff}
+.ib-CR{background:#D81E05}.ib-EN{background:#FC7F3F}.ib-VU{background:#F9E814;color:#333}.ib-NT{background:#CCE226;color:#333}.ib-LC{background:#60C659}
+.orgs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.org{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:16px;padding:12px}
+.org .oi{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;margin-bottom:4px}.org .oi svg{width:24px;height:24px}
+.org b{font-size:14.5px}.org small{font-size:12px;color:var(--sub)}
+
+.ggrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:12px 18px 0}
+.ggrid .gi{all:unset;cursor:pointer;position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--gray)}
+.ggrid img{width:100%;height:100%;object-fit:cover;display:block}
+.ggrid span{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 5px;font-size:11.5px;font-weight:700;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.6));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.qg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.qg .btn{flex-direction:column;gap:4px;min-height:0;padding:6px 4px 8px;font-size:13.5px;border-radius:16px}
+.qg .btn img{width:100%;max-width:64px;aspect-ratio:1;border-radius:12px;display:block}
+.qback{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:4px;margin-left:auto;min-height:38px;padding:0 14px;border-radius:999px;background:#EEEBFF;color:var(--deep);font-size:14.5px;font-weight:800}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="bar" id="bar"></header>
+  <div id="deco"></div>
+  <nav class="menu" id="menu" aria-label="메인 메뉴">
+    <a href="#/home" data-m="home">홈</a>
+    <a href="#/ai" data-m="ai"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 2l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 13l1 3 3 1-3 1-1 3-1-3-3-1 3-1z"/></svg>AI 판별</a>
+    <a href="#/dex" data-m="dex">도감</a>
+    <a href="#/gallery" data-m="gallery">사진관</a>
+    <a href="#/note" data-m="note">내 수첩</a>
+  </nav>
+  <main id="main"><div id="view" class="view"></div></main>
+  <input type="file" id="gpick" accept="image/*" hidden><button class="fab" id="fab" type="button" aria-label="스마트 렌즈 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+  <div class="lens" id="lens" hidden role="dialog" aria-label="스마트 렌즈">
+    <video id="lv" playsinline muted autoplay></video>
+    <div class="lframe"><i></i><i></i><i></i><i></i><span class="lscan"></span></div>
+    <div class="ltop"><button type="button" class="lclose" id="lclose" aria-label="렌즈 닫기">✕</button><span class="lbadge"><b>✦</b> 스마트 렌즈</span></div>
+    <div class="lres" id="lres"></div>
+    <div class="lbot"><label class="lside" for="gpick" aria-label="앨범에서 고르기"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg></label><button type="button" class="lshot" id="lshot" aria-label="찰칵, 판별하기"></button><span class="lside"></span></div>
+  </div>
+  <div class="toast" id="toast" hidden><p id="toastTxt"></p><button type="button" id="toastBtn"></button></div>
+  <div class="modal" id="modal" hidden></div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* 제보 수집 주소: Google Apps Script 웹앱 URL을 넣으면 제보가 단체 구글 시트에 쌓여요 */
+const REPORT_URL='';
+/* 앱 주소와 단체 카카오톡 채널 주소(pf.kakao.com/_xxxx) */
+const APP_URL='https://species-keeper.netlify.app';
+const CHANNEL_URL='https://pf.kakao.com/_cbrGn';
+const CHANNEL_NAME='Miracle';
+const SK='nami3';
+const fresh=()=>({got:{},reports:[],checks:[],seen:{namsaengi:1},recent:[]});
+let S;try{S=Object.assign(fresh(),JSON.parse(localStorage.getItem(SK))||{})}catch(e){S=fresh()}
+const save=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
+const NICKA=['중랑천을 지키는','햇볕을 사랑하는','물가를 걷는','거북과 친한','하천을 살피는'];
+if(!S.nick){S.nick=NICKA[Math.floor(Math.random()*NICKA.length)]+' 지킴이_'+(1000+Math.floor(Math.random()*9000));save()}
+
+const B=x=>'<circle cx="30" cy="30" r="27" fill="#fffaf0" stroke="#4029A7" stroke-width="3"/>'+x;
+const ACC={
+ glass:B('<circle cx="26" cy="26" r="10" fill="#bfe6ff" stroke="#2b2b2b" stroke-width="4"/><path d="M33 33 L43 43" stroke="#2b2b2b" stroke-width="6" stroke-linecap="round"/>'),
+ heart:B('<path d="M30 22 C26 14 14 16 15 26 C16 34 30 43 30 43 C30 43 44 34 45 26 C46 16 34 14 30 22Z" fill="#ff6b8a"/>'),
+ sun:B('<circle cx="30" cy="30" r="9" fill="#ffc93c"/><path d="M30 12V17M30 43V48M12 30H17M43 30H48M17 17L21 21M39 39L43 43M17 43L21 39M39 21L43 17" stroke="#ffb000" stroke-width="3.5" stroke-linecap="round"/>'),
+ wave:B('<path d="M12 26 Q18 20 24 26 T36 26 T48 26M12 36 Q18 30 24 36 T36 36 T48 36" stroke="#2f9fd6" stroke-width="4" fill="none" stroke-linecap="round"/>'),
+ mail:B('<rect x="14" y="19" width="32" height="22" rx="3" fill="#fff" stroke="#c9a25a" stroke-width="3"/><path d="M14 21 L30 33 L46 21" stroke="#c9a25a" stroke-width="3" fill="none"/>'),
+ star:B('<path d="M30 12 L35 24 L48 25 L38 33 L41 46 L30 39 L19 46 L22 33 L12 25 L25 24Z" fill="#ffc93c"/>'),
+ flag:B('<path d="M22 14 V46" stroke="#5a4a2a" stroke-width="4" stroke-linecap="round"/><path d="M24 15 L44 22 L24 30Z" fill="#2aa6a0"/>'),
+ map:B('<path d="M13 18 L23 14 L37 18 L47 14 L47 42 L37 46 L23 42 L13 46Z" fill="#f3e6b8" stroke="#b08a3c" stroke-width="2.5"/><path d="M18 34 Q28 24 42 30" stroke="#3a8ad1" stroke-width="3" fill="none"/>'),
+ book:B('<path d="M14 18 H28 V44 H14Z M32 18 H46 V44 H32Z" fill="#fff" stroke="#7a5a2e" stroke-width="3"/><path d="M18 24H24M18 30H24M36 24H42M36 30H42" stroke="#7a5a2e" stroke-width="2.5"/>'),
+ alert:B('<path d="M30 12 L48 44 H12Z" fill="#ffd2cc" stroke="#c8372b" stroke-width="3" stroke-linejoin="round"/><path d="M30 24V34" stroke="#c8372b" stroke-width="4" stroke-linecap="round"/><circle cx="30" cy="39" r="2.4" fill="#c8372b"/>'),
+ cam:B('<rect x="13" y="20" width="34" height="23" rx="4" fill="#4029A7"/><circle cx="30" cy="31" r="7" fill="#bfe6ff" stroke="#fff" stroke-width="2.5"/><rect x="23" y="15" width="14" height="6" rx="2" fill="#4029A7"/>'),
+ moon:B('<path d="M36 14 A16 16 0 1 0 46 38 A13 13 0 1 1 36 14Z" fill="#ffd96a"/>')
+};
+
+const nami=(acc,pop)=>'<div class="nm"'+(pop?' style="animation:popin .5s"':'')+'><img src="nami.png" alt="남생이 캐릭터 브랜든">'+(ACC[acc]?'<svg class="bd" viewBox="0 0 60 60" aria-hidden="true">'+ACC[acc]+'</svg>':'')+'</div>';
+const EMO={bibari:'🐍',sangulttuk:'🦋',palsaekjo:'🐦',aegippul:'🪲',dujeom:'🪲',maengkkong:'🐸',dolphin:'🐬'};
+const head=k=>{
+  if(EMO[k])return '<div class="emo" style="width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(160deg,#E9F7EF,#EEEBFF);font-size:clamp(28px,8vw,72px)">'+EMO[k]+'</div>';
+  const P={namsaengi:{skin:'#7f7a4e',shell:'#6b4d24'},slider:{skin:'#5f7a3a',shell:'#4d6230'},jara:{skin:'#8b8a6a',shell:'#7d7b5e'},sinensis:{skin:'#3f4e3a',shell:'#4a4336'}}[k]||{skin:'#6f7f55',shell:'#5c4a30'};
+  let marks='';
+  if(k==='namsaengi')marks='<path d="M70 78 C80 72 88 80 98 74 C108 68 116 76 126 70" stroke="#e6e07a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M78 96 C88 90 96 98 108 92 C118 86 126 94 134 88" stroke="#e6e07a" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+  if(k==='slider')marks='<path d="M96 66 C112 64 126 66 140 72" stroke="#e8432f" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M66 88 H140M70 100 H136" stroke="#f1d54a" stroke-width="3" stroke-linecap="round"/>';
+  if(k==='sinensis')marks='<path d="M64 74 H142M64 82 H142M66 90 H140M68 98 H138M70 106 H134" stroke="#f1d54a" stroke-width="2.2" stroke-linecap="round"/>';
+  const snout=k==='jara'?'<path d="M46 70 L14 76 L44 86Z" fill="'+P.skin+'"/>':'';
+  return '<svg viewBox="0 0 200 150" role="img" aria-label="머리 옆모습">'+
+   '<path d="M120 120 C120 60 160 40 200 44 V150 H120Z" fill="'+P.shell+'"/>'+
+   (k!=='jara'?'<path d="M150 50 V150 M176 46 V150" stroke="rgba(0,0,0,.25)" stroke-width="4"/>':'')+
+   '<path d="M60 64 C60 50 80 44 100 48 C130 54 150 70 160 110 L150 130 C130 120 100 118 80 108 C66 100 56 86 60 64Z" fill="'+P.skin+'"/>'+
+   snout+marks+'<circle cx="86" cy="62" r="7" fill="#1d1d1d"/><circle cx="88" cy="60" r="2.2" fill="#fff"/></svg>';
+};
+
+
+const SP={
+ namsaengi:{no:'001',name:'남생이',sci:'Mauremys reevesii',en:"Reeves' turtle / Chinese pond turtle",kind:'토종',
+  tags:[['토종','teal'],['천연기념물 제453호',''],['멸종위기 II급','red'],['IUCN 위기(EN)','red']],
+  facts:[['분류','거북목 남생이과(돌거북과)'],['크기','등딱지 길이 보통 20~25cm, 드물게 30cm 넘음'],['먹이','잡식. 물풀, 작은 물고기, 벌레, 죽은 동물'],['사는 곳','하천, 호수, 저수지, 연못처럼 물살이 느린 물가'],['보호','천연기념물(2005년 지정), 멸종위기 야생생물 II급, CITES 부속서 II']],
+  look:['등딱지는 갈색이고, 세로로 솟은 선(용골)이 세 줄 있어요.','머리와 목 옆에 밝은 녹색·노란색 줄무늬가 불규칙하게 구불구불 나 있어요.','눈 뒤에 빨간 무늬가 없어요.','물갈퀴가 크게 발달하지 않아 빠른 물살에는 약해요.','나이 든 개체는 무늬가 흐려지고, 수컷은 온몸이 검게 변하기도 해요. 암컷이 수컷보다 커요.'],
+  life:['낮에 물가 돌이나 나무 위로 올라와 햇볕을 쬐며 몸을 말려요.','겨울에는 물 밑 진흙 속에서 겨울잠을 자고, 봄에 다시 나와요.','짝짓기는 물속에서 하고, 암컷은 늦봄부터 여름 사이 물가 흙을 파고 알을 낳아요.'],
+  threat:['하천을 콘크리트로 곧게 만들고 모래·자갈을 파내서 살 곳이 줄었어요.','약재나 애완용으로 마구 잡혀 갔어요.','붉은귀거북 같은 외래 거북과 먹이·햇볕 쬘 자리를 두고 경쟁해요.','다른 남생이과 외래 거북과 짝지어 잡종이 생길 수 있어요.'],
+  act:['만지거나 잡지 않아요. 천연기념물이라 허가 없이 잡으면 처벌받아요.','다른 곳으로 옮기지 않아요.','멀리서 확대해서 찍어요. 머리 옆모습과 등딱지가 보이면 좋아요.','정확한 위치는 SNS에 올리지 말고 시민단체에만 알려요.'],
+  story:'중랑천에서도 남생이가 발견된 적이 있어요. 도심 하천에도 우리 토종 거북이 살고 있다는 뜻이에요. 중랑천 시민단체가 하천 거북을 지켜보고 있어요. (단체 소개 글은 단체에서 받아 넣을 자리예요.)'},
+ slider:{no:'002',name:'붉은귀거북',sci:'Trachemys scripta elegans',en:'Red-eared slider',kind:'외래',
+  tags:[['외래종','red'],['생태계교란 생물','red'],['북아메리카 원산','']],
+  facts:[['원산지','미국 남부 등 북아메리카'],['특징','눈 뒤에 빨갛거나 주황색인 굵은 띠'],['문제','애완용으로 들어왔다가 버려져 하천에 퍼짐']],
+  look:['눈 뒤에 빨간(주황) 굵은 띠가 있어요. 가장 확실한 구분점이에요.','머리와 다리에 노란 줄이 곧게 여러 개 있어요.','늙은 수컷은 띠가 흐려지고 몸이 거무스름해지기도 해요.'],
+  life:['남생이와 같은 장소에서 햇볕을 쬐며 자리를 차지해요.','오래 살고 번식력이 강해요.'],
+  threat:['토종 남생이와 먹이, 햇볕 쬘 자리를 두고 경쟁해요.'],
+  act:['직접 잡지 않아요. 위치를 시민단체에 알려 주세요.','집에서 키우던 거북을 하천에 놓아주면 안 돼요(방생 금지).'],story:''},
+ jara:{no:'003',name:'자라',sci:'Pelodiscus sinensis (최근 연구에선 한국 자라를 P. maackii로 보기도 함)',en:'Chinese softshell turtle',kind:'토종',
+  tags:[['토종','teal'],['담수 거북','']],
+  facts:[['특징','등딱지가 말랑한 가죽 같고 납작함'],['코','코끝이 대롱처럼 뾰족하게 튀어나옴']],
+  look:['등딱지에 딱딱한 비늘판이 없고 가죽처럼 말랑해요.','코끝이 길고 뾰족해요.','몸이 납작하고, 물갈퀴가 커서 헤엄을 잘 쳐요.'],
+  life:['모래나 진흙 바닥에 몸을 묻고 숨어 있어요.'],threat:['서식지 감소'],
+  act:['물 수 있으니 손대지 않아요.','남생이와 함께 우리나라 대표 토종 민물 거북이에요.'],story:''},
+ sinensis:{no:'004',name:'중국줄무늬목거북',sci:'Mauremys sinensis',en:'Chinese stripe-necked turtle',kind:'외래',
+  tags:[['외래종','red'],['남생이와 닮음','']],
+  facts:[['원산지','중국 남부, 대만'],['특징','목에 가늘고 곧은 노란 줄이 촘촘하게 많음']],
+  look:['목과 머리에 가늘고 곧은 노란 줄이 촘촘해요. 남생이의 구불구불한 줄과 달라요.','남생이와 같은 무리라서 생김새가 비슷해 헷갈리기 쉬워요.'],
+  life:['애완용으로 들어왔다가 버려져 하천에서 발견돼요.'],
+  threat:['남생이와 잡종이 생길 수 있어 걱정돼요.'],
+  act:['직접 잡지 말고 사진과 함께 제보해 주세요.'],story:''}
+,
+ cmydas:{no:'005',name:'푸른바다거북',sci:'Chelonia mydas',en:'Green sea turtle',kind:'바다거북',
+  tags:[['바다거북',''],['해양보호생물','teal'],['IUCN 위기(EN)','red']],
+  facts:[['사는 곳','따뜻한 바다. 우리나라에선 제주 연안에서 자주 보여요'],['먹이','다 자라면 주로 바다풀']],
+  look:['등딱지가 매끈하고, 앞다리가 노처럼 생겼어요.','머리 위 비늘판이 한 쌍이에요.'],life:['바닷속 풀밭에서 풀을 뜯어 먹어요.'],threat:['그물에 걸리거나(혼획) 플라스틱을 삼켜 다치거나 죽어요.'],act:['해변이나 바다에서 보면 만지지 말고 해양경찰(122)에 알려요.','쓰레기를 바다에 버리지 않아요. 바다거북은 비닐을 먹이로 착각해요.'],story:''},
+ caretta:{no:'006',name:'붉은바다거북',sci:'Caretta caretta',en:'Loggerhead',kind:'바다거북',
+  tags:[['바다거북',''],['해양보호생물','teal'],['IUCN 취약(VU)','red']],
+  facts:[['사는 곳','온대·열대 바다'],['먹이','게, 조개 같은 단단한 먹이']],
+  look:['머리가 아주 크고, 등딱지가 붉은 갈색이에요.'],life:['큰 턱으로 조개와 게를 부숴 먹어요.'],threat:['혼획과 해양 쓰레기'],act:['해변이나 바다에서 보면 만지지 말고 해양경찰(122)에 알려요.','쓰레기를 바다에 버리지 않아요. 바다거북은 비닐을 먹이로 착각해요.'],story:''},
+ hawksbill:{no:'007',name:'매부리바다거북',sci:'Eretmochelys imbricata',en:'Hawksbill',kind:'바다거북',
+  tags:[['바다거북',''],['해양보호생물','teal'],['IUCN 위급(CR)','red']],
+  facts:[['사는 곳','따뜻한 바다의 산호초'],['먹이','해면, 산호초 주변 생물']],
+  look:['입이 매의 부리처럼 뾰족해요.','등딱지 비늘판이 기와처럼 겹쳐 있어요.'],life:['좁은 틈 속 해면을 부리로 쪼아 먹어요.'],threat:['등딱지를 노린 남획과 서식지 파괴'],act:['해변이나 바다에서 보면 만지지 말고 해양경찰(122)에 알려요.','쓰레기를 바다에 버리지 않아요. 바다거북은 비닐을 먹이로 착각해요.'],story:''},
+ olive:{no:'008',name:'올리브바다거북',sci:'Lepidochelys olivacea',en:'Olive ridley',kind:'바다거북',
+  tags:[['바다거북',''],['해양보호생물','teal'],['IUCN 취약(VU)','red']],
+  facts:[['크기','등딱지 약 60cm, 바다거북 중 가장 작아요'],['국내 기록','2019년 우리 바다 서식이 처음 공식 확인됐어요']],
+  look:['올리브색 둥근 등딱지를 가졌어요.'],life:['넓은 바다를 돌아다니며 살아요.'],threat:['혼획과 해양 쓰레기'],act:['해변이나 바다에서 보면 만지지 말고 해양경찰(122)에 알려요.','쓰레기를 바다에 버리지 않아요. 바다거북은 비닐을 먹이로 착각해요.'],story:''},
+ leather:{no:'009',name:'장수거북',sci:'Dermochelys coriacea',en:'Leatherback',kind:'바다거북',
+  tags:[['바다거북',''],['해양보호생물','teal'],['IUCN 취약(VU)','red']],
+  facts:[['크기','세상에서 가장 큰 거북'],['먹이','해파리']],
+  look:['딱딱한 비늘판 대신 가죽 같은 등딱지에 세로 줄이 솟아 있어요.'],life:['해파리를 따라 먼 바다를 오가요.'],threat:['비닐을 해파리로 착각해 삼켜요.'],act:['해변이나 바다에서 보면 만지지 말고 해양경찰(122)에 알려요.','쓰레기를 바다에 버리지 않아요. 바다거북은 비닐을 먹이로 착각해요.'],story:''},
+ yellowbelly:{no:'010',name:'노란배거북',sci:'Trachemys scripta scripta',en:'Yellow-bellied slider',kind:'외래',
+  tags:[['외래종','red'],['생태계교란 생물(붉은귀거북속)','red']],
+  facts:[['원산지','미국 남동부']],
+  look:['눈 뒤에 굵은 노란 무늬가 있고 배가 노래요.','붉은귀거북과 같은 무리예요.'],life:['버려진 애완 거북으로 하천에서 발견돼요.'],threat:['토종 거북과 먹이·햇볕 자리를 두고 경쟁해요.'],act:['직접 잡지 말고 사진과 위치를 제보해 주세요.','키우던 거북을 하천에 풀어 주지 않아요.'],story:''},
+ cooter:{no:'011',name:'리버쿠터',sci:'Pseudemys concinna',en:'River cooter',kind:'외래',
+  tags:[['외래종','red'],['생태계교란 생물','red']],
+  facts:[['원산지','미국 남동부'],['국내 현황','이미 야생에서 스스로 번식하고 있어요']],
+  look:['머리와 목에 노란 줄이 많고, 등딱지에 C자 모양 무늬가 있어요.'],life:['붉은귀거북 대신 애완용으로 들어왔어요.'],threat:['토종 생물을 먹고, 남생이와 자리를 다퉈요.'],act:['직접 잡지 말고 사진과 위치를 제보해 주세요.','키우던 거북을 하천에 풀어 주지 않아요.'],story:''},
+ redbelly:{no:'012',name:'플로리다붉은배거북',sci:'Pseudemys nelsoni',en:'Florida red-bellied cooter',kind:'외래',
+  tags:[['외래종','red'],['생태계교란 생물','red']],
+  facts:[['원산지','미국 플로리다']],
+  look:['배가 붉은 주황색이고, 검은 등딱지에 붉은 띠가 있어요.'],life:['버려진 애완 거북으로 하천에서 발견돼요.'],threat:['토종 거북과 경쟁해요.'],act:['직접 잡지 말고 사진과 위치를 제보해 주세요.','키우던 거북을 하천에 풀어 주지 않아요.'],story:''},
+ peninsula:{no:'013',name:'페닌슐라쿠터',sci:'Pseudemys peninsularis',en:'Peninsula cooter',kind:'외래',
+  tags:[['외래종','red']],
+  facts:[['원산지','미국 플로리다']],
+  look:['머리 위에 머리핀 모양의 노란 줄이 있어요.'],life:['지금도 하천에 버려지는 일이 많아요.'],threat:['토종 거북과 경쟁해요.'],act:['직접 잡지 말고 사진과 위치를 제보해 주세요.','키우던 거북을 하천에 풀어 주지 않아요.'],story:''},
+ alligator:{no:'014',name:'악어거북',sci:'Macrochelys temminckii',en:'Alligator snapping turtle',kind:'외래',
+  tags:[['국내 유입 우려종','red'],['외래종','red'],['생태계교란 생물','red'],['위험: 무는 힘 강함','red']],
+  facts:[['원산지','미국 남부'],['국내 현황','애완용으로 들어와 있지만, 아직 야생 발견 기록은 확인되지 않았어요. 버려지면 생태계에 큰 피해를 줄 수 있어 미리 알아 둬요.']],
+  look:['악어 등처럼 울퉁불퉁한 등딱지에 세로로 솟은 줄이 세 줄 있어요.','머리가 크고 입이 갈고리처럼 휘었어요.'],life:['혀의 분홍 돌기를 미끼처럼 흔들어 물고기를 잡아요.'],threat:['토종 물고기와 생물을 마구 잡아먹어요.'],act:['절대 손대지 말고 멀리 떨어져요. 손가락을 다칠 수 있어요.','사진과 위치를 제보해 주세요.'],story:''},
+ snapping:{no:'015',name:'늑대거북',sci:'Chelydra serpentina',en:'Common snapping turtle',kind:'외래',
+  tags:[['외래종','red'],['생태계교란 생물','red'],['위험: 사람을 물 수 있음','red']],
+  facts:[['원산지','북아메리카']],
+  look:['등딱지가 작고 꼬리가 길며, 꼬리 위에 톱니 같은 돌기가 있어요.'],life:['물속 바닥에 숨어 지내 발견이 어려워요.'],threat:['토종 생물을 잡아먹고, 사람을 공격할 수도 있어요.'],act:['절대 손대지 말고 멀리 떨어져요.','사진과 위치를 제보해 주세요.'],story:''},
+ epainted:{no:'016',name:'동부비단거북',sci:'Chrysemys picta picta',en:'Eastern painted turtle',kind:'외래',
+  tags:[['외래종','red']],
+  facts:[['원산지','북아메리카 동부'],['국내 기록','중랑천에서도 확인됐어요']],
+  look:['매끈한 검은 등딱지 가장자리에 붉은 무늬가 있어요.'],life:['버려진 애완 거북으로 도심 하천에서 발견돼요.'],threat:['토종 거북과 경쟁해요.'],act:['직접 잡지 말고 사진과 위치를 제보해 주세요.','키우던 거북을 하천에 풀어 주지 않아요.'],story:''},
+ wpainted:{no:'017',name:'서부비단거북',sci:'Chrysemys picta bellii',en:'Western painted turtle',kind:'외래',
+  tags:[['외래종','red']],
+  facts:[['원산지','북아메리카 서부'],['국내 기록','2019년 일산호수공원에서 국내 야생 첫 발견']],
+  look:['배딱지에 화려한 붉은·검은 무늬가 있어요.'],life:['버려진 애완 거북으로 호수와 하천에서 발견돼요.'],threat:['토종 거북과 경쟁해요.'],act:['직접 잡지 말고 사진과 위치를 제보해 주세요.','키우던 거북을 하천에 풀어 주지 않아요.'],story:''},
+ musk:{no:'018',name:'사향거북',sci:'Sternotherus odoratus',en:'Common musk turtle',kind:'외래',
+  tags:[['국내 유입 우려종','red'],['외래종','red']],
+  facts:[['원산지','북아메리카'],['크기','10cm 남짓의 작은 거북'],['국내 현황','애완용으로 들어와 있지만, 아직 야생 발견 기록은 확인되지 않았어요. 물속에 숨어 지내 발견이 어려워요.']],
+  look:['몸이 작고, 머리 옆에 밝은 줄이 두 줄 있어요.'],life:['물속에서 주로 지내서 눈으로 찾기 어려워요.','위협을 받으면 고약한 냄새를 내요.'],threat:['토종 생물을 잡아먹어요.'],act:['직접 잡지 말고 사진과 위치를 제보해 주세요.','키우던 거북을 하천에 풀어 주지 않아요.'],story:''}
+,
+ bibari:{no:'J01',name:'비바리뱀',sci:'Sibynophis chinensis',en:'Chinese many-tooth snake',kind:'제주',
+  tags:[['멸종위기 Ⅰ급','green'],['제주에만 사는 뱀','green'],['위치 비공개','red']],
+  facts:[['보호 등급','2012년 멸종위기 야생생물 Ⅰ급 지정 · 파충류 중 유일한 Ⅰ급'],['국내 분포','한국에서는 제주도에서만 살아요'],['크기','몸길이 30~60cm의 작은 뱀'],['이름','‘처녀’를 뜻하는 제주말 ‘비바리’에서 왔어요']],
+  look:['몸이 가늘고 작은 뱀이에요.'],life:['국립생태원이 2019년부터 복원 사업을 하고 있어요.'],threat:['서식지가 개발로 줄어들고 있어요.'],act:['잡거나 다가가지 말고 멀리서만 봐요.','본 장소를 SNS에 올리지 말고 단체나 기관에만 알려 주세요.'],story:''},
+ sangulttuk:{no:'J02',name:'산굴뚝나비',sci:'Hipparchia autonoe',en:'Hermit butterfly (Hipparchia autonoe)',kind:'제주',
+  tags:[['멸종위기 Ⅰ급','green'],['한라산 고지대','green']],
+  facts:[['보호 등급','멸종위기 야생생물 Ⅰ급'],['사는 곳','한라산 높은 곳의 초원']],
+  look:['갈색 날개에 눈알 무늬가 있는 나비예요.'],life:['한라산 높은 곳에서만 볼 수 있어요.'],threat:['기후변화로 서식지가 줄어들 수 있어요.'],act:['잡지 말고 사진만 찍어요.','등산로 밖 초원에 들어가지 않아요.'],story:''},
+ palsaekjo:{no:'J03',name:'팔색조',sci:'Pitta nympha',en:'Fairy pitta',kind:'제주',
+  tags:[['멸종위기 Ⅱ급','green'],['천연기념물','green'],['둥지 접근 금지','red']],
+  facts:[['보호 등급','멸종위기 야생생물 Ⅱ급 · 천연기념물'],['사는 곳','제주 곶자왈과 숲 (여름 철새)']],
+  look:['여덟 가지 색이라는 이름처럼 화려한 깃털을 가졌어요.'],life:['비자림로 숲 등 제주 숲에서 둥지가 확인됐어요.'],threat:['숲이 줄면서 둥지 틀 곳이 사라지고 있어요.'],act:['둥지에는 절대 다가가지 않아요.','사진보다 울음소리 녹음으로 제보하면 새에게 더 안전해요.','위치는 공개하지 말고 기관에만 알려요.'],story:''},
+ aegippul:{no:'J04',name:'애기뿔소똥구리',sci:'Copris tripartitus',en:'Dung beetle (Copris tripartitus)',kind:'제주',
+  tags:[['멸종위기 Ⅱ급','green']],
+  facts:[['보호 등급','멸종위기 야생생물 Ⅱ급'],['제주 기록','비자림로 공사 때 대체서식지로 옮겨 보호했어요']],
+  look:['검고 둥근 몸의 작은 소똥구리예요.'],life:['소나 말 똥을 굴려 먹이와 알 낳을 곳으로 써요.'],threat:['방목이 줄고 서식지가 개발되며 줄었어요.'],act:['잡지 말고 사진만 찍어 제보해요.'],story:''},
+ dujeom:{no:'J05',name:'두점박이사슴벌레',sci:'Prosopocoilus astacoides blanchardi',en:'Stag beetle (Prosopocoilus astacoides blanchardi)',kind:'제주',
+  tags:[['멸종위기 Ⅱ급','green']],
+  facts:[['보호 등급','멸종위기 야생생물 Ⅱ급'],['제주 기록','비자림로 숲에서 확인됐어요']],
+  look:['등에 점 두 개가 있는 사슴벌레예요.'],life:['제주 숲에서 여름에 볼 수 있어요.'],threat:['숲 개발과 불법 채집이 위협이에요.'],act:['채집하거나 집에 가져가지 않아요.','사진과 위치를 제보해 주세요.'],story:''},
+ maengkkong:{no:'J06',name:'맹꽁이',sci:'Kaloula borealis',en:'Boreal digging frog',kind:'제주',
+  tags:[['멸종위기 Ⅱ급','green']],
+  facts:[['보호 등급','멸종위기 야생생물 Ⅱ급'],['제주 기록','비자림로 숲에서 울음소리로 확인됐어요']],
+  look:['몸이 둥글고 다리가 짧은 작은 개구리예요.'],life:['장마철 밤에 웅덩이에서 ‘맹~꽁’ 하고 울어요.'],threat:['물웅덩이와 습지가 메워지며 줄었어요.'],act:['울음소리를 녹음해 제보하면 좋아요.','장마철 밤 도로에서 밟히지 않게 조심해요.'],story:''},
+ dolphin:{no:'J07',name:'남방큰돌고래',sci:'Tursiops aduncus',en:'Indo-Pacific bottlenose dolphin',kind:'제주',
+  tags:[['해양보호생물','green'],['제주 바다','green']],
+  facts:[['보호 체계','환경부 멸종위기종 목록이 아니라 해양보호생물로 관리돼요'],['위협','폐어구를 몸에 감은 채 다니는 개체도 있어요']],
+  look:['회색 몸에 짧은 부리를 가진 돌고래예요.'],life:['제주 연안 가까이에서 무리 지어 다녀요.'],threat:['폐그물·폐어구, 선박 관광이 위협이에요.'],act:['배로 쫓아가거나 가까이 가지 않아요.','해안에서 본 무리 수와 시간을 기록해 제보해요.'],story:''}
+};
+const ORDER=['namsaengi','slider','cooter','jara','peninsula','sinensis','redbelly','yellowbelly','epainted','snapping','wpainted','alligator','musk','cmydas','caretta','hawksbill','olive','leather','dolphin','bibari','sangulttuk','palsaekjo','aegippul','dujeom','maengkkong'];
+const FREQ={slider:'자주 보여요',cooter:'자주 보여요',jara:'가끔 보여요',peninsula:'가끔 보여요',namsaengi:'드물어요',sinensis:'드물어요',redbelly:'드물어요',yellowbelly:'아주 드물어요',epainted:'아주 드물어요',snapping:'아주 드물어요',wpainted:'아주 드물어요',alligator:'유입 우려',musk:'유입 우려',cmydas:'바다: 가끔',caretta:'바다: 드물어요',hawksbill:'바다: 아주 드물어요',olive:'바다: 아주 드물어요',leather:'바다: 아주 드물어요',bibari:'제주 · Ⅰ급',sangulttuk:'제주 · Ⅰ급',palsaekjo:'제주 숲',aegippul:'제주 초지',dujeom:'제주 숲',maengkkong:'제주 습지',dolphin:'제주 바다'};
+const CMP=['namsaengi','slider','jara','sinensis'];
+
+
+const KIND={namsaengi:['토종','멸종위기'],slider:['외래'],jara:['토종'],sinensis:['외래'],cmydas:['바다거북','멸종위기'],caretta:['바다거북','멸종위기'],hawksbill:['바다거북','멸종위기'],olive:['바다거북','멸종위기'],leather:['바다거북','멸종위기'],yellowbelly:['외래'],cooter:['외래'],redbelly:['외래'],peninsula:['외래'],alligator:['외래'],snapping:['외래'],epainted:['외래'],wpainted:['외래'],musk:['외래'],bibari:['제주','멸종위기'],sangulttuk:['제주','멸종위기'],palsaekjo:['제주','멸종위기'],aegippul:['제주','멸종위기'],dujeom:['제주','멸종위기'],maengkkong:['제주','멸종위기'],dolphin:['제주','바다']};
+const HUE={namsaengi:'linear-gradient(160deg,#E747A5,#7868F6)',slider:'linear-gradient(160deg,#EC6657,#E747A5)',jara:'linear-gradient(160deg,#5aa9a0,#7868F6)',sinensis:'linear-gradient(160deg,#7868F6,#4029A7)'};
+const SUM={namsaengi:['세 줄 등딱지, 구불구불 노란 줄','눈 뒤에 빨간 띠가 없고, 등딱지에 세로 선 세 줄이 있으면 남생이예요. 우리나라 토종이자 천연기념물이에요.'],
+ slider:['눈 뒤의 빨간 띠','가장 쉬운 구분점은 눈 뒤의 빨간(주황) 굵은 띠예요. 버려진 애완 거북이 하천에 퍼졌어요.'],
+ jara:['말랑한 등딱지, 뾰족한 코','딱딱한 비늘판 대신 가죽 같은 등딱지와 대롱 같은 코를 가진 토종 거북이에요.'],
+ sinensis:['자로 그은 듯 촘촘한 줄','목의 노란 줄이 가늘고 곧게 촘촘하면 의심해 보세요. 남생이와 잡종이 생길 수 있어요.'],cmydas:['바다풀을 먹는 바다거북','우리 바다에서 가장 자주 보이는 바다거북이에요.'],caretta:['머리가 큰 바다거북','커다란 머리와 붉은 갈색 등딱지가 특징이에요.'],hawksbill:['매 부리를 닮은 입','뾰족한 입과 기와처럼 겹친 등딱지가 특징이에요.'],olive:['가장 작은 바다거북','올리브색 등딱지를 가진 작은 바다거북이에요.'],leather:['가장 큰 거북','가죽 같은 등딱지를 가진 거대한 바다거북이에요.'],yellowbelly:['노란 볼, 노란 배','붉은귀거북과 같은 무리의 외래 거북이에요.'],cooter:['C자 무늬 등딱지','붉은귀거북 다음으로 많이 보이는 외래 거북이에요.'],redbelly:['붉은 배를 가진 쿠터','배가 붉은 외래 거북이에요.'],peninsula:['머리핀 무늬','머리 위 머리핀 모양 줄무늬가 특징이에요.'],alligator:['악어를 닮은 거북','무는 힘이 아주 센 위험한 외래 거북이에요.'],snapping:['긴 꼬리의 사나운 거북','사람도 물 수 있는 외래 거북이에요.'],epainted:['물감을 칠한 듯한 거북','중랑천에서도 발견된 외래 거북이에요.'],wpainted:['화려한 배딱지','배딱지 무늬가 화려한 외래 거북이에요.'],musk:['냄새를 풍기는 작은 거북','물속에 숨어 지내는 작은 외래 거북이에요.'],bibari:['제주에만 사는 가장 귀한 뱀','한국 파충류 가운데 유일한 멸종위기 Ⅰ급이에요. 보면 다가가지 말고, 위치는 기관에만 알려 주세요.'],
+sangulttuk:['한라산 꼭대기 초원의 나비','멸종위기 Ⅰ급 나비예요. 등산로 밖으로 들어가지 말고 사진으로만 만나요.'],
+palsaekjo:['여름 제주 숲의 무지갯빛 새','멸종위기 Ⅱ급이자 천연기념물이에요. 둥지 근처는 절대 가지 말고, 울음소리로 제보해요.'],
+aegippul:['똥을 굴리는 작은 청소부','멸종위기 Ⅱ급 곤충이에요. 잡지 말고 사진만 찍어 제보해요.'],
+dujeom:['등에 점 두 개, 제주 숲의 사슴벌레','멸종위기 Ⅱ급 곤충이에요. 채집하지 말고 사진과 위치를 알려 주세요.'],
+maengkkong:['장마철 밤의 ‘맹~꽁’ 합창','멸종위기 Ⅱ급 개구리예요. 울음소리 녹음이 가장 좋은 제보예요.'],
+dolphin:['제주 바다를 지키는 돌고래 이웃','해양보호생물이에요. 배로 쫓아가지 말고, 해안에서 본 무리 수와 시간을 기록해요.']};
+const SRC='<p class="src">출처: 국가유산청 천연기념물 지정 정보, 환경부 멸종위기 야생생물 목록, IUCN 적색목록, 국립생물자원관 「한반도의 생물다양성」, 언론 보도를 바탕으로 정리. 내용은 시민단체·전문가 검토가 필요해요.</p>';
+const FP0=f=>'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(f)+'?width=900';
+const PH=[
+ {local:'ph-smit.jpg',by:'J. Smit (석판화)',lic:'퍼블릭 도메인',licUrl:'https://creativecommons.org/publicdomain/mark/1.0/',src:'#/gallery',cap:'19세기 학술 그림 · 등딱지 위에서 본 모습'},
+ {file:'Mauremys_reevesii_4271553.jpg',by:'Kim, Hyun-tae',lic:'CC BY 3.0',licUrl:'https://creativecommons.org/licenses/by/3.0/',src:'https://commons.wikimedia.org/wiki/File:Mauremys_reevesii_4271553.jpg',cap:'한국에서 찍은 남생이 (2015)'},
+ {file:'Mauremys_reevesii_356786109.jpg',by:'MadMagpie (iNaturalist)',lic:'CC0 1.0',licUrl:'https://creativecommons.org/publicdomain/zero/1.0/',src:'https://commons.wikimedia.org/wiki/File:Mauremys_reevesii_356786109.jpg',cap:'일본에서 찍은 남생이 (2023)'},
+ {file:'Chinemys_reevesii_03.jpg',by:'Σ64',lic:'CC BY-SA 3.0',licUrl:'https://creativecommons.org/licenses/by-sa/3.0/',src:'https://commons.wikimedia.org/wiki/File:Chinemys_reevesii_03.jpg',cap:'남생이 (2008)'}
+];
+
+const FP=f=>{const p=PH.find(x=>x.file===f||x.local===f);return p&&p.local?p.local:FP0(f)};
+const TEMP_OK=true;
+const SPPH={
+ namsaengi:[{file:'Mauremys_reevesii_4271553.jpg',cap:'한국 충남에서 찍은 남생이',ang:'야외 관찰',by:'Kim, Hyun-tae',lic:'CC BY 3.0',src:'https://commons.wikimedia.org/wiki/File:Mauremys_reevesii_4271553.jpg'},
+  {f:'tmp-u1.jpg',cap:'풀밭을 걷는 남생이',ang:'옆모습 (머리)',temp:1},{f:'tmp-n1.jpg',cap:'얕은 물을 건너는 남생이',ang:'등딱지 위',temp:1},{f:'tmp-n5.jpg',cap:'어린 남생이의 배딱지',ang:'배딱지',temp:1},{f:'tmp-n9.jpg',cap:'바위 위에서 햇볕 쬐는 남생이',ang:'햇볕 쬐는 모습',temp:1},{f:'tmp-u4.jpg',cap:'어미와 새끼 남생이',ang:'어린 남생이',temp:1},{f:'tmp-n6.jpg',cap:'통나무 위의 남생이 두 마리',ang:'햇볕 쬐는 모습',temp:1},{f:'tmp-n7.jpg',cap:'목에 노란 줄이 있는 남생이',ang:'옆모습 (머리)',temp:1},{f:'inat/namsaengi-1.jpg',cap:'남생이 — 야생 관찰 사진',ang:'현장 사진',by:'shihhaowang (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/128391990'},{f:'inat/namsaengi-3.jpg',cap:'남생이 — 야생 관찰 사진',ang:'현장 사진',by:'Paweł Pieluszyński (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/135261816'},{f:'inat/namsaengi-2.jpg',cap:'남생이 — 야생 관찰 사진',ang:'현장 사진',by:'chen_z (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/110086476'}],
+ slider:[{file:'Trachemys_scripta_elegans_partially_submerged,_three_quarter_view.jpg',cap:'바위 위에서 쉬는 붉은귀거북',ang:'햇볕 쬐는 모습',by:'Grendelkhan',lic:'CC BY-SA',src:'https://commons.wikimedia.org/wiki/File:Trachemys_scripta_elegans_partially_submerged,_three_quarter_view.jpg'},
+  {f:'tmp-u3.jpg',cap:'눈 뒤 빨간 띠가 선명한 붉은귀거북',ang:'옆모습 (머리)',temp:1},{f:'tmp-u2.jpg',cap:'붉은귀거북 무리(슬라이더)의 외래 거북',ang:'햇볕 쬐는 모습',temp:1},{f:'inat/slider-6.jpg',cap:'붉은귀거북 — 야생 관찰 사진',ang:'현장 사진',by:'no rights reserved (iNaturalist)',lic:'CC0',licUrl:'https://creativecommons.org/publicdomain/zero/1.0/',src:'https://www.inaturalist.org/observations/73968070'},{f:'inat/slider-4.jpg',cap:'붉은귀거북 — 야생 관찰 사진',ang:'현장 사진',by:'no rights reserved (iNaturalist)',lic:'CC0',licUrl:'https://creativecommons.org/publicdomain/zero/1.0/',src:'https://www.inaturalist.org/observations/105925502'},{f:'inat/slider-1.jpg',cap:'붉은귀거북 — 야생 관찰 사진',ang:'현장 사진',by:'Nelson Wisnik (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/18808638'}],
+ jara:[{f:'tmp-u5.jpg',cap:'돌 위에서 쉬는 중국자라',ang:'옆모습 (전체)',temp:1},{file:'Pelodiscus_10122615.jpg',cap:'물가의 자라',ang:'전체 모습',by:'Paolo (iNaturalist)',lic:'CC BY 4.0',src:'https://commons.wikimedia.org/wiki/File:Pelodiscus_10122615.jpg'},
+  {file:'Pelodiscus_124845931.jpg',cap:'자라',ang:'전체 모습',by:'Cristian Valls (iNaturalist)',lic:'CC BY-SA 3.0',src:'https://commons.wikimedia.org/wiki/File:Pelodiscus_124845931.jpg'},{f:'inat/jara-3.jpg',cap:'자라 — 야생 관찰 사진',ang:'현장 사진',by:'Dan Treadwell (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/317455794'},{f:'inat/jara-4.jpg',cap:'자라 — 야생 관찰 사진',ang:'현장 사진',by:'116916927065934112165 (iNaturalist)',lic:'CC BY 4.0',licUrl:'https://creativecommons.org/licenses/by/4.0/',src:'https://www.inaturalist.org/observations/245665'},{f:'inat/jara-5.jpg',cap:'자라 — 야생 관찰 사진',ang:'현장 사진',by:'Tse Chung Yi (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/91118051'}],
+ sinensis:[{f:'tmp-u6.jpg',cap:'나뭇가지 위의 중국줄무늬목거북',ang:'옆모습 (목 줄무늬)',temp:1},{f:'inat/sinensis-1.jpg',cap:'중국줄무늬목거북 — 야생 관찰 사진',ang:'현장 사진',by:'Jeremy Gatten (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/182994294'},{f:'inat/sinensis-2.jpg',cap:'중국줄무늬목거북 — 야생 관찰 사진',ang:'현장 사진',by:'Dick Snell (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/341010447'},{f:'inat/sinensis-5.jpg',cap:'중국줄무늬목거북 — 야생 관찰 사진',ang:'현장 사진',by:'Charlotte Kirchner (iNaturalist)',lic:'CC BY 4.0',licUrl:'https://creativecommons.org/licenses/by/4.0/',src:'https://www.inaturalist.org/observations/188911328'}],
+ yellowbelly:[{f:'tmp-s0.jpg',cap:'통나무 위의 노란배거북',ang:'햇볕 쬐는 모습',temp:1}],
+ snapping:[{f:'tmp-s1.jpg',cap:'길을 건너는 늑대거북',ang:'옆모습 (전체)',temp:1}],
+ cooter:[{f:'tmp-s2.jpg',cap:'배딱지를 보이는 리버쿠터',ang:'옆모습 (전체)',temp:1},{f:'inat/cooter-6.jpg',cap:'리버쿠터 — 야생 관찰 사진',ang:'현장 사진',by:'Chris Evers (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/19314526'},{f:'inat/cooter-5.jpg',cap:'리버쿠터 — 야생 관찰 사진',ang:'현장 사진',by:'Christina Burns (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/2960533'},{f:'inat/cooter-2.jpg',cap:'리버쿠터 — 야생 관찰 사진',ang:'현장 사진',by:'texasturtles (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/32869388'}],
+ caretta:[{f:'tmp-s3.jpg',cap:'바닷속을 헤엄치는 붉은바다거북',ang:'헤엄치는 모습',temp:1}],
+ cmydas:[{f:'tmp-s8.jpg',cap:'산호초 위의 푸른바다거북',ang:'등딱지 위',temp:1}],
+ epainted:[{f:'tmp-s4.jpg',cap:'바위 위의 동부비단거북',ang:'옆모습 (전체)',temp:1}],
+ musk:[{f:'tmp-s5.jpg',cap:'사향거북',ang:'옆모습 (전체)',temp:1}],
+ alligator:[{f:'tmp-s6.jpg',cap:'땅 위를 걷는 악어거북',ang:'옆모습 (전체)',temp:1}],
+ peninsula:[{f:'tmp-s7.jpg',cap:'헤엄치는 어린 페닌슐라쿠터',ang:'어린 개체',temp:1}],
+ redbelly:[{f:'tmp-s9.jpg',cap:'붉은 배가 보이는 플로리다붉은배거북',ang:'옆모습 (전체)',temp:1}],
+ wpainted:[{f:'tmp-s10.jpg',cap:'화려한 배딱지를 보이는 어린 서부비단거북',ang:'배딱지',temp:1}],
+ hawksbill:[{f:'tmp-s11.jpg',cap:'뾰족한 부리가 보이는 매부리바다거북',ang:'옆모습 (전체)',temp:1}],
+ olive:[{f:'tmp-s12.jpg',cap:'모래사장에 올라온 올리브바다거북',ang:'옆모습 (전체)',temp:1}],
+ leather:[{f:'tmp-s13.jpg',cap:'세로 능선이 뚜렷한 장수거북',ang:'옆모습 (전체)',temp:1}],
+ bibari:[{f:'tmp-s14.jpg',cap:'검은 머리띠와 밝은 목테가 보이는 비바리뱀',ang:'머리와 몸 전체',temp:1},{f:'inat/bibari-4.jpg',cap:'비바리뱀 — 야생 관찰 사진',ang:'현장 사진',by:'Hao Chun Kung (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/28407129'},{f:'inat/bibari-5.jpg',cap:'비바리뱀 — 야생 관찰 사진',ang:'현장 사진',by:'kolong (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/385576679'},{f:'inat/bibari-2.jpg',cap:'비바리뱀 — 야생 관찰 사진',ang:'현장 사진',by:'Tim Woodward (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/62262401'}],
+ sangulttuk:[{f:'tmp-s15.jpg',cap:'노란 꽃에 앉은 산굴뚝나비',ang:'날개 옆모습',temp:1},{f:'inat/sangulttuk-2.jpg',cap:'산굴뚝나비 — 야생 관찰 사진',ang:'현장 사진',by:'maxpauel (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/127471418'},{f:'inat/sangulttuk-5.jpg',cap:'산굴뚝나비 — 야생 관찰 사진',ang:'현장 사진',by:'Марина Горбунова-Ëлкина (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/88277136'},{f:'inat/sangulttuk-6.jpg',cap:'산굴뚝나비 — 야생 관찰 사진',ang:'현장 사진',by:'Ray Turnbull (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/392632733'}],
+ aegippul:[{f:'tmp-s16.jpg',cap:'머리에 긴 뿔이 있는 애기뿔소똥구리',ang:'옆모습 (전체)',temp:1},{f:'inat/aegippul-3.jpg',cap:'애기뿔소똥구리 — 야생 관찰 사진',ang:'현장 사진',by:'Shou Saito (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/407959069'},{f:'inat/aegippul-4.jpg',cap:'애기뿔소똥구리 — 야생 관찰 사진',ang:'현장 사진',by:'Junyoung Lee (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/416772034'},{f:'inat/aegippul-1.jpg',cap:'애기뿔소똥구리 — 야생 관찰 사진',ang:'현장 사진',by:'leeyong12 (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/376241751'}],
+ palsaekjo:[{f:'tmp-p2.jpg',cap:'낙엽 위를 걷는 팔색조 — 초록 등과 붉은 아랫배',ang:'옆모습 (땅 위)',temp:1},{f:'tmp-s22.jpg',cap:'밤색 머리와 하늘색 어깨가 보이는 팔색조',ang:'얼굴 가까이',temp:1},{f:'tmp-p1.jpg',cap:'지렁이를 물고 새끼에게 가는 팔색조',ang:'옆모습 (먹이)',temp:1},{f:'tmp-p5.jpg',cap:'나뭇가지에 앉은 팔색조 — 붉은 배가 선명해요',ang:'뒤·옆모습',temp:1},{f:'tmp-p4.jpg',cap:'정면에서 본 팔색조 — 검은 눈선과 흰 목',ang:'앞모습',temp:1},{f:'tmp-p3.jpg',cap:'어깨의 하늘색 무늬가 잘 보이는 모습',ang:'위에서 본 모습',temp:1},{f:'inat/palsaekjo-2.jpg',cap:'팔색조 — 야생 관찰 사진',ang:'현장 사진',by:'范姜士豪 (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/153425653'},{f:'inat/palsaekjo-5.jpg',cap:'팔색조 — 야생 관찰 사진',ang:'현장 사진',by:'Sam Hambly (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/157126259'},{f:'inat/palsaekjo-1.jpg',cap:'팔색조 — 야생 관찰 사진',ang:'현장 사진',by:'Bruce Wedderburn (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/226781942'}],
+ dolphin:[{f:'tmp-s18.jpg',cap:'물 위로 뛰어오르는 남방큰돌고래',ang:'옆모습 (전체)',temp:1},{f:'inat/dolphin-4.jpg',cap:'남방큰돌고래 — 야생 관찰 사진',ang:'현장 사진',by:'David Boulton (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/255129076'},{f:'inat/dolphin-5.jpg',cap:'남방큰돌고래 — 야생 관찰 사진',ang:'현장 사진',by:'Heather and Andrew Hodgson (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/251314953'},{f:'inat/dolphin-3.jpg',cap:'남방큰돌고래 — 야생 관찰 사진',ang:'현장 사진',by:'Tom Heijnen (iNaturalist)',lic:'CC BY 4.0',licUrl:'https://creativecommons.org/licenses/by/4.0/',src:'https://www.inaturalist.org/observations/112310299'}],
+ dujeom:[{f:'tmp-s19.jpg',cap:'두점박이사슴벌레 수컷(왼쪽)과 암컷(오른쪽)',ang:'등 쪽 (전체)',temp:1},{f:'inat/dujeom-4.jpg',cap:'두점박이사슴벌레 — 야생 관찰 사진',ang:'현장 사진',by:'Lupin (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/223473397'},{f:'inat/dujeom-1.jpg',cap:'두점박이사슴벌레 — 야생 관찰 사진',ang:'현장 사진',by:'北马兜铃 (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/294255294'},{f:'inat/dujeom-3.jpg',cap:'두점박이사슴벌레 — 야생 관찰 사진',ang:'현장 사진',by:'tetsuhiko (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/30302029'}],
+ maengkkong:[{f:'tmp-s20.jpg',cap:'둥근 몸의 맹꽁이',ang:'옆모습 (전체)',temp:1},{f:'inat/maengkkong-3.jpg',cap:'맹꽁이 — 야생 관찰 사진',ang:'현장 사진',by:'Kim, Hyun-tae (iNaturalist)',lic:'CC BY 4.0',licUrl:'https://creativecommons.org/licenses/by/4.0/',src:'https://www.inaturalist.org/observations/2507559'},{f:'inat/maengkkong-4.jpg',cap:'맹꽁이 — 야생 관찰 사진',ang:'현장 사진',by:'ChenJX (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/123625097'},{f:'inat/maengkkong-5.jpg',cap:'맹꽁이 — 야생 관찰 사진',ang:'현장 사진',by:'Yvan Chen (iNaturalist)',lic:'CC BY-NC 4.0',licUrl:'https://creativecommons.org/licenses/by-nc/4.0/',src:'https://www.inaturalist.org/observations/375301492'}]};
+const photoList=k=>{const a=spPhotos(k);return a.filter(p=>p.temp).concat(a.filter(p=>!p.temp))};
+const spPhotos=k=>(SPPH[k]||[]).filter(p=>!p.temp||TEMP_OK);
+const thumbSrc=k=>{const a=spPhotos(k);const l=a.find(p=>p.f);const p=l||a[0];return p?(p.file?FP0(p.file):p.f):null};
+const thumb=k=>{const src=thumbSrc(k);return src?'<img src="'+src+'" alt="'+SP[k].name+' 사진" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block" data-k="'+k+'" onerror="this.outerHTML=HEADSVG[this.dataset.k]">':head(k)};
+const SLOTS=['옆모습 (머리)','등딱지 위','배딱지','햇볕 쬐는 모습','어린 남생이'];
+const ST=[
+ {k:'first',acc:'glass',name:'첫 판별',how:'생물 한 번 판별하기'},
+ {k:'found',acc:'heart',name:'남생이 발견',how:'판별 결과 남생이'},
+ {k:'sun',acc:'sun',name:'일광욕 목격',how:'햇볕 쬐는 모습 제보'},
+ {k:'swim',acc:'wave',name:'헤엄 목격',how:'헤엄치는 모습 제보'},
+ {k:'report1',acc:'mail',name:'첫 제보',how:'제보 1번'},
+ {k:'report3',acc:'star',name:'꾸준한 지킴이',how:'제보 3번'},
+ {k:'jungnang',acc:'flag',name:'중랑천 지킴이',how:'중랑천에서 제보'},
+ {k:'explorer',acc:'map',name:'하천 탐험가',how:'두 하천 이상에서 제보'},
+ {k:'scholar',acc:'book',name:'도감 박사',how:'도감 10종 이상 열기'},
+ {k:'guard',acc:'alert',name:'외래종 감시단',how:'외래 거북 제보'},
+ {k:'photo',acc:'cam',name:'사진 공부',how:'사진관 사진 3장 보기'},
+ {k:'mission',acc:'moon',name:'이달의 미션',how:'이번 달 미션 완료'}
+];
+
+const FACTS=[
+ ['등딱지 세 줄','남생이 등딱지에는 세로로 솟은 선이 세 줄 있어요. 영어 이름에도 "세 줄 용골"이 들어가요.'],
+ ['겨울잠','겨울이 오면 남생이는 물 밑 진흙 속에서 겨울잠을 자요. 봄이 오면 다시 나와요.'],
+ ['햇볕 쬐기','남생이는 돌이나 나무 위로 올라와 햇볕을 쬐며 몸을 말려요. 이때가 관찰하기 가장 좋아요.'],
+ ['빨간 띠 조심','눈 뒤에 빨간 띠가 있으면 남생이가 아니라 외래종 붉은귀거북이에요.'],
+ ['토종 두 종','우리나라 야생의 토종 민물 거북은 남생이와 자라, 딱 두 종이에요.'],
+ ['천연기념물','남생이는 2005년에 천연기념물이 됐어요. 허락 없이 잡으면 처벌받아요.'],
+ ['잡식 거북','남생이는 물풀, 작은 물고기, 벌레, 죽은 동물까지 먹는 잡식이에요.'],
+ ['방생은 그만','집에서 키우던 거북을 하천에 풀어 주면 토종 거북이 살 곳을 빼앗아요.'],
+ ['알 낳는 때','암컷은 늦봄부터 여름 사이 물가 흙을 파고 알을 낳아요. 멀리서 조용히 지켜봐 주세요.'],
+ ['멸종위기 2급','남생이는 천연기념물이면서 멸종위기 야생생물 II급이기도 해요. 이중으로 보호받는 거북이에요.'],
+ ['생태계교란종','붉은귀거북은 2001년에 생태계교란 생물로 지정됐어요. 토종 거북과 먹이·쉼터를 두고 다퉈요.'],
+ ['온도가 정하는 성별','남생이 알은 땅의 온도에 따라 암컷이 될지 수컷이 될지 정해져요. 알 둥지를 건드리면 안 되는 이유예요.'],
+ ['이빨 대신 부리','거북은 이빨이 없어요. 대신 단단한 부리로 먹이를 끊어 먹어요.'],
+ ['물속에서도 폐로','거북은 물고기처럼 아가미가 없어요. 폐로 숨 쉬어서, 물 위로 코만 쏙 내밀고 숨을 쉬어요.'],
+ ['벗을 수 없는 집','거북의 등딱지는 갈비뼈와 등뼈가 붙어서 만들어진 뼈예요. 만화처럼 벗고 나올 수 없어요.'],
+ ['나이 든 수컷','남생이 수컷은 나이가 들면 몸 전체가 까맣게 변하기도 해요. 그래서 다른 거북처럼 보일 때가 있어요.'],
+ ['쏙 숨기','놀라면 남생이는 머리와 다리를 등딱지 안으로 쏙 넣어요. 숨는 모습을 봤다면 너무 가까이 간 거예요.'],
+ ['말랑한 자라','토종 자라는 등딱지가 딱딱하지 않고 가죽처럼 말랑해요. 코도 돼지코처럼 뾰족하게 튀어나와 있어요.'],
+ ['스스로 체온 조절 못 해요','거북은 변온동물이라 바깥 온도에 따라 체온이 바뀌어요. 그래서 햇볕 쬐기가 꼭 필요해요.'],
+ ['멀리서 확대','거북은 사람이 다가오면 물속으로 뛰어들어요. 휴대폰 확대 기능으로 멀리서 찍는 게 관찰의 기본이에요.'],
+ ['바다에도 거북이','우리나라 남해와 제주 바다에서도 바다거북이 발견돼요. 바다거북도 모두 보호받는 동물이에요.'],
+ ['먹이는 주지 마세요','과자나 빵을 던져 주면 거북이 병들고 물도 더러워져요. 지켜보기만 해 주세요.'],
+ ['제주에만 사는 뱀','비바리뱀은 한국에서 제주도에만 살고, 파충류 중 유일한 멸종위기 Ⅰ급이에요.'],
+ ['여름 손님 팔색조','팔색조는 여름이 되면 제주 숲을 찾아와 둥지를 트는 철새예요.'],
+ ['한라산 꼭대기 나비','산굴뚝나비는 한라산 높은 초원에서만 볼 수 있는 멸종위기 Ⅰ급 나비예요.'],
+ ['장마철 합창단','맹꽁이는 장마철 밤 웅덩이에서 ‘맹~꽁’ 하고 울어요. 소리로 찾는 게 가장 쉬워요.'],
+ ['제주 바다 돌고래','남방큰돌고래는 제주 연안 가까이에서 무리 지어 다니는 해양보호생물이에요.'],
+ ['제보가 지킴이','시민 한 명의 사진 한 장이 단체의 관찰 기록이 돼요. 그래서 우리 모두가 남생이 지킴이예요.']
+];
+const JF=new Set(['제주에만 사는 뱀','여름 손님 팔색조','한라산 꼭대기 나비','장마철 합창단','제주 바다 돌고래']);
+let cardF='전체';
+const factPool=()=>FACTS.map((f,i)=>i).filter(i=>cardF==='전체'||(cardF==='제주 보호종'?JF.has(FACTS[i][0])||FACTS[i][0]==='제보가 지킴이':!JF.has(FACTS[i][0])));
+const pickFacts=(n,not)=>{const a=factPool().filter(i=>i!==not);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,n)};
+let tipIdx=Math.floor(Math.random()*FACTS.length);
+
+const FAQ=[
+ [/돌고래/,'남방큰돌고래는 제주 연안의 해양보호생물이에요. 배로 쫓아가지 말고 해안에서 무리 수와 시간을 기록해 제보해 주세요.','#/dex/dolphin','남방큰돌고래 도감'],
+ [/뱀|비바리/,'비바리뱀은 한국에서 제주도에만 사는 멸종위기 Ⅰ급 뱀이에요. 다가가지 말고 위치는 기관에만 알려 주세요.','#/dex/bibari','비바리뱀 도감'],
+ [/팔색조|새|둥지/,'팔색조는 여름에 제주 숲을 찾는 멸종위기 Ⅱ급 철새예요. 둥지에는 절대 다가가지 말고 울음소리로 제보해 주세요.','#/dex/palsaekjo','팔색조 도감'],
+ [/나비|한라산/,'산굴뚝나비는 한라산 높은 초원에만 사는 멸종위기 Ⅰ급 나비예요. 등산로 밖으로 들어가지 말아 주세요.','#/dex/sangulttuk','산굴뚝나비 도감'],
+ [/맹꽁이|개구리|울음/,'맹꽁이는 장마철 밤 웅덩이에서 울어요. 울음소리를 녹음해 제보하면 좋아요.','#/dex/maengkkong','맹꽁이 도감'],
+ [/소똥|사슴벌레|곤충|벌레를/,'애기뿔소똥구리와 두점박이사슴벌레는 제주의 멸종위기 Ⅱ급 곤충이에요. 채집하지 말고 사진만 찍어 주세요.','#/dex/aegippul','곤충 도감'],
+ [/바다거북/,'바다거북은 모두 보호받는 동물이에요. 해변에서 다치거나 좌초된 거북을 보면 만지지 말고 바로 신고해 주세요.','#/dex/cmydas','바다거북 도감'],
+ [/빨간|빨강|주황|붉은/,'눈 뒤에 빨간 띠가 있다면 외래종 붉은귀거북이에요. 잡지 말고 위치를 제보해 주세요.','#/dex/slider','붉은귀거북 도감'],
+ [/말랑|코|뾰족|납작|자라/,'등딱지가 말랑하고 코가 뾰족하면 토종 자라예요. 물 수 있으니 손대지 마세요.','#/dex/jara','자라 도감'],
+ [/촘촘|곧은|중국|줄무늬목/,'목에 가늘고 곧은 노란 줄이 촘촘하면 외래종 중국줄무늬목거북일 수 있어요.','#/dex/sinensis','중국줄무늬목거북 도감'],
+ [/겨울|동면|추워|지금/,'남생이는 겨울에 물 밑 진흙 속에서 겨울잠을 자요. 봄부터 가을까지 햇볕 좋은 낮에 찾아보세요.','#/dex/namsaengi','남생이 도감'],
+ [/알|산란|새끼|아기/,'남생이는 늦봄부터 여름 사이 물가 흙에 알을 낳아요. 알 낳는 거북을 보면 멀리서 지켜봐 주세요.','#/dex/namsaengi','남생이 도감'],
+ [/먹|먹이|밥/,'남생이는 물풀, 작은 물고기, 벌레, 죽은 동물을 먹는 잡식이에요. 먹이를 주지는 마세요.','#/dex/namsaengi','남생이 도감'],
+ [/잡|만져|키워|데려|가져/,'남생이는 천연기념물이라 허락 없이 잡거나 데려가면 안 돼요. 사진만 찍고 제보해 주세요.','#/report','제보하기'],
+ [/방생|풀어|놓아/,'키우던 동물을 자연에 풀어 주면 안 돼요. 특히 붉은귀거북은 방생이 금지돼 있어요.','#/dex/slider','붉은귀거북 도감'],
+ [/제보|신고|알려/,'사진과 장소를 적어 카톡으로 시민단체에 보낼 수 있어요.','#/report','제보하기'],
+ [/사진|생김|어떻게 생/,'서울 하천과 제주 보호종의 실물 사진은 사진관에서 볼 수 있어요.','#/gallery','사진관'],
+ [/남생이|구별|구분|판별|맞아/,'머리 옆에 구불구불한 노란 줄, 등딱지에 세로 선 세 줄, 눈 뒤에 빨간 띠가 없으면 남생이일 가능성이 높아요.','#/ai','판별하러 가기']
+];
+
+const answer=q=>{const f=FAQ.find(x=>x[0].test(q));return f?f.slice(1):['음… 그건 아직 잘 모르겠어. 도감을 같이 살펴볼래?','#/dex','도감 보기']};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const dayNo=()=>{const d=new Date();return d.getFullYear()*372+d.getMonth()*31+d.getDate()};
+const ym=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)};
+const MISSIONS=[{t:'외래 거북 1곳 제보하기',test:r=>['붉은귀거북','중국줄무늬목거북','다른 거북'].includes(r.name)},{t:'아무 생물이나 1번 제보하기',test:()=>true},{t:'중랑천에서 1번 제보하기',test:r=>r.stream==='중랑천'},{t:'제주에서 1번 제보하기',test:r=>/제주|한라산/.test(r.stream||'')}];
+const mission=()=>MISSIONS[new Date().getMonth()%MISSIONS.length];
+const missionDone=()=>S.reports.some(r=>r.ym===ym()&&mission().test(r));
+const season=()=>{const m=new Date().getMonth()+1;
+  if(m>=11||m<=2)return ['겨울, 숨은 생명 찾기','남생이는 진흙 속 겨울잠 중이고, 제주 바다엔 남방큰돌고래가 무리 지어 다녀요.'];
+  if(m<=4)return ['봄, 깨어나는 계절','겨울잠에서 깬 남생이가 햇볕 쬐러 나오고, 곧 팔색조가 제주 숲으로 돌아와요.'];
+  if(m<=8)return ['알 낳고 노래하는 여름','물가의 거북 둥지는 멀리서 지켜보고, 장마철 밤엔 맹꽁이 울음을 녹음해 보세요.'];
+  return ['햇볕 쬐기 좋은 가을','맑은 낮, 하천 돌 위의 거북과 제주 해안의 돌고래를 찾아보세요.']};
+
+/* 스티커 */
+const queue=[];
+const award=k=>{if(S.got[k])return;const d=new Date();S.got[k]=(d.getMonth()+1)+'월 '+d.getDate()+'일';save();queue.push(ST.find(s=>s.k===k));showNext()};
+const showNext=()=>{const m=$('#modal');if(!m.hidden||!queue.length)return;const s=queue.shift();const col=['#E747A5','#7868F6','#F4BC41','#4029A7','#EC6657'];
+  m.innerHTML='<div class="confetti">'+Array.from({length:26},(_,i)=>'<i style="left:'+(Math.random()*100)+'%;background:'+col[i%5]+';animation-delay:'+(Math.random()*.5)+'s"></i>').join('')+'</div><div class="pop" role="dialog" aria-label="스티커 획득"><p class="note" style="margin:0">새 스티커!</p>'+nami(s.acc,1)+'<h2>'+esc(s.name)+'</h2><p style="margin:0 0 16px">'+esc(s.how)+' 완료</p><button class="btn dark w" type="button" id="ok">수첩에 붙이기</button></div>';
+  m.hidden=false;$('#ok').focus();$('#ok').onclick=()=>{m.hidden=true;showNext();renderBar()}};
+const checkAll=()=>{if(S.dexOpen&&Object.keys(S.dexOpen).length>=10)award('scholar');if(missionDone())award('mission')};
+const toast=(t,b,fn)=>{$('#toastTxt').textContent=t;$('#toastBtn').textContent=b;$('#toast').hidden=false;$('#toastBtn').onclick=()=>{$('#toast').hidden=true;fn&&fn()};clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').hidden=true,7000)};
+
+/* 공통 조각 */
+const FOOT='<footer class="ft"><b>Brandon의 보호종 지킴이</b>중랑천 남생이에서 시작해 제주까지, 보호종을 시민과 함께 지키는 비영리 시민과학 앱이에요.<nav><a href="index-en.html">English version</a><a href="#/gallery">사진 출처와 라이선스</a><a href="#/privacy">개인정보 안내</a><a href="#/about">단체 소개·문의</a></nav>로그인 없이 쓰며, 기록은 이 휴대폰에만 저장돼요.</footer>';
+const sh=(t,p,href)=>'<a class="sh" '+(href?'href="'+href+'"':'')+'><div><h2>'+t+'</h2>'+(p?'<p>'+p+'</p>':'')+'</div>'+(href?'<span class="arr">›</span>':'')+'</a>';
+const gh=(top,title,sub,left)=>'<div class="ghead'+(left?' left':'')+'"><span class="gt">'+top+'</span><h1>'+title+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div>';
+const ICON={
+ cam:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+ book:'<svg viewBox="0 0 24 24" fill="none"><path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z" fill="#7868F6"/><path d="M14 4v6l2-1.5L18 10V4" fill="#E747A5"/></svg>',
+ pic:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="#7EC8E3"/><circle cx="9" cy="10" r="2" fill="#FFE39A"/><path d="M3 17l6-5 4 3 3-2 5 4v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" fill="#4BA36B"/></svg>',
+ mail:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2" fill="#F4BC41"/><path d="M3 8l9 6 9-6" stroke="#fff" stroke-width="1.8" fill="none"/></svg>',
+ star:'<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z" fill="#F4BC41"/></svg>',
+ vs:'<svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="6" fill="#E747A5"/><circle cx="16" cy="12" r="6" fill="#7868F6" opacity=".85"/></svg>',
+ map:'<svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z" fill="#E747A5"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg>',
+ news:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" fill="#EEEBFF"/><path d="M8 9h8M8 12h8M8 15h5" stroke="#5345EF" stroke-width="1.8" stroke-linecap="round"/></svg>'
+};
+
+/* 화면 */
+let photoFile=null,photoUrl=null,lastResult=null;
+const setPhoto=f=>{photoFile=f;if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=f?URL.createObjectURL(f):null};
+const V={};
+let timer=null;
+
+const XMAS=()=>'<img class="xstrip" src="xm/strip.png" alt="Happy Holidays · Merry Christmas">';
+let relRow=()=>'';
+const ICON_GRID='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>';
+const DECO=()=>{const m=new Date().getMonth()+1,dd=new Date().getDate();
+ if(m===12&&dd<=26||m===11&&dd>=20)return '<div class="deco xm">'+XMAS()+'</div>';
+ const W=['<svg viewBox="0 0 50 50"><g stroke="#3D8BE8" stroke-width="5" stroke-linecap="round"><path d="M25 5v40M7.7 15l34.6 20M7.7 35l34.6-20"/></g><circle cx="25" cy="25" r="5" fill="#3D8BE8"/></svg>',
+ '<svg viewBox="0 0 44 50"><path d="M22 3 40 40H4z" fill="#2E9E6A"/><path d="M22 3 34 27H10z" fill="#3FB57D"/><rect x="18" y="40" width="8" height="8" fill="#8A5A2B"/><circle cx="16" cy="30" r="2.6" fill="#E8504A"/><circle cx="27" cy="22" r="2.6" fill="#FFC83D"/></svg>',
+ '<svg viewBox="0 0 56 50"><path d="M8 12h30v24a10 10 0 0 1-10 10H18A10 10 0 0 1 8 36z" fill="#E8504A"/><path d="M38 18h5a7 7 0 0 1 0 14h-5" fill="none" stroke="#E8504A" stroke-width="5"/><path d="M8 20h30" stroke="#fff" stroke-width="3" stroke-dasharray="4 4"/></svg>',
+ '<svg viewBox="0 0 50 50"><circle cx="25" cy="34" r="13" fill="#F4F1EA" stroke="#C9C2B4" stroke-width="2"/><circle cx="25" cy="15" r="9" fill="#F4F1EA" stroke="#C9C2B4" stroke-width="2"/><path d="M25 16l7 2-7 2z" fill="#F08A2C"/><circle cx="22" cy="13" r="1.5" fill="#333"/><path d="M16 24h18" stroke="#3D8BE8" stroke-width="4" stroke-linecap="round"/></svg>',
+ '<svg viewBox="0 0 60 44"><path d="M6 28c0-12 10-19 22-19s22 7 22 19z" fill="#3FB57D"/><path d="M18 11v17M28 9v19M38 11v17M10 20h40" stroke="#1F7A4D" stroke-width="2.5"/><circle cx="53" cy="24" r="6" fill="#7BCB9A"/><path d="M12 28l-3 8M44 28l3 8" stroke="#7BCB9A" stroke-width="5" stroke-linecap="round"/><path d="M48 6l2 4 4 1-4 2-2 4-2-4-4-2 4-1z" fill="#FFC83D"/></svg>',
+ '<svg viewBox="0 0 50 50"><path d="M25 4l6 13 14 2-10 10 2 14-12-7-12 7 2-14L5 19l14-2z" fill="#FFC83D"/></svg>',
+ '<svg viewBox="0 0 50 50"><rect x="7" y="18" width="36" height="28" rx="3" fill="#7868F6"/><rect x="4" y="12" width="42" height="10" rx="3" fill="#9A8CFA"/><path d="M25 12v34" stroke="#FFC83D" stroke-width="5"/><path d="M25 12c-8-10-16-4-10 0M25 12c8-10 16-4 10 0" fill="none" stroke="#FFC83D" stroke-width="4"/></svg>'];
+ const N=['<svg viewBox="0 0 50 50"><g fill="#F28AB2"><circle cx="25" cy="13" r="9"/><circle cx="37" cy="25" r="9"/><circle cx="25" cy="37" r="9"/><circle cx="13" cy="25" r="9"/></g><circle cx="25" cy="25" r="7" fill="#FFC83D"/></svg>',
+ '<svg viewBox="0 0 50 50"><path d="M8 42C8 18 24 6 44 6c0 22-14 36-36 36z" fill="#3FB57D"/><path d="M8 42 36 14" stroke="#1F7A4D" stroke-width="3"/></svg>',
+ '<svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="11" fill="#FFC83D"/><g stroke="#FFC83D" stroke-width="4" stroke-linecap="round"><path d="M25 3v6M25 41v6M3 25h6M41 25h6M9 9l4 4M37 37l4 4M9 41l4-4M37 13l4-4"/></g></svg>',
+ '<svg viewBox="0 0 60 30"><path d="M2 18c7-12 14-12 21 0s14 12 21 0 10-10 14-4" fill="none" stroke="#3D8BE8" stroke-width="6" stroke-linecap="round"/></svg>'];
+ const set=(m>=11||m<=2)?W:N.concat(W[4],W[5],N[0]);
+ return '<div class="deco" aria-hidden="true">'+set.join('')+'</div>'};
+V.home=()=>{
+  const sn=season(),fact=FACTS[tipIdx];
+  const winter=(()=>{const m=new Date().getMonth()+1;return m>=11||m<=2})();
+  const SL=[
+   {img:'tmp-n1.jpg',bg:'linear-gradient(160deg,#B9B3F5,#7868F6)',acc:'moon',t:sn[0],p:sn[1],h:'#/dex',tag:'계절 소식',lab:[]},
+   {img:thumbSrc('dolphin')||'b2.jpg',t:'제주 바다의 이웃, 남방큰돌고래',p:'배로 쫓아가지 말고 해안에서 지켜봐요',h:'#/dex/dolphin',tag:'제주',lab:[]},
+   {img:'tmp-n9.jpg',t:'이달의 미션',p:mission().t+(missionDone()?' · 완료!':''),h:'#/report',tag:'미션',lab:[]},
+   {img:thumbSrc('palsaekjo')||'b3.jpg',t:'여름 제주 숲의 팔색조',p:'둥지 근처는 가지 말고 울음소리로 제보해요',h:'#/dex/palsaekjo',tag:'제주',lab:[]},
+   {img:'tmp-n5.jpg',t:'남생이 구별 세 가지',p:'빨간 띠 없음 · 구불구불 줄 · 등딱지 세 줄',h:'#/ai',tag:'서울 하천',lab:[]},
+   {img:thumbSrc('slider')||'b1.jpg',t:'키우던 동물, 자연에 풀어 주지 마세요',p:'방생은 토종 생물의 살 곳을 빼앗아요',h:'#/dex/slider',tag:'부탁',lab:[]}];
+  const sp=(k,l)=>[thumbSrc(k),l||SP[k].name,'#/dex/'+k];
+  const REL=[
+   {more:'#/dex',it:[sp('namsaengi','남생이'),sp('maengkkong','맹꽁이'),sp('bibari','비바리뱀')]},
+   {more:'#/dex/dolphin',it:[sp('dolphin','돌고래'),sp('cmydas','푸른바다거북'),[ICON.mail,'목격 제보','#/report']]},
+   {more:'#/note',it:[[ICON.mail,'제보하기','#/report'],[ICON.map,'제보 지도','#/map'],[ICON.star,'내 수첩','#/note']]},
+   {more:'#/dex/palsaekjo',it:[sp('palsaekjo','팔색조'),sp('sangulttuk','산굴뚝나비'),[ICON.mail,'울음 제보','#/report']]},
+   {more:'#/ai',it:[sp('namsaengi','남생이'),sp('slider','붉은귀거북'),[ICON.vs,'비교하기','#/compare']]},
+   {more:'#/dex/slider',it:[sp('slider','붉은귀거북'),sp('cooter','리버쿠터'),sp('snapping','늑대거북')]}];
+  relRow=n=>{const r=REL[n]||REL[0];return r.it.map(x=>'<a class="ri" href="'+x[2]+'" title="'+esc(x[1])+'" aria-label="'+esc(x[1])+'">'+(x[0]&&x[0].startsWith('<svg')?'<span class="rico">'+x[0]+'<small>'+esc(x[1])+'</small></span>':'<img src="'+(x[0]||'')+'" alt="">')+'</a>').join('')+'<a class="rmore" href="'+r.more+'">더보기 <span aria-hidden="true">›</span></a>'};
+  const rec=S.recent.filter(k=>SP[k]).slice(0,6);
+  const news=[
+   ['제주 바다 소식','남방큰돌고래, 폐어구에 걸리지 않게 지켜요',thumbSrc('dolphin'),'#/dex/dolphin'],
+   ['도심 하천의 손님','중랑천에서도 남생이가 발견됐어요',thumbSrc('namsaengi'),'#/dex/namsaengi'],
+   ['제주에만 사는 뱀','비바리뱀은 왜 위치를 숨길까?',thumbSrc('bibari'),'#/dex/bibari'],
+   ['겨울잠 특집','남생이는 겨울을 어디서 보낼까?','n-winter.jpg','#/dex/namsaengi'],
+   ['한라산 꼭대기','산굴뚝나비는 높은 초원에만 살아요',thumbSrc('sangulttuk'),'#/dex/sangulttuk'],
+   ['외래종 이야기','붉은귀거북은 어떻게 하천에 왔을까?',thumbSrc('slider'),'#/dex/slider']];
+  return {menu:'home',html:
+  (isStandalone()?'':'<button type="button" class="instcard" id="inst"><span class="ic">📲</span><span><b>앱으로 설치하기</b><small>홈 화면에 브랜든 아이콘을 만들어요</small></span><span class="go">›</span></button>')+
+  '<a class="testcard" href="#/test"><span class="ic"><img src="nami.png" alt=""></span><span><b>나는 어떤 지킴이? 테스트 시작하기</b><small>내 유형과 딱 맞는 활동을 알려 줘요</small></span><span class="arr">›</span></a>'+
+    '<div class="bwrap"><div class="banner" id="banner">'+SL.concat(SL,SL).map((s,j)=>'<a class="slide'+(j===SL.length?' on':'')+'" href="'+s.h+'" aria-hidden="'+(j===SL.length?'false':'true')+'"><span class="sart"'+(s.img?'':' style="background:'+s.bg+'"')+'>'+(s.img?'<img src="'+s.img+'" alt="">'+s.lab.map(l=>'<span class="lab" style="color:'+l[5]+';left:'+l[1]+'%;top:'+l[2]+'%;font-size:'+l[3]+'cqw;transform:translate(-50%,-50%) rotate('+l[4]+'deg)">'+l[0]+'</span>').join(''):nami(s.acc).replace('<div class="nm"','<div class="nm" style="width:46%;margin:3% auto 0"'))+'</span><span class="cap"><span class="ctag">'+esc(s.tag)+'</span><b>'+esc(s.t)+'</b><small>'+esc(s.p)+'</small></span></a>').join('')+
+   '</div><div class="bctl"><button type="button" id="bp" aria-label="일시정지">❚❚</button><span id="bn">1 / '+SL.length+'</span><button type="button" id="bx" aria-label="다음">+</button></div>'+
+  '<div class="bthumb" id="brel">'+relRow(0)+'</div></div>'+
+  '<div class="circles"><a href="#/ai"><span class="c dk">'+ICON.cam+'</span>판별하기</a><a href="#/dex"><span class="c yl">'+ICON.book+'</span>도감</a><a href="#/gallery"><span class="c">'+ICON.pic+'</span>사진관</a><a href="#/report"><span class="c">'+ICON.mail+'</span>제보하기</a><a href="#/note"><span class="c">'+ICON.star+'</span>미션</a><a href="#/map"><span class="c">'+ICON.map+'</span>지도</a><a href="#/compare"><span class="c">'+ICON.vs+'</span>닮은꼴 비교</a><a href="#/about"><span class="c">'+ICON.news+'</span>단체 소식</a></div>'+
+  '<section class="sec">'+sh('최근 본 생물','','#/dex')+
+   (rec.length?'<div class="hs">'+rec.map(k=>'<a class="hist" href="#/dex/'+k+'"><span class="th" style="overflow:hidden">'+thumb(k)+'</span><span><b>'+SP[k].name+'</b><small>'+SP[k].sci+'</small><span class="badge'+(SP[k].kind==='외래'?' red':'')+'">'+SP[k].kind+'</span></span></a>').join('')+'</div>':'<p class="note pad" style="margin:10px 18px 0">아직 본 생물이 없어요. 도감이나 판별을 시작해 보세요.</p>')+'</section>'+
+  '<section class="sec">'+sh('브랜든의 한 줄',(new Date().getMonth()+1)+'월 '+new Date().getDate()+'일 업데이트')+
+   '<div class="quote"><div class="who"><img src="nami.png" alt=""><span><b>오늘의 생명 지식</b><small>브랜든의 추천</small></span></div><blockquote id="tipq">'+fact[1]+'</blockquote><ul><li id="tipt">'+fact[0]+'</li><li>찍을 때는 다가가지 말고 멀리서 확대해요</li></ul><button type="button" class="btn w" id="tipn" style="margin-top:12px">↻ 다른 지식 보기</button></div></section>'+
+  '<section class="sec">'+sh('이달의 지킴이 소식','서울 하천부터 제주 바다까지','#/about')+
+   '<div class="hs">'+news.map(n=>'<a class="news" href="'+n[3]+'"><div class="pic" style="background:var(--gray)">'+(n[2]?'<img src="'+n[2]+'" alt="" loading="lazy" onerror="this.remove()">':'')+'</div><small>'+n[0]+'</small><b>'+n[1]+'</b></a>').join('')+'</div></section>'+FOOT,
+  after(){
+    if($('#inst'))$('#inst').onclick=installGuide;
+    if($('#tipn'))$('#tipn').onclick=()=>{tipIdx=pickFacts(1,tipIdx)[0];const f=FACTS[tipIdx];$('#tipq').textContent=f[1];$('#tipt').textContent=f[0];$('#tipq').animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:300})};
+    const bn=$('#banner'),sl=[...document.querySelectorAll('.slide')],N=SL.length;let i=N,run=true,hold=0,se=0;
+    const step=()=>sl[1].offsetLeft-sl[0].offsetLeft;
+    const mark=n=>{if(n===i)return;const r=n%N;if(r!==i%N){const br=$('#brel');br.innerHTML=relRow(r);br.animate([{opacity:0},{opacity:1}],{duration:250})}sl[i].classList.remove('on');sl[i].setAttribute('aria-hidden','true');i=n;sl[i].classList.add('on');sl[i].setAttribute('aria-hidden','false');$('#bn').textContent=(r+1)+' / '+N};
+    const jump=n=>{bn.style.scrollSnapType='none';bn.scrollLeft=n*step();void bn.offsetWidth;bn.style.scrollSnapType='';};
+    requestAnimationFrame(()=>jump(N));
+    const go=n=>{bn.scrollTo({left:n*step(),behavior:'smooth'});mark(n)};
+    bn.addEventListener('scroll',()=>{const n=Math.round(bn.scrollLeft/step());if(sl[n]&&n!==i)mark(n);clearTimeout(se);se=setTimeout(()=>{const k=Math.round(bn.scrollLeft/step());if(k<N||k>=2*N){const t=k<N?k+N:k-N;jump(t);mark(t)}},140)},{passive:true});
+    bn.addEventListener('touchstart',()=>{hold=Date.now()},{passive:true});
+    timer=setInterval(()=>{if(run&&Date.now()-hold>6000)go(i+1)},4500);
+    document.querySelectorAll('[data-dg]').forEach(a=>a.onclick=e=>{const g=QG[+a.dataset.dg],ks=g[2]?g[2].map(x=>x[1]):null;if(ks&&ks.length===1){e.preventDefault();location.hash='#/dex/'+ks[0]}else{dexF=ks?'제주':'전체'}});
+    $('#bp').onclick=()=>{run=!run;$('#bp').textContent=run?'❚❚':'▶';$('#bp').setAttribute('aria-label',run?'일시정지':'재생')};
+    $('#bx').onclick=()=>go(i+1);
+  }};
+};
+
+const cardBack='<svg viewBox="0 0 100 140" aria-hidden="true"><rect x="6" y="6" width="88" height="128" rx="9" fill="none" stroke="#a99cf5" stroke-width="1"/><circle cx="12" cy="12" r="2.5" fill="none" stroke="#a99cf5"/><circle cx="88" cy="12" r="2.5" fill="none" stroke="#a99cf5"/><circle cx="12" cy="128" r="2.5" fill="none" stroke="#a99cf5"/><circle cx="88" cy="128" r="2.5" fill="none" stroke="#a99cf5"/>'+
+ '<g fill="#c8bfff"><circle cx="38" cy="24" r="2"/><circle cx="44" cy="24" r="2.6"/><circle cx="50" cy="24" r="3.4"/><circle cx="56" cy="24" r="2.6"/><circle cx="62" cy="24" r="2"/><circle cx="38" cy="116" r="2"/><circle cx="44" cy="116" r="2.6"/><circle cx="50" cy="116" r="3.4"/><circle cx="56" cy="116" r="2.6"/><circle cx="62" cy="116" r="2"/></g>'+
+ '<circle cx="50" cy="70" r="25" fill="none" stroke="#a99cf5" stroke-dasharray="2 3"/><circle cx="50" cy="70" r="20" fill="none" stroke="#a99cf5" stroke-width=".8"/>'+
+ '<path d="M36 76 C36 60 46 54 55 55 C64 56 67 64 67 76Z" fill="#c8bfff"/><path d="M47 57V76M56 55V76M63 60V76" stroke="#7868F6" stroke-width="1.6"/><circle cx="35" cy="69" r="7" fill="#e2dcff"/><circle cx="33" cy="67.5" r="1.4" fill="#2b1a80"/>'+
+ '<path d="M22 44 l1.5 3 3 1.5-3 1.5-1.5 3-1.5-3-3-1.5 3-1.5z M78 98 l1.5 3 3 1.5-3 1.5-1.5 3-1.5-3-3-1.5 3-1.5z" fill="#e2dcff"/></svg>';
+const QS=['등딱지가 말랑하고 납작하며, 코끝이 뾰족한가요?','눈 뒤에 빨갛거나 주황색인 띠가 있나요?','목의 노란 줄이 가늘고 곧게 촘촘한가요? (자로 그은 듯)','목 옆에 구불구불한 노란·연두 줄이 있고, 등딱지에 세로 선 세 줄이 보이나요?'];
+V.ai=()=>{
+  const deckF=pickFacts(6);
+  return {menu:'ai',html:
+  '<div class="ghead"><span class="gt">'+esc(S.nick)+'님</span><h1>브랜든과 함께 보호종을 알아봐요</h1>'+
+   '<form class="ask" id="ask" role="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/><path d="M19 2.5v3M17.5 4h3" stroke-width="1.5"/></svg><input id="q" placeholder="궁금한 걸 물어보세요 (예: 돌고래를 만나면?)" aria-label="브랜든에게 물어보기" autocomplete="off"><button type="submit" aria-label="물어보기">›</button></form></div>'+
+  '<div class="chips">'+['돌고래를 만나면?','비바리뱀은 어디 살아?','겨울에도 볼 수 있어?','만져도 돼?','남생이 구별법','키우던 동물 풀어 줘도 돼?'].map(c=>'<button class="chip" type="button" data-q="'+c+'">'+c+'</button>').join('')+'</div>'+
+  '<div id="ans"></div>'+
+  '<div class="camcard" id="cam"><h2>사진으로 판별하기</h2><p class="note" style="margin:4px 0 12px">다가가지 말고 멀리서 확대해서, 생김새가 잘 보이게 찍어 주세요.</p>'+
+   (photoUrl?'<img class="shot" src="'+photoUrl+'" alt="판별할 사진">':'')+
+   '<button type="button" class="btn grad w" id="openLens" style="margin-top:12px">✦ 스마트 렌즈 켜기</button><label class="btn w" for="pick" style="margin-top:8px">'+(photoUrl?'사진 다시 고르기':'앨범에서 사진 고르기')+'</label><p class="note" style="margin:8px 0 0">스마트 렌즈의 AI 자동 인식은 아직 거북만 알아봐요. 다른 생물은 아래 질문으로 판별해요.</p><input type="file" id="pick" accept="image/*" hidden>'+
+   '<div id="quiz"></div></div>'+
+  '<section class="sec">'+sh('오늘의 생명 카드','서울 하천과 제주의 보호종 지식을 카드로 만나요!')+
+   '<div class="chips" style="margin-top:12px">'+['전체','거북','제주 보호종'].map(f=>'<button class="chip'+(cardF===f?' on':'')+'" type="button" data-cf="'+f+'">'+f+'</button>').join('')+'</div>'+
+   '<div class="pad" style="margin-top:10px"><span class="bub">'+(cardF==='거북'?'남생이 등딱지에는 줄이 몇 개일까요?':'비바리뱀은 어디에 살까요?')+'</span><br><span class="bub">오늘의 카드를 뽑아 보세요!</span></div>'+
+   '<div class="deck" id="deck">'+deckF.map((fi,i)=>'<button type="button" class="tcard" data-i="'+i+'" aria-label="카드 '+(i+1)+'"><span class="in"><span class="face cb">'+cardBack+'</span><span class="face cf"><b>'+FACTS[fi][0]+'</b>'+FACTS[fi][1]+'<img src="nami.png" alt=""></span></span></button>').join('')+'</div>'+
+   '<p class="hint" id="hint">원하는 카드를 좌우로 넘겨 선택해 주세요</p><div class="pad" id="redeal" hidden style="margin-top:6px"><button type="button" class="btn grad w" id="shuffle">🔀 카드 섞어서 다시 뽑기</button></div></section>'+FOOT,
+  after(){
+    const ask=q=>{q=q.trim();if(!q)return;const a=answer(q);$('#ans').innerHTML='<div class="answer"><img src="nami.png" alt="브랜든"><div class="bb">'+esc(a[0])+'<br><a href="'+a[1]+'">'+esc(a[2])+' ›</a></div></div>'};
+    $('#ask').onsubmit=e=>{e.preventDefault();ask($('#q').value)};
+    document.querySelectorAll('.chips [data-q]').forEach(b=>b.onclick=()=>{$('#q').value=b.dataset.q;ask(b.dataset.q)});
+    $('#openLens').onclick=openLens;
+    $('#pick').onchange=e=>{setPhoto(e.target.files[0]||null);render(true);setTimeout(()=>$('#cam').scrollIntoView({behavior:'smooth'}),50)};
+    quiz(0);
+    $('#deck').onclick=e=>{const c=e.target.closest('.tcard');if(!c)return;
+      if(document.querySelector('.tcard.flip')){if(!c.classList.contains('flip'))c.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:250});return}
+      S.cards=(S.cards||0)+1;save();c.classList.add('flip');document.querySelectorAll('.tcard').forEach(x=>{if(x!==c)x.classList.add('dim')});$('#hint').textContent='새로운 지식을 얻었어요! 지금까지 '+S.cards+'장 뽑았어요.';$('#redeal').hidden=false};
+    document.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{cardF=b.dataset.cf;render(true);setTimeout(()=>{const d=$('#deck');if(d)d.scrollIntoView({block:'center'})},30)});
+    $('#shuffle').onclick=()=>{const y=$('#deck').getBoundingClientRect().top+window.scrollY;render(true);setTimeout(()=>{const d=$('#deck');if(d)d.scrollIntoView({block:'center'})},30)};
+  }};
+};
+const QG=[
+ ['ic/g-turtle.jpg','거북',null],
+ ['ic/g-dolphin.jpg','돌고래',[['회색 몸에 짧은 부리가 있고, 제주 바다 가까이에서 무리 지어 다니나요?','dolphin']]],
+ ['ic/g-snake.jpg','뱀',[['몸이 가늘고 작으며, 머리에 검은 띠와 목에 밝은 테두리가 있나요?','bibari']]],
+ ['ic/g-bird.jpg','새',[['머리 위가 밤색, 어깨에 하늘색 무늬, 배는 연한 황갈색인가요?','palsaekjo']]],
+ ['ic/g-butterfly.jpg','나비',[['한라산 높은 초원에서 봤고, 갈색 날개에 눈알 무늬가 있나요?','sangulttuk']]],
+ ['ic/g-insect.jpg','곤충',[['몸이 둥글고 검으며, 머리에 뿔이 있나요? (소·말 똥 근처)','aegippul'],['큰 턱이 있고, 등(앞가슴)에 검은 점 두 개가 있나요?','dujeom']]],
+ ['ic/g-frog.jpg','개구리',[['몸이 둥글고 다리가 짧으며, 장마철 밤 ‘맹~꽁’ 하는 울음이 들렸나요?','maengkkong']]]];
+let qGroup=null;
+const quiz=i=>{
+  const box=$('#quiz');
+  if(qGroup===null){
+    box.innerHTML='<p class="q" style="margin-top:14px">어떤 생물인가요?</p><div class="qg">'+QG.map((g,n)=>'<button type="button" class="btn" data-g="'+n+'"><img src="'+g[0]+'" alt="">'+g[1]+'</button>').join('')+'</div>';
+    box.onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;qGroup=+b.dataset.g;quiz(0)};return}
+  const G=QG[qGroup],Q=G[2]?G[2].map(x=>x[0]):QS,N=Q.length;
+  box.innerHTML='<div class="steps">'+Q.map((_,j)=>'<i class="'+(j<=i?'on':'')+'"></i>').join('')+'</div><p class="note" style="margin:0;display:flex;align-items:center;gap:6px;flex-wrap:wrap"><img src="'+G[0]+'" alt="" style="width:26px;height:26px;border-radius:8px">'+G[1]+' · 질문 '+(i+1)+' / '+N+' <button type="button" class="qback" data-back="1">← 종류 다시 고르기</button></p><p class="q">'+Q[i]+'</p><div class="row"><button class="btn dark" data-a="y">예</button><button class="btn" data-a="n">아니요</button><button class="btn" data-a="u">잘 안 보여요</button></div>';
+  box.onclick=e=>{if(e.target.closest('[data-back]')){qGroup=null;return quiz(0)}
+    const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+    if(!G[2]){const R={0:'jara',1:'slider',2:'sinensis',3:'namsaengi'};
+      if(a==='y'){qGroup=null;return result(R[i])}if(a==='u'&&(i===1||i===3)){qGroup=null;return result('unknown')}if(i+1<N)return quiz(i+1);qGroup=null;return result('unknown')}
+    if(a==='y'){const k=G[2][i][1];qGroup=null;return result(k)}
+    if(i+1<N)return quiz(i+1);qGroup=null;result('unknown')};
+};
+const result=k=>{lastResult=k;S.checks.push({k,t:Date.now()});if(SP[k])S.seen[k]=1;save();award('first');if(k==='namsaengi')award('found');location.hash='#/result'};
+V.result=()=>{
+  const k=lastResult||'unknown',sp=SP[k];
+  const jeju=sp&&KIND[k]&&KIND[k].includes('제주');
+  const cls=(k==='namsaengi'||jeju)?'v-yes':(k==='slider'||k==='sinensis')?'v-no':'v-mid';
+  const t=k==='namsaengi'?'남생이일 가능성이 높아요!':k==='slider'?'붉은귀거북이에요':k==='sinensis'?'중국줄무늬목거북 같아요':k==='jara'?'자라예요':jeju?sp.name+' 같아요':'판별이 어려워요';
+  const m=k==='namsaengi'?'천연기념물이에요. 만지지 말고 멀리서 사진만 찍어 제보해 주세요.':k==='slider'?'생태계교란 생물이에요. 잡지 말고 위치를 제보해 주세요.':k==='sinensis'?'남생이와 닮은 외래 거북이에요. 사진과 함께 제보해 주세요.':k==='jara'?'토종 거북이에요. 물 수 있으니 손대지 마세요.':jeju?SUM[k][1]:'생김새가 잘 보이게 다시 찍거나, 사진과 함께 단체에 확인을 부탁해 주세요.';
+  return {menu:'ai',title:'판별 결과',back:true,html:
+   gh('AI 판별 결과',sp?sp.name:'다시 확인이 필요해요','질문 판별은 참고용이에요. 최종 확인은 단체와 전문가가 해요.')+
+   (photoUrl?'<div class="pad"><img class="shot" style="margin:0 0 14px" src="'+photoUrl+'" alt="판별한 사진"></div>':'')+
+   '<div class="verdict '+cls+'"><b>'+t+'</b><p>'+m+'</p></div>'+
+   (lastAI&&lastAI.k===k?'<div class="card" style="margin:12px 18px 0;background:#F4F2FF"><b>🤖 AI 렌즈 판정 '+lastAI.pc+'%</b><p class="note" style="margin:4px 0 0">'+(k==='namsaengi'?'AI는 이 앱의 보호종 9종과 헷갈리기 쉬운 거북 3종(리버쿠터·자라·중국줄무늬목거북)을 배웠어요. 그래도 <b>배우지 않은 다른 거북이나 생물은 엉뚱하게 판정할 수 있어요.</b> 눈 뒤에 빨간 띠가 없는지, 등딱지에 세로 선 3줄이 있는지 꼭 확인해 주세요.':'AI 판정은 참고용이에요. 사진과 함께 제보하면 단체가 최종 확인해요.')+'</p></div>':'')+
+   '<div class="answer"><img src="nami.png" alt="브랜든"><div class="bb">'+(k==='namsaengi'?'내 친구일지도 몰라! 꼭 알려 줘.':jeju?'제주의 귀한 친구야! 다가가지 말고 알려 줘.':k==='unknown'?'괜찮아, 사진만 있으면 전문가가 봐 줄 거야.':'도감에 새로 기록됐어!')+'</div></div>'+
+   '<div class="row pad" style="margin-top:18px"><a class="btn dark" href="#/report">이걸로 제보하기</a>'+(sp?'<a class="btn" href="#/dex/'+k+'">도감 보기</a>':'')+'</div>'+FOOT};
+};
+
+let dexF='전체';
+V.dex=()=>({menu:'dex',html:
+  gh('생물 도감','거북 18종 + 제주 보호종 7종','주인공 남생이 먼저 · 거북은 자주 보이는 순서 · 맨 뒤에 제주 보호종')+
+  '<div class="chips">'+['전체','토종','바다거북','외래','멸종위기','제주'].map(f=>'<button class="chip'+(dexF===f?' on':'')+'" type="button" data-f="'+f+'">'+f+'</button>').join('')+'</div>'+
+  '<div style="margin-top:8px">'+ORDER.filter(k=>dexF==='전체'||KIND[k].includes(dexF)).map(k=>{const s=SP[k],o=S.seen[k];
+    return '<a class="rank" href="#/dex/'+k+'"><span class="n">'+(ORDER.indexOf(k)+1)+'<small>'+esc(FREQ[k]||'')+'</small></span><span class="th">'+thumb(k)+'</span><span><b>'+s.name+'</b><i>'+s.sci.split(' (')[0]+'</i>'+s.tags.slice(0,2).map(t=>'<span class="badge'+(t[1]==='red'?' red':'')+'">'+t[0]+'</span>').join('')+(o?'<span class="badge yel">만났어요</span>':'')+'</span></a>'}).join('')+'</div>'+'<div class="pad" style="margin-top:18px"><a class="btn w" href="#/compare">닮은 거북 한눈에 비교하기</a></div>'+FOOT,
+  after(){document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{dexF=b.dataset.f;render(true)})}});
+
+V.dexItem=k=>{
+  const s=SP[k];if(!s)return V.dex();
+  S.dexOpen=S.dexOpen||{};S.dexOpen[k]=1;S.recent=[k,...S.recent.filter(x=>x!==k)].slice(0,8);save();setTimeout(checkAll,400);
+  const L=(t,a,o)=>a&&a.length?'<details class="acc"'+(o?' open':'')+'><summary><span>'+t+'<small>'+a.length+'가지</small></span></summary><ul class="cl">'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul></details>':'';
+  const sm=SUM[k];
+  return {menu:'dex',title:s.name,back:true,cls:'dexv',after(){document.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{const p=photoList(k)[+b.dataset.pv];const d=document.createElement('div');d.id='pv';d.innerHTML='<button type="button" aria-label="닫기">×</button><img src="'+(p.file?FP0(p.file):p.f)+'" alt=""><p><b>'+esc(p.cap)+'</b><br>'+esc(p.ang||'')+' · '+(p.temp?'출처 확인 필요':esc(p.lic)+' · '+esc(p.by))+'</p>';d.onclick=()=>d.remove();document.body.appendChild(d)})},html:
+   '<div class="ghead" style="padding:14px 0 4px"><div class="dhero" style="background:'+(HUE[k]||(KIND[k]&&KIND[k].includes('바다거북')?'linear-gradient(160deg,#4FB3D9,#4029A7)':'linear-gradient(160deg,#EC6657,#7868F6)'))+';margin-top:0"><div class="hph">'+thumb(k)+'</div>'+'<h1>'+s.name+'</h1><i>'+s.sci+'</i><div style="margin-top:10px">'+s.tags.map(t=>'<span class="badge'+(t[1]==='red'?' red':'')+'">'+t[0]+'</span>').join('')+'</div></div></div>'+
+   '<section class="sec" style="margin-top:22px">'+sh('1분 요약','핵심만 빠르게 알아봐요')+'<div class="summary"><span class="qm">“</span><h3>'+sm[0]+'</h3><p>'+sm[1]+'</p></div></section>'+
+   '<section class="sec">'+sh('기본 정보')+'<div class="pad" style="margin-top:12px"><div class="card"><dl class="facts">'+s.facts.map(f=>'<dt>'+f[0]+'</dt><dd>'+f[1]+'</dd>').join('')+'</dl></div></div></section>'+
+   (k==='namsaengi'?'<section class="sec">'+sh('이 부분을 보세요','구분 포인트 세 가지')+'<div class="pad" style="margin-top:12px"><div class="lookc"><img src="nami.png" alt="브랜든"><ol><li>눈 뒤에 <b>빨간 띠가 없어요</b></li><li>목 옆에 <b>구불구불한 노란 줄</b></li><li>등딱지에 <b>세로 선 3줄</b></li></ol></div></div></section>':'')+
+(spPhotos(k).length?'<section class="sec">'+sh('실물 사진',spPhotos(k).length+'장 · 눌러서 크게 보기')+'<div class="pgrid">'+photoList(k).map((p,n)=>'<button type="button" data-pv="'+n+'" aria-label="'+esc(p.cap)+'"><img src="'+(p.file?FP0(p.file):p.f)+'" alt="" loading="lazy" onerror="this.parentNode.remove()">'+'</button>').join('')+'</div>'+(spPhotos(k).some(p=>p.temp)?'<p class="note pad" style="margin:8px 0 0;font-size:12.5px">일부 사진은 출처 확인 전 임시 사진이에요.</p>':'')+'</section>':'')+
+   '<section class="sec">'+L('생김새',s.look,1)+L('사는 모습',s.life)+L('위협 요인',s.threat)+'</section>'+
+   '<section class="sec">'+sh('브랜든의 한마디')+'<div class="quote"><div class="who"><img src="nami.png" alt=""><span><b>만났을 때 이렇게 해요</b><small>브랜든의 부탁</small></span></div><blockquote>'+(s.act[0]||'')+'</blockquote><ul>'+s.act.slice(1).map(a=>'<li>'+a+'</li>').join('')+'</ul></div></section>'+
+   (s.story?'<section class="sec">'+sh('중랑천 이야기')+'<div class="pad" style="margin-top:10px"><p style="margin:0">'+s.story+'</p></div></section>':'')+
+   '<section class="sec">'+sh('보호 등급 확인하기','한국 기준과 세계 기준을 함께 봐요')+'<div class="pad" style="margin-top:12px">'+(IUCN[k]?'<div class="iucn"><span class="ib ib-'+IUCN[k]+'">'+IUCN[k]+'</span><span><b>세계 기준(IUCN 적색목록): '+IUCNK[IUCN[k]]+'</b><small>'+(k==='cmydas'?'2025년 ‘위기’에서 ‘최소관심’으로 낮아졌어요. 보전 노력의 성과예요.':'등급은 바뀔 수 있으니 아래에서 최신 정보를 확인해요.')+'</small></span></div>':'')+
+   '<div class="orgs">'+ORGS.map(o=>'<a class="org" href="'+o.u(sciQ(s.sci))+'" target="_blank" rel="noopener"><span class="oi" style="background:'+o.bg+'">'+o.i+'</span><b>'+o.n+'</b><small>'+o.d+'</small></a>').join('')+'</div>'+
+   '<p class="note" style="margin:10px 0 0">버튼을 누르면 「'+esc(sciQ(s.sci))+'」 검색 결과가 열려요. 국립생태원은 사이트에서 「'+s.name+'」을(를) 검색해 주세요.</p></div></section>'+
+   (k==='namsaengi'?'<section class="sec">'+sh('더 많은 실물 사진','사이트가 열리면 "남생이"를 검색하세요')+'<div class="row pad" style="margin-top:12px"><a class="btn" href="https://species.nibr.go.kr/" target="_blank" rel="noopener">국립생물자원관 도감</a><a class="btn" href="https://www.nie.re.kr/nie/pgm/edSearch/main.do?menuNo=200133" target="_blank" rel="noopener">국립생태원 멸종위기종</a></div></section>':'')+
+   (KIND[k].includes('제주')?'<div class="row pad" style="margin-top:22px"><a class="btn dark" href="#/report">발견했다면 제보하기</a></div>':'<div class="row pad" style="margin-top:22px"><a class="btn dark" href="#/compare">닮은 거북 비교</a>'+(k==='namsaengi'?'<a class="btn" href="#/gallery">사진관</a>':'')+'</div>')+
+   '<div class="pad" style="margin-top:18px">'+SRC+'</div>'+FOOT};
+};
+
+V.compare=()=>({menu:'dex',title:'닮은 거북 비교',back:true,html:
+  gh('한눈에 비교','닮은 거북 4종','가장 확실한 구분점은 굵게 표시했어요')+
+  '<div class="pad"><div class="heads">'+CMP.map(k=>'<a href="#/dex/'+k+'" style="text-decoration:none"><span class="hph2">'+thumb(k)+'</span>'+SP[k].name+'</a>').join('')+'</div>'+
+  '<div class="card" style="margin-top:14px;overflow-x:auto"><table class="cmp"><tr><th></th><th>남생이</th><th>붉은귀거북</th><th>자라</th><th>중국줄무늬목</th></tr>'+
+  '<tr><th>토종?</th><td>토종</td><td>외래</td><td>토종</td><td>외래</td></tr>'+
+  '<tr><th>눈 뒤</th><td>빨간 무늬 없음</td><td><b>빨간 굵은 띠</b></td><td>무늬 없음</td><td>빨간 띠 없음</td></tr>'+
+  '<tr><th>목 줄무늬</th><td><b>구불구불</b> 노란·연두</td><td>곧은 노란 줄</td><td>거의 없음</td><td><b>가늘고 곧게 촘촘</b></td></tr>'+
+  '<tr><th>등딱지</th><td>갈색, 세로 선 3줄</td><td>녹갈색, 노란 무늬</td><td><b>말랑한 가죽</b></td><td>갈색~검정</td></tr>'+
+  '<tr><th>코</th><td>보통</td><td>보통</td><td><b>뾰족</b></td><td>보통</td></tr>'+
+  '<tr><th>만나면</th><td>제보, 만지지 않기</td><td>위치 제보</td><td>손대지 않기</td><td>사진과 제보</td></tr></table></div><div style="margin-top:14px">'+SRC+'</div></div>'+FOOT});
+
+let galF='전체';
+const GALG={'전체':()=>true,'남생이':k=>k==='namsaengi','다른 거북':k=>k!=='namsaengi'&&!KIND[k].includes('바다거북')&&!KIND[k].includes('제주'),'바다거북':k=>KIND[k].includes('바다거북'),'제주 보호종':k=>KIND[k].includes('제주')};
+const galList=()=>{
+  if(galF!=='전체')return ORDER.filter(GALG[galF]).flatMap(k=>photoList(k).map(p=>({k,p})));
+  const T=ORDER.filter(k=>!KIND[k].includes('제주')),J=ORDER.filter(k=>KIND[k].includes('제주')),mix=[];
+  for(let i=0;i<Math.max(T.length,J.length);i++){if(T[i])mix.push(T[i]);if(J[i])mix.push(J[i])}
+  const first=mix.filter(k=>photoList(k).length).map(k=>({k,p:photoList(k)[0]}));
+  const rest=mix.flatMap(k=>photoList(k).slice(1).map(p=>({k,p})));
+  return first.concat(rest)};
+V.gallery=()=>{const L=galList(),sp=new Set(L.map(x=>x.k)).size;return {menu:'gallery',html:
+  gh('보호종 사진관','서울 하천부터 제주 바다까지','사진 '+L.length+'장 · '+sp+'종 · 위치는 보여 주지 않아요.')+
+  '<div class="chips">'+Object.keys(GALG).map(f=>'<button class="chip'+(galF===f?' on':'')+'" type="button" data-g="'+f+'">'+f+'</button>').join('')+'</div>'+
+  '<div class="ggrid">'+L.map((x,n)=>'<button type="button" class="gi" data-gi="'+n+'"><img src="'+(x.p.file?FP0(x.p.file):x.p.f)+'" alt="'+esc(x.p.cap)+'" loading="lazy" onerror="this.parentNode.remove()"><span>'+esc(SP[x.k].name)+'</span></button>').join('')+'</div>'+
+  (L.some(x=>x.p.temp)?'<p class="note pad" style="margin:10px 0 0;font-size:12.5px">일부 사진은 출처 확인 전 임시 사진이에요.</p>':'')+
+  '<section class="sec">'+sh('외부 도감에서 더 보기','사진의 저작권은 각 사이트와 찍은 분에게 있어요')+'<div class="row pad" style="margin-top:12px"><a class="btn" href="https://species.nibr.go.kr/" target="_blank" rel="noopener">국립생물자원관 도감</a><a class="btn" href="https://www.nie.re.kr/nie/pgm/edSearch/main.do?menuNo=200133" target="_blank" rel="noopener">국립생태원 멸종위기종</a></div></section>'+FOOT,
+  after(){
+    document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{galF=b.dataset.g;render(true)});
+    document.querySelectorAll('[data-gi]').forEach(b=>b.onclick=()=>{const x=L[+b.dataset.gi];S.photoSeen=S.photoSeen||{};S.photoSeen[x.p.f||x.p.file]=1;save();if(Object.keys(S.photoSeen).length>=3)setTimeout(()=>award('photo'),400);
+      const d=document.createElement('div');d.id='pv';d.innerHTML='<button type="button" aria-label="닫기">×</button><img src="'+(x.p.file?FP0(x.p.file):x.p.f)+'" alt=""><p><b>'+esc(SP[x.k].name)+'</b> · '+esc(x.p.cap)+'<br><small>'+(x.p.temp?'출처 확인 필요':esc(x.p.lic||'')+' · '+esc(x.p.by||''))+'</small></p><a class="btn" href="#/dex/'+x.k+'" style="margin-top:12px;background:#fff">도감에서 보기</a>';
+      d.onclick=e=>{if(e.target.tagName!=='A')d.remove()};d.querySelector('a').onclick=()=>d.remove();document.body.appendChild(d)});
+  }}};
+
+V.photo=i=>{const p=PH[i];if(!p)return V.gallery();S.photoSeen=S.photoSeen||{};S.photoSeen[i]=1;save();if(Object.keys(S.photoSeen).length>=3)setTimeout(()=>award('photo'),400);
+  return {menu:'gallery',title:'실물 사진',back:true,html:
+   gh('실물 사진 '+(i+1)+' / '+PH.length,esc(p.cap),'')+
+   '<div class="pad"><img class="big" src="'+FP(p.file||p.local)+'" alt="'+esc(p.cap)+'"><p class="src" style="margin:10px 0 0">사진: '+esc(p.by)+' · <a href="'+p.licUrl+'" target="_blank" rel="noopener">'+esc(p.lic)+'</a> · <a href="'+p.src+'" target="_blank" rel="noopener">원본 보기</a></p></div>'+
+   '<section class="sec">'+sh('사진에서 찾아보세요')+'<div class="pad" style="margin-top:10px"><ul class="cl"><li>① 눈 뒤에 빨간 띠가 없는지</li><li>② 목 옆의 구불구불한 노란·연두 줄</li><li>③ 등딱지의 세로 선 세 줄</li></ul><div style="margin-top:12px">'+pointer()+'</div></div></section>'+
+   '<div class="row pad" style="margin-top:20px">'+(i>0?'<a class="btn" href="#/photo/'+(i-1)+'">‹ 이전</a>':'')+(i<PH.length-1?'<a class="btn dark" href="#/photo/'+(i+1)+'">다음 ›</a>':'')+'</div>'+FOOT}};
+
+V.note=()=>{const n=ST.filter(s=>S.got[s.k]).length;
+  const nm={namsaengi:'남생이',slider:'붉은귀거북',jara:'자라',sinensis:'중국줄무늬목거북',unknown:'판별 어려움'};
+  const logs=[...S.reports.map(r=>({t:r.t,k:{남생이:'namsaengi',붉은귀거북:'slider',자라:'jara',중국줄무늬목거북:'sinensis'}[r.name],ty:'제보',txt:r.name+' · '+r.stream})),...S.checks.map(c=>({t:c.t,k:c.k,ty:'판별',txt:nm[c.k]}))].sort((a,b)=>b.t-a.t).slice(0,20);
+  const fd=t=>{const d=new Date(t);return (d.getMonth()+1)+'월 '+d.getDate()+'일'};
+  return {menu:'note',after(){$('#nk').onclick=()=>{const w=$('#nkw');w.innerHTML='<input id="nki" maxlength="20" value="'+esc(S.nick)+'" style="flex:1;min-width:0"><button type="button" class="btn dark" id="nks" style="flex:none;padding:0 16px">저장</button>';const i=$('#nki');i.focus();i.select();const sv=()=>{const v=i.value.trim().slice(0,20);if(v){S.nick=v;save()}render(true)};$('#nks').onclick=sv;i.onkeydown=e=>{if(e.key==='Enter')sv()}}},html:
+  '<div class="ghead left"><div id="nkw" style="display:flex;gap:8px;align-items:center"><span class="gt">'+esc(S.nick)+'님</span><button type="button" id="nk" class="nkb" aria-label="이름 바꾸기">✏️ 이름 바꾸기</button></div><h1>내 지킴이 수첩</h1><p>스티커 '+n+' / '+ST.length+(S.type?' · '+esc(S.type):'')+'</p><div class="prog"><i style="width:'+(n/ST.length*100)+'%"></i></div></div>'+
+  '<section class="sec" style="margin-top:14px">'+sh('[이달의 미션] '+esc(mission().t),missionDone()?'완료했어요! 스티커를 받았어요.':'성공하면 「이달의 미션」 스티커를 받아요.','#/report')+'</section>'+
+  '<section class="sec">'+sh('스티커 모아보기','획득한 스티커에는 날짜가 적혀요')+'<div class="stickers">'+ST.map(s=>'<div class="st '+(S.got[s.k]?'on':'off')+'">'+(S.got[s.k]?'<span class="crown">GET</span>':'')+nami(s.acc)+'<span>'+s.name+'</span><small>'+(S.got[s.k]?esc(S.got[s.k]):s.how)+'</small></div>').join('')+'</div></section>'+
+  '<section class="sec">'+sh('내 기록','이 휴대폰에만 저장돼요')+(logs.length?'<div class="logl">'+logs.map(l=>{const ts=SP[l.k]?thumbSrc(l.k):null;return '<'+(SP[l.k]?'a href="#/dex/'+l.k+'"':'div')+' class="logr"><span class="av"><img src="nami.png" alt="">'+(ts?'<img class="sp" src="'+ts+'" alt="" onerror="this.remove()">':'<span class="sp q">?</span>')+'</span><span class="tx"><b>'+esc(l.txt)+'</b><small>'+fd(l.t)+'</small></span><span class="badge'+(l.ty==='제보'?'':' gr')+'">'+l.ty+'</span></'+(SP[l.k]?'a':'div')+'>'}).join('')+'</div>':'<div class="pad" style="margin-top:12px"><div class="maker"><img src="nami.png" alt="브랜든"><div class="bb">아직 기록이 없어! 거북을 판별하거나 제보하면 내가 여기에 차곡차곡 적어 둘게.</div></div></div>')+'</section>'+
+  '<div class="pad" style="margin-top:24px"><a class="btn dark w" href="#/report">제보하기</a></div>'+FOOT};
+};
+
+const pad2=n=>String(n).padStart(2,'0');
+const nowLocal=()=>{const d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+pad2(d.getHours())+':'+pad2(d.getMinutes())};
+V.report=()=>{const pre={namsaengi:'남생이',slider:'붉은귀거북',jara:'자라',sinensis:'중국줄무늬목거북',unknown:'잘 모르겠어요'}[lastResult]||'남생이';
+  const opt=a=>a.map(x=>'<option'+(x===pre?' selected':'')+'>'+x+'</option>').join('');
+  return {menu:'note',title:'제보하기',back:true,html:
+  gh('시민단체에 알리기','거북 제보하기','제보는 카톡으로 단체에만 보내요. 정확한 장소는 SNS에 올리지 말아 주세요.')+
+  (photoUrl?'<div class="pad"><img class="shot" style="margin:0 0 16px" src="'+photoUrl+'" alt="제보 사진"></div>':'')+
+  '<form id="f"><label>사진 <small>'+(photoUrl?'판별한 사진이 들어갔어요':'선택')+'</small><input type="file" id="rp" accept="image/*"></label>'+
+  '<div class="two"><label>어떤 생물?<select id="sp">'+opt(['남생이','붉은귀거북','자라','중국줄무늬목거북','다른 거북','바다거북','비바리뱀','산굴뚝나비','팔색조','애기뿔소똥구리','두점박이사슴벌레','맹꽁이','남방큰돌고래','잘 모르겠어요'])+'</select></label><label>장소<select id="stream"><optgroup label="서울 하천"><option>중랑천</option><option>청계천</option><option>양재천</option><option>탄천</option><option>안양천</option></optgroup><optgroup label="제주"><option>제주 해안</option><option>제주 숲·곶자왈</option><option>한라산·오름</option><option>제주 하천·습지</option></optgroup><option>기타</option></select></label></div>'+
+  '<label>가까운 다리나 장소 <small>예: 월계1교 아래 돌무더기</small><input id="place" required></label>'+
+  '<div class="locbox"><b>📍 위치 <small>선택 · 정확한 위치는 단체에만 전달돼요</small></b><div class="row" style="margin-top:8px"><button type="button" class="btn" id="geo">현재 위치 넣기</button><button type="button" class="btn" id="pickmap">지도에서 고르기</button></div><div id="pmap" class="pmap" hidden></div><p class="note" id="locmsg" style="margin:6px 0 0">위치를 넣으면 제보 지도에 표시돼요.</p></div>'+
+  '<div class="two"><label>본 시각<input id="when" type="datetime-local" value="'+nowLocal()+'" required></label><label>무엇을 하고 있었나요?<select id="act"><option>햇볕 쬐기</option><option>헤엄</option><option>땅 위 이동</option><option>알 낳기로 보임</option><option>다쳐 보임</option><option>기타</option></select></label></div>'+
+  '<div class="two"><label>마릿수<input id="count" type="number" min="1" value="1" inputmode="numeric"></label><label>이름·별명 <small>선택</small><input id="who" value="'+esc(S.nick)+'"></label></div>'+
+  '<label>메모 <small>선택</small><textarea id="memo"></textarea></label><button class="btn dark w" type="submit">제보 내용 만들기</button></form><div id="out" class="pad"></div>'+FOOT,
+  after(){
+    LOC=null;
+    const geoFail=t=>{$('#locmsg').innerHTML=t;$('#pickmap').click()};
+    $('#geo').onclick=()=>{if(!navigator.geolocation||inFrame){geoFail('이 화면에서는 위치 권한이 막혀 있어요. <b>아래 약도에서 가까운 다리를 눌러</b> 주세요.');return}$('#locmsg').textContent='위치를 찾는 중…';navigator.geolocation.getCurrentPosition(p=>{setLoc(p.coords.latitude,p.coords.longitude)},er=>{geoFail(er&&er.code===1?'위치 권한이 꺼져 있어요. 휴대폰 설정에서 브라우저 위치를 허용하거나, <b>아래 약도에서 골라</b> 주세요.':'위치를 가져오지 못했어요. <b>아래 약도에서 골라</b> 주세요.')},{enableHighAccuracy:true,timeout:10000})};
+    const sketch=el=>{el._s=1;el.style.height='360px';riverMap(el,{at:LOC,pick:(a,b,near)=>{setLoc(a,b);if(!$('#place').value.trim())$('#place').value=near+' 부근';$('#locmsg').innerHTML+='<br><small>약도 위치는 다리 기준 대략 위치예요.</small>'}})};
+    $('#pickmap').onclick=async()=>{const el=$('#pmap');el.hidden=false;if(el._m||el._s)return;const L=inFrame?null:await leaf();if(!L){sketch(el);return}const m=L.map(el).setView(LOC||[37.625,127.065],14);const tl=tiles(L,m);el._m=m;let ok=0;tl.on('tileload',()=>ok=1);setTimeout(()=>{if(!ok){m.remove();el._m=null;sketch(el)}},5000);let mk=LOC?L.marker(LOC).addTo(m):null;m.on('click',e=>{if(mk)mk.setLatLng(e.latlng);else mk=L.marker(e.latlng).addTo(m);setLoc(e.latlng.lat,e.latlng.lng,true)})};
+    $('#rp').onchange=e=>{const f=e.target.files[0];if(f)setPhoto(f)};
+    $('#f').onsubmit=e=>{e.preventDefault();
+      const r={name:$('#sp').value,stream:$('#stream').value,place:$('#place').value.trim().slice(0,200),when:$('#when').value,act:$('#act').value,count:Math.max(1,parseInt($('#count').value)||1),who:$('#who').value.trim().slice(0,60),memo:$('#memo').value.trim().slice(0,800),lat:LOC?LOC[0]:null,lng:LOC?LOC[1]:null};
+      if(!r.place){$('#place').focus();return}
+      const txt='[보호종 지킴이 제보]\n종: '+r.name+'\n하천: '+r.stream+'\n장소: '+r.place+'\n시각: '+r.when.replace('T',' ')+'\n마릿수: '+r.count+'\n행동: '+r.act+(r.memo?'\n메모: '+r.memo:'')+(r.who?'\n제보자: '+r.who:'')+(r.lat?'\n위치: https://maps.google.com/?q='+r.lat.toFixed(5)+','+r.lng.toFixed(5):'');
+      S.reports.push({...r,t:Date.now(),ym:ym()});sendReport(r);const k={남생이:'namsaengi',붉은귀거북:'slider',자라:'jara',중국줄무늬목거북:'sinensis'}[r.name];if(k)S.seen[k]=1;save();
+      const share=()=>shareReport(txt);
+      $('#out').innerHTML='<div class="wcard" style="margin-top:18px"><h3 style="font-size:20px">거의 다 됐어요!</h3><p class="note" style="margin:4px 0 12px">카톡으로 보내야 제보가 완료돼요.</p>'+(CHANNEL_URL?'<a class="btn grad w" id="chan" href="'+CHANNEL_URL.replace(/\/$/,'')+'/chat" target="_blank" rel="noopener">카톡 채널 「'+CHANNEL_NAME+'」로 보내기</a><p class="note" style="margin:6px 0 10px">채팅창이 열리면 <b>붙여넣기</b> 하고 사진을 첨부해 주세요. 제보 글은 미리 복사돼요.</p>':'')+'<button class="btn'+(CHANNEL_URL?'':' grad')+' w" type="button" id="share">카톡으로 사진과 함께 보내기</button><p class="note" id="shmsg" style="margin:8px 0 0">공유 창에서 <b>카카오톡</b>을 고르고 단체 채팅방을 선택하세요. 사진만 가고 글이 빠지면, 채팅창을 길게 눌러 <b>붙여넣기</b> 하세요(글은 미리 복사돼요).</p><textarea readonly id="txt" style="margin-top:10px;min-height:170px"></textarea><button class="btn w" type="button" id="copy" style="margin-top:8px">내용 복사하기</button><a class="btn w" href="#/map" style="margin-top:8px">제보 지도에서 보기</a>'+(REPORT_URL?'<p class="note" style="margin:8px 0 0">단체 제보함에도 자동으로 저장됐어요.</p>':'')+'</div>';
+      $('#txt').value=txt+(photoFile?'':'\n(사진은 따로 보내 주세요)');
+      if($('#share'))$('#share').onclick=share;
+      if($('#chan'))$('#chan').addEventListener('click',()=>copyText($('#txt').value));
+      $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('#txt').value);$('#copy').textContent='복사됐어요'}catch(x){$('#txt').select();$('#copy').textContent='글을 길게 눌러 복사하세요'}};
+      $('#out').scrollIntoView({behavior:'smooth'});
+      toast('카톡으로 보내야 제보가 완료돼요','보내기',share);
+      award('report1');if(S.reports.length>=3)award('report3');if(r.act==='햇볕 쬐기')award('sun');if(r.act==='헤엄')award('swim');if(r.stream==='중랑천')award('jungnang');
+      if(new Set(S.reports.map(x=>x.stream)).size>=2)award('explorer');if(['붉은귀거북','중국줄무늬목거북','다른 거북'].includes(r.name))award('guard');checkAll();
+    }}};
+};
+
+const TQ=[['자연에 나가면 제일 먼저 하는 일은?',['사진부터 찍는다','조용히 오래 지켜본다','친구에게 알려 준다']],['보호종을 발견했다! 나는…',['멀리서 확대해 자세히 찍는다','행동과 시간을 메모한다','단체 카톡에 바로 알린다']],['제주 해변에서 돌고래 무리를 봤다면?',['돌고래가 뛰는 순간을 노린다','몇 마리인지, 어디로 가는지 센다','가족·친구를 불러 함께 본다']],['내가 더 좋아하는 것은?',['예쁜 사진 모으기','도감 정리하기','사람들과 함께하기']]];
+const TT=[['사진가 지킴이','좋은 사진은 최고의 자료예요. 다가가지 말고 멀리서 확대해, 생김새가 잘 보이게 담아 주세요.'],['관찰가 지킴이','오래 지켜보는 눈이 보호종의 생활을 밝혀요. 행동, 시간, 마릿수를 꼼꼼히 적어 주세요.'],['연결가 지킴이','소식을 빠르게 전하는 힘! 제보와 미션으로 사람들을 모아 주세요.']];
+let tAns=[];
+V.test=()=>{const i=tAns.length;
+  if(i>=TQ.length){const c=[0,0,0];tAns.forEach(a=>c[a]++);const w=c.indexOf(Math.max(...c));S.type=TT[w][0];save();tAns=[];
+    return {menu:'home',title:'지킴이 테스트',back:true,html:gh('테스트 결과','나는 '+TT[w][0]+'!',TT[w][1])+'<div class="pad" style="max-width:240px;margin:0 auto">'+nami('star')+'</div><div class="row pad" style="margin-top:16px"><a class="btn dark" href="#/dex">도감 둘러보기</a><a class="btn" href="#/report">제보하러 가기</a></div>'+FOOT}}
+  return {menu:'home',title:'지킴이 테스트',back:true,html:gh('질문 '+(i+1)+' / '+TQ.length,TQ[i][0],'')+'<div class="pad" style="display:grid;gap:10px">'+TQ[i][1].map((o,j)=>'<button class="btn w" type="button" data-t="'+j+'">'+o+'</button>').join('')+'</div>'+FOOT,
+   after(){document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{tAns.push(+b.dataset.t);render(true)})}};
+};
+V.about=()=>({menu:'home',title:'단체 소개',back:true,html:gh('함께하는 곳','중랑천 시민단체','대표 이정숙')+
+ '<div class="pad"><div class="card"><p style="margin:0">중랑천의 하천 거북을 지켜보고 보호하는 시민단체예요. (단체 소개 글과 연락처는 단체에서 받아 넣을 자리예요.)</p></div></div>'+
+ '<section class="sec">'+sh('이 앱을 만든 사람','제주에서 자란 Brandon의 성장 이야기')+
+ '<div class="pad" style="margin-top:12px"><div class="maker"><img src="nami.png" alt="브랜든"><div class="bb">안녕! 나는 <b>브랜든</b>이야. 제주에서 자란 내가 어떻게 서울 중랑천의 남생이를 지키게 됐는지 들려줄게!</div></div>'+
+ '<ol class="story">'+
+ '<li><span class="em">🌊</span><div><b>섬에서 자란 아이</b><p>Brandon은 바다와 숲으로 둘러싸인 제주에서 자랐어요. 늘 가까이 있던 자연 덕분에 생물과 환경을 공부하고 싶다는 꿈이 생겼죠.</p><p class="note mine">✏️ Brandon이 직접 채울 자리: 제주에서 자연이나 생물에 관심이 생긴 실제 순간 한 가지</p></div></li>'+
+ '<li><span class="em">🎬</span><div><b>카메라를 들고 중랑천으로</b><p>그 관심을 따라 Brandon은 남생이 다큐멘터리를 찍으려고 감독님과 함께 서울 중랑천 시민단체를 찾아갔어요. 서울 한복판에 사는 토종 거북은 꼭 담고 싶은 주인공이었죠.</p></div></li>'+
+ '<li><span class="em">😮</span><div><b>그런데, 이상한 장면</b><p>산책하던 사람들이 천연기념물 남생이를 보고 “저거 외래종이잖아” 하며 지나가는 거예요. 귀한 토종 거북이 하필 생태계교란종으로 오해받고 있었어요. 게다가 하천을 지켜볼 사람이 부족해서 단체의 관찰 활동도 점점 줄고 있었고요.</p></div></li>'+
+ '<li><span class="em">💡</span><div><b>“그럼 모두가 지킴이가 되면 되잖아?”</b><p>단체 사람이 모자라다면, 산책하는 시민 모두가 눈이 되어 주면 돼요. 휴대폰만 있으면 누구나 남생이와 붉은귀거북을 구분하고, 본 것을 바로 단체에 알릴 수 있는 앱. 로그인도 없이, 30초면 끝나게요.</p></div></li>'+
+ '<li><span class="em">🛠️</span><div><b>다큐 한 편, 앱 하나</b><p>Brandon은 앱의 기획과 설계, 거북 사진 모으기와 분류, 디자인 결정, 현장 테스트를 맡았어요. 코딩은 AI(Claude)의 도움을 받았다는 것도 숨기지 않아요. 다큐는 사람들에게 남생이를 <b>알리고</b>, 앱은 사람들이 남생이를 <b>지키게</b> 하는 거예요.</p></div></li>'+
+ '<li><span class="em">🏝️</span><div><b>다시 제주로</b><p>중랑천에서 배운 것을 이제 고향 제주로 가져가려 해요. 제주 바다의 바다거북처럼, 내가 자란 섬의 보호종도 시민이 함께 지킬 수 있도록 앱을 넓혀 갈 계획이에요.</p></div></li>'+
+ '</ol>'+
+ '<div class="card" style="margin-top:14px;background:linear-gradient(160deg,#FFF0F8,#EEEBFF)"><b style="font-size:16px">🎬 다큐멘터리 곧 공개</b><p class="note" style="margin:6px 0 0">중랑천 남생이 이야기를 담은 Brandon의 다큐를 이 자리에서 볼 수 있게 될 거예요.</p></div>'+
+ '<div class="quote" style="margin:14px 0 0"><div class="who"><img src="nami.png" alt=""><span><b>Brandon의 한마디</b><small>만든 사람</small></span></div><blockquote>(Brandon이 직접 써 넣을 자리예요.)</blockquote></div>'+
+ '</div></section>'+
+ '<p class="note pad" style="margin-top:18px">제보는 앱의 "제보하기"에서 카톡으로 보내 주세요.</p>'+FOOT});
+V.privacy=()=>({menu:'home',title:'개인정보 안내',back:true,html:gh('개인정보 안내','이 앱은 정보를 모으지 않아요','')+'<div class="pad"><ul class="cl"><li>로그인이 없고, 서버에 아무것도 저장하지 않아요.</li><li>스티커와 기록은 이 휴대폰 안에만 저장돼요.</li><li>사진과 제보는 사용자가 직접 카톡으로 보낼 때만 전달돼요.</li><li>앱을 지우면 기록도 함께 지워져요.</li></ul></div>'+FOOT});
+
+const pointer=()=>'<svg viewBox="0 0 340 200" role="img" aria-label="남생이 구분 포인트 그림" style="width:100%;background:#F7F7F7;border-radius:14px">'+
+ '<path d="M150 150 C150 80 200 56 250 58 C300 62 326 100 324 150Z" fill="#6b4d24"/><path d="M190 64 V150 M228 58 V150 M268 62 V150" stroke="#4a3317" stroke-width="5"/>'+
+ '<path d="M146 152 H328" stroke="#4a3317" stroke-width="6" stroke-linecap="round"/>'+
+ '<path d="M70 80 C70 64 92 56 112 60 C136 66 152 86 158 130 L144 146 C120 136 98 128 84 116 C72 106 66 96 70 80Z" fill="#7f7a4e"/>'+
+ '<path d="M80 92 C90 86 98 94 108 88 C118 82 126 90 136 84" stroke="#e6e07a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M90 110 C100 104 108 112 120 106 C130 100 138 108 146 102" stroke="#e6e07a" stroke-width="3.5" fill="none" stroke-linecap="round"/>'+
+ '<circle cx="94" cy="74" r="6" fill="#1d1d1d"/>'+
+ '<g font-family="Noto Sans KR" font-weight="900" font-size="14" fill="#4029A7">'+
+ '<circle cx="118" cy="26" r="12" fill="#F4BC41"/><text x="114" y="31">1</text><path d="M118 38 L104 66" stroke="#F4BC41" stroke-width="3"/><text x="136" y="31" fill="#1d2b2c" font-weight="700">눈 뒤에 빨간 띠 없음</text>'+
+ '<circle cx="34" cy="150" r="12" fill="#F4BC41"/><text x="30" y="155">2</text><path d="M46 146 L88 112" stroke="#F4BC41" stroke-width="3"/><text x="10" y="182" fill="#1d2b2c" font-weight="700">목 옆 구불구불한 노란 줄</text>'+
+ '<circle cx="306" cy="26" r="12" fill="#F4BC41"/><text x="302" y="31">3</text><path d="M300 36 L268 70" stroke="#F4BC41" stroke-width="3"/><text x="196" y="194" fill="#1d2b2c" font-weight="700">등딱지 세로 선 3줄</text></g></svg>';
+
+
+window.HEADSVG={};ORDER.forEach(k=>HEADSVG[k]=head(k));
+
+
+/* ---------- 제보 저장과 지도 ---------- */
+let LOC=null;
+const setLoc=(a,b,fromMap)=>{LOC=[+a.toFixed?+a:a,+b];LOC=[Math.round(a*1e5)/1e5,Math.round(b*1e5)/1e5];$('#locmsg').textContent='위치가 들어갔어요 ('+LOC[0].toFixed(4)+', '+LOC[1].toFixed(4)+') · 단체에만 전달돼요';};
+let _leaf=null;
+const leaf=async()=>{if(window.L)return window.L;if(_leaf)return _leaf;_leaf=loadScript('https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js').then(()=>window.L).catch(()=>null);return _leaf};
+const tiles=(L,m)=>L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap'}).addTo(m);
+const thumb64=f=>new Promise(ok=>{if(!f)return ok(null);const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,640/Math.max(img.width,img.height));c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.7).split(',')[1])};img.onerror=()=>ok(null);img.src=URL.createObjectURL(f)});
+async function sendReport(r){
+  if(!REPORT_URL)return;
+  try{const photo=await thumb64(photoFile);await fetch(REPORT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...r,photo})})}catch(e){}
+}
+const SPCOL={'남생이':'#E747A5','붉은귀거북':'#EC6657','자라':'#2a9d8f','중국줄무늬목거북':'#7868F6'};
+const colOf=n=>SPCOL[n]||'#8A8A8A';
+V.map=()=>({menu:'home',title:'제보 지도',back:true,html:
+  gh('제보 지도','어디에서 어떤 거북을 만났을까?','남생이 위치는 보호를 위해 지도에 표시하지 않아요. 다른 거북은 약 1km 범위로만 보여요.')+
+  '<div class="chips" id="mf"><button class="chip on" data-m="all">모두의 제보</button><button class="chip" data-m="mine">내 제보</button></div>'+
+  '<div class="bigmap" id="bigmap"></div>'+
+  '<div class="legend">'+Object.keys(SPCOL).map(n=>'<span><i style="background:'+SPCOL[n]+'"></i>'+n+'</span>').join('')+'<span><i style="background:#8A8A8A"></i>그 밖의 거북</span></div>'+
+  '<section class="sec">'+sh('제보 통계','종별로 모인 제보 수')+'<div class="bars" id="bars"><p class="note">불러오는 중…</p></div><p class="note pad" id="mnote" style="margin:10px 0 0"></p></section>'+FOOT,
+  async after(){
+    let mode='all',pub=null;
+    const mine=S.reports.map(r=>({name:r.name,stream:r.stream,lat:r.lat,lng:r.lng,month:r.ym,mine:1}));
+    if(REPORT_URL){try{const res=await fetch(REPORT_URL);pub=await res.json()}catch(e){pub=null}}
+    const L=inFrame?null:await leaf();let m=null,layer=null,sk=!L;
+    if(L&&$('#bigmap')){m=L.map($('#bigmap')).setView([37.625,127.065],12);const tl=tiles(L,m);layer=L.layerGroup().addTo(m);let ok=0;tl.on('tileload',()=>ok=1);setTimeout(()=>{if(!ok&&$('#bigmap')){m.remove();m=null;layer=null;sk=1;draw()}},5000)}
+    const draw=()=>{
+      const data=mode==='mine'?mine:(pub||mine);
+      if(sk&&$('#bigmap'))riverMap($('#bigmap'),{dots:data.filter(d=>d.lat!=null&&d.lng!=null&&(mode==='mine'||d.name!=='남생이')).map(d=>({lat:d.lat,lng:d.lng,c:colOf(d.name),t:d.name}))});
+      if(layer){layer.clearLayers();const pts=[];data.forEach(d=>{if(d.lat==null||d.lng==null)return;if(mode!=='mine'&&d.name==='남생이')return;const ll=[d.lat,d.lng];pts.push(ll);L.circleMarker(ll,{radius:mode==='mine'?8:11,color:'#fff',weight:2,fillColor:colOf(d.name),fillOpacity:.9}).bindPopup('<b>'+esc(d.name)+'</b><br>'+esc(d.stream||'')+(d.month?' · '+esc(d.month):'')).addTo(layer)});if(pts.length)m.fitBounds(pts,{padding:[30,30],maxZoom:15})}
+      const c={};data.forEach(d=>c[d.name]=(c[d.name]||0)+1);const arr=Object.entries(c).sort((a,b)=>b[1]-a[1]);const mx=arr.length?arr[0][1]:1;
+      $('#bars').innerHTML=arr.length?arr.map(([n,v])=>'<div class="br"><span>'+esc(n)+'</span><span class="bt"><i style="width:'+(v/mx*100)+'%;background:'+colOf(n)+'"></i></span><span>'+v+'</span></div>').join(''):'<p class="note">아직 제보가 없어요. 첫 제보를 남겨 보세요!</p>';
+      $('#mnote').textContent=mode==='mine'?'내 제보는 이 휴대폰에만 저장돼요.':(pub?'단체 제보함에 모인 전체 제보예요. 총 '+data.length+'건':'단체 제보함이 아직 연결되지 않아 내 제보만 보여요.');
+    };
+    $('#mf').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;document.querySelectorAll('#mf .chip').forEach(x=>x.classList.toggle('on',x===b));draw()};
+    draw();
+  }});
+
+
+
+/* 중랑천 하천 약도: 인터넷 지도(Leaflet)를 못 쓸 때도 작동 (좌표는 다리 기준 대략값) */
+const BR=[['상계교',37.6635,127.0525],['창동교',37.6528,127.0473],['녹천교',37.6418,127.0518],['월계1교',37.6312,127.0585],['이화교',37.6185,127.0640],['중랑교',37.5960,127.0705],['장안교',37.5800,127.0700],['군자교',37.5640,127.0695],['살곶이다리',37.5560,127.0450]];
+const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+const RW=320,RH=420,LAT0=37.672,LAT1=37.548,LNG0=127.030,LNG1=127.082;
+const rxy=(la,ln)=>[20+(ln-LNG0)/(LNG1-LNG0)*(RW-40),16+(LAT0-la)/(LAT0-LAT1)*(RH-40)];
+const rll=(x,y)=>[LAT0-(y-16)/(RH-40)*(LAT0-LAT1),LNG0+(x-20)/(RW-40)*(LNG1-LNG0)];
+function riverMap(el,o){
+  o=o||{};const P=BR.map(b=>rxy(b[1],b[2]));const hb=rxy(37.549,127.036);
+  const path='M'+[rxy(37.672,127.050)].concat(P,[hb]).map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L');
+  let h='<svg viewBox="0 0 '+RW+' '+RH+'" style="width:100%;height:100%;display:block;touch-action:manipulation" role="img" aria-label="중랑천 약도">'+
+   '<rect width="'+RW+'" height="'+RH+'" fill="#EEF5EC"/>'+
+   '<path d="M0 '+(RH-14)+' C80 '+(RH-30)+' 200 '+(RH-6)+' '+RW+' '+(RH-22)+' L'+RW+' '+RH+' L0 '+RH+'Z" fill="#9CCBEA"/><text x="'+(RW-60)+'" y="'+(RH-4)+'" font-size="11" fill="#2b6c99" font-weight="700">한강</text>'+
+   '<path d="'+path+'" fill="none" stroke="#9CCBEA" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>'+
+   '<path d="'+path+'" fill="none" stroke="#5FA8D8" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'+
+   '<text x="'+(rxy(37.672,127.050)[0]+12)+'" y="26" font-size="11" fill="#555">↑ 의정부 방향</text>'+
+   BR.map((b,i)=>{const p=P[i],r=p[0]>RW/2;return '<g data-br="'+i+'" style="cursor:pointer"><circle cx="'+p[0]+'" cy="'+p[1]+'" r="11" fill="transparent"/><rect x="'+(p[0]-9)+'" y="'+(p[1]-2.5)+'" width="18" height="5" rx="2" fill="#555"/><text x="'+(r?p[0]-14:p[0]+14)+'" y="'+(p[1]+4)+'" font-size="12" fill="#333" text-anchor="'+(r?'end':'start')+'">'+b[0]+'</text></g>'}).join('')+
+   (o.dots||[]).map(d=>{const p=rxy(d.lat,d.lng);return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="7" fill="'+d.c+'" stroke="#fff" stroke-width="2"><title>'+esc(d.t||'')+'</title></circle>'}).join('')+
+   '<g id="rmk" style="display:none"><circle r="9" fill="#E747A5" stroke="#fff" stroke-width="3"/></g></svg>';
+  el.innerHTML=h;const svg=el.querySelector('svg'),mk=svg.querySelector('#rmk');
+  const put=(la,ln)=>{const p=rxy(la,ln);mk.setAttribute('transform','translate('+p[0]+','+p[1]+')');mk.style.display=''};
+  if(o.at)put(o.at[0],o.at[1]);
+  if(o.pick){svg.addEventListener('click',e=>{const r=svg.getBoundingClientRect();let x=(e.clientX-r.left)/r.width*RW,y=(e.clientY-r.top)/r.height*RH;
+    const g=e.target.closest('[data-br]');let near=null;
+    if(g){const b=BR[+g.dataset.br];x=rxy(b[1],b[2])[0];y=rxy(b[1],b[2])[1];near=b[0]}
+    else{let bd=1e9;BR.forEach((b,i)=>{const p=P[i],d=(p[0]-x)**2+(p[1]-y)**2;if(d<bd){bd=d;near=b[0]}})}
+    const ll=rll(x,y);put(ll[0],ll[1]);o.pick(ll[0],ll[1],near)})}
+}
+
+
+
+/* ---------- 보호 등급 · 외부 기관 ---------- */
+const IUCN={namsaengi:'EN',slider:'LC',yellowbelly:'LC',jara:'VU',sinensis:'CR',cmydas:'LC',caretta:'VU',hawksbill:'CR',olive:'VU',leather:'VU',alligator:'VU',snapping:'LC',musk:'LC'};
+const IUCNK={CR:'위급 (CR)',EN:'위기 (EN)',VU:'취약 (VU)',NT:'준위협 (NT)',LC:'최소관심 (LC)'};
+const sciQ=t=>String(t||'').split('(')[0].trim().split(/\s+/).slice(0,2).join(' ');
+const ICO=p=>'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+p+'</svg>';
+const ORGS=[
+ {n:'국립생태원',d:'한국 멸종위기종',bg:'linear-gradient(135deg,#2a9d8f,#1d6f66)',i:ICO('<path d="M12 21c-4-2-7-6-7-11 4 0 7 2 7 6 0-4 3-6 7-6 0 5-3 9-7 11z"/><path d="M12 21v-6"/>'),u:q=>'https://www.nie.re.kr/nie/pgm/edSearch/main.do?menuNo=200133'},
+ {n:'IUCN 적색목록',d:'세계 멸종 위험 등급',bg:'linear-gradient(135deg,#EC6657,#b8352a)',i:ICO('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'),u:q=>'https://www.iucnredlist.org/search?query='+encodeURIComponent(q)+'&searchType=species'},
+ {n:'iNaturalist',d:'세계 시민 관찰 기록',bg:'linear-gradient(135deg,#7FB539,#4e7d1c)',i:ICO('<circle cx="7" cy="14" r="4"/><circle cx="17" cy="14" r="4"/><path d="M11 14h2M5 10l2-5h2M19 10l-2-5h-2"/>'),u:q=>'https://www.inaturalist.org/taxa/search?q='+encodeURIComponent(q)},
+ {n:'GBIF',d:'세계 분포 데이터',bg:'linear-gradient(135deg,#7868F6,#4029A7)',i:ICO('<path d="M12 21s6-5.5 6-10a6 6 0 0 0-12 0c0 4.5 6 10 6 10z"/><circle cx="12" cy="11" r="2"/>'),u:q=>'https://www.gbif.org/species/search?q='+encodeURIComponent(q)}
+];
+
+/* ---------- 앱 설치 ---------- */
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
+window.addEventListener('appinstalled',()=>{deferredInstall=null;const b=$('#inst');if(b)b.remove()});
+const isStandalone=()=>window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function installGuide(){
+  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/i.test(ua),and=/Android/i.test(ua),kakao=/KAKAOTALK/i.test(ua),inapp=kakao||/NAVER|Instagram|FBAN|FBAV|Line\//i.test(ua),sams=/SamsungBrowser/i.test(ua);
+  if(deferredInstall&&!inapp){deferredInstall.prompt();deferredInstall.userChoice.finally(()=>deferredInstall=null);return}
+  let h='<b style="font-size:18px">📲 앱으로 설치하기</b>';
+  if(inapp){h+='<p>'+(ios?'지금은 다른 앱 안의 화면이라 설치가 안 돼요. 먼저 사파리로 열어 주세요.':'지금은 다른 앱 안의 화면이라 설치가 안 돼요. 먼저 크롬으로 열어 주세요.')+'</p>'+(kakao?'<a class="btn grad w" href="kakaotalk://web/openExternal?url='+encodeURIComponent(location.href.split('#')[0])+'">'+(ios?'사파리로 열기':'기본 브라우저로 열기')+'</a>':'<p class="note">오른쪽 위(또는 아래) <b>⋮ / ···</b> 메뉴에서 「다른 브라우저로 열기」를 눌러 주세요.</p>')}
+  else if(ios&&/CriOS/i.test(ua)){h+='<ol class="ig"><li>주소창 오른쪽의 <b>공유 버튼</b> <span class="k">⬆︎</span> 을 눌러요</li><li><b>「홈 화면에 추가」</b>를 눌러요</li><li><b>「추가」</b>를 누르면 끝!</li></ol>'}
+  else if(ios){h+='<ol class="ig"><li>주소창 옆의 <b>「···」 버튼</b>을 눌러요 <small>(공유 버튼 <span class="k">⬆︎</span> 이 보이면 그걸 눌러도 돼요)</small></li><li><b>「공유」</b>를 눌러요</li><li>목록을 내려서 <b>「홈 화면에 추가」</b>를 눌러요 <small>(안 보이면 「더 보기」)</small></li><li><b>「웹 앱으로 열기」</b>가 켜져 있는지 보고 <b>「추가」</b>를 누르면 끝!</li></ol><p class="note">사파리에서만 돼요. 카카오톡 안에서 열었다면 먼저 사파리로 열어 주세요.</p>'}
+  else if(sams){h+='<ol class="ig"><li>아래쪽 <b>≡ 메뉴</b>를 눌러요</li><li><b>「현재 페이지 추가」 → 「홈 화면」</b>을 눌러요</li></ol>'}
+  else if(and){h+='<ol class="ig"><li>오른쪽 위 <b>⋮ 메뉴</b>를 눌러요</li><li><b>「앱 설치」</b> 또는 <b>「홈 화면에 추가」</b>를 눌러요</li><li>「설치」를 누르면 홈 화면에 브랜든 아이콘이 생겨요</li></ol><p class="note">메뉴에 없으면 페이지를 한 번 새로고침한 뒤 다시 열어 보세요.</p>'}
+  else{h+='<p>휴대폰에서 <b>'+esc(location.host)+'</b> 을 열고 이 버튼을 다시 눌러 주세요. 컴퓨터 크롬에서는 주소창 오른쪽의 설치 아이콘을 누르면 돼요.</p>'}
+  const d=document.createElement('div');d.className='igm';d.innerHTML='<div class="igb">'+h+'<button type="button" class="btn w" style="margin-top:12px">닫기</button></div>';d.onclick=e=>{if(e.target===d||e.target.tagName==='BUTTON')d.remove()};document.body.appendChild(d);
+}
+
+/* 카톡 공유: 사진+글 → 글만 → 복사+사진 저장 순서로 시도 */
+const copyText=async t=>{try{await navigator.clipboard.writeText(t);return true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(x){return false}}};
+const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+async function shareReport(txt){
+  const full=$('#txt')?$('#txt').value:txt,msg=$('#shmsg');
+  const copied=await copyText(full);
+  const say=h=>{if(msg)msg.innerHTML=h};
+  if(navigator.share){
+    let pf=photoFile;
+    if(pf&&!/^image\/(jpeg|png|webp|gif)$/.test(pf.type)){try{const b64=await thumb64(pf);if(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);pf=new File([u],'turtle.jpg',{type:'image/jpeg'})}}catch(e){}}
+    const tries=[];
+    if(pf&&navigator.canShare&&navigator.canShare({files:[pf]}))tries.push({files:[pf],text:full});
+    tries.push({text:full});
+    for(const d of tries){
+      try{await navigator.share(d);say(d.files?'✅ 공유 창을 열었어요. 카톡에 글이 빠졌다면 채팅창에 <b>붙여넣기</b> 하세요.':'✅ 글을 보냈어요. 사진은 카톡에서 따로 첨부해 주세요.');return}
+      catch(e){if(e&&e.name==='AbortError')return}
+    }
+  }
+  say((copied?'📋 <b>제보 글을 복사했어요.</b> ':'📋 아래 글을 길게 눌러 복사하세요. ')+'이 화면에서는 바로 공유가 막혀 있어요. <b>카카오톡을 열고</b> 단체 채팅방에 붙여넣기 한 뒤 사진을 첨부해 주세요.'+(photoFile?' (사진은 카톡에서 앨범 버튼으로 첨부하세요)':'')+(isMobile&&!inFrame?'<br><button type="button" class="btn w" style="margin-top:8px" id="openkt">카카오톡 열기</button>':'<br><small>휴대폰 홈 화면에서 카카오톡을 직접 열어 주세요.</small>'));
+  const ok=$('#openkt');if(ok)ok.onclick=()=>{const and=/Android/i.test(navigator.userAgent);const url=and?'intent://launch#Intent;scheme=kakaotalk;package=com.kakao.talk;end':'kakaotalk://launch';const t=Date.now();try{window.location.href=url}catch(e){}setTimeout(()=>{if(!document.hidden&&Date.now()-t<2500)ok.outerHTML='<small>카카오톡이 열리지 않았어요. 홈 화면에서 카카오톡을 직접 열어 주세요.</small>'},1600)};
+}
+
+/* ---------- 스마트 렌즈 ---------- */
+let lastAI=null,lstream=null,lmodel=null,lmodelTried=false,lloop=0,lbusy=false,ltop=null,lhintI=0,lhintT=0;
+const LHINTS=['거북을 네모 안에 담아 주세요','머리 옆모습이 보이게 비춰 주세요','눈 뒤에 빨간 띠가 있나요?','목의 노란 줄이 구불구불한가요?','등딱지의 세로 선 세 줄을 찾아봐요'];
+const loadScript=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)});
+async function loadModel(){
+  if(lmodelTried)return lmodel;lmodelTried=true;
+  try{
+    const r=await fetch('model/metadata.json',{cache:'no-store'});if(!r.ok)return null;
+    await loadScript('https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@1.7.4/dist/tf.min.js');
+    await loadScript('https://cdn.jsdelivr.net/npm/@teachablemachine/image@0.8.4/dist/teachablemachine-image.min.js');
+    lmodel=await window.tmImage.load('model/model.json','model/metadata.json');
+  }catch(e){lmodel=null}
+  return lmodel;
+}
+const keyOf=label=>{const l=String(label).trim().toLowerCase();return ORDER.find(k=>k===l||SP[k].name===label||SP[k].sci.toLowerCase()===l)||(/(거북\s*아님|none|other|background)/i.test(label)?'none':null)};
+function showRes(html){$('#lres').innerHTML=html}
+function hintRes(){showRes('<b>브랜든이 살펴보는 중…</b><p class="note" style="margin:4px 0 0">'+LHINTS[lhintI%LHINTS.length]+'</p><p class="note" style="margin:6px 0 0">준비가 되면 가운데 버튼을 눌러 찰칵!</p>')}
+async function openLens(){
+  const L=$('#lens');L.hidden=false;hintRes();
+  lhintT=setInterval(()=>{lhintI++;if(!ltop)hintRes()},2600);
+  try{
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw 0;
+    lstream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+    const v=$('#lv');v.srcObject=lstream;await v.play().catch(()=>{});
+  }catch(e){
+    showRes('<b>카메라를 열 수 없어요</b><p class="note" style="margin:4px 0 8px">카메라 권한을 허용하거나, 왼쪽 아래 앨범 버튼으로 사진을 골라 주세요.</p><label class="btn dark w" for="gpick">사진 찍기 / 고르기</label>');
+    clearInterval(lhintT);return;
+  }
+  const m=await loadModel();
+  if(!m&&!$('#lens').hidden){clearInterval(lhintT);showRes('<span class="badge">AI 학습 중</span><b>지금은 사진 찍기 모드예요</b><p class="note" style="margin:4px 0 0">AI 자동 인식은 거북 사진을 모아 학습하는 중이에요. 머리 옆모습이 보이게 찰칵 찍으면, <b>질문 3개</b>로 어떤 거북인지 알려 줄게요.</p>')}
+  if(m&&!$('#lens').hidden){
+    const tick=async()=>{
+      if($('#lens').hidden)return;
+      if(!lbusy){lbusy=true;try{const p=await m.predict($('#lv'));p.sort((a,b)=>b.probability-a.probability);const t=p[0],k=keyOf(t.className),pc=Math.round(t.probability*100);
+        ltop=k&&k!=='none'?{k,pc}:null;
+        if(k==='none')showRes('<b>찾는 생물이 안 보여요</b><p class="note" style="margin:4px 0 0">생물을 네모 안에 크게 담아 주세요</p>');
+        else if(k)showRes('<span class="badge'+(SP[k].kind==='외래'?' red':'')+'">'+SP[k].kind+'</span><b>'+SP[k].name+' '+pc+'%</b><div class="bar"><i style="width:'+pc+'%"></i></div><p class="note" style="margin:2px 0 0">'+(pc>=85?'거의 확실해요! 찰칵 눌러 기록하세요.':'조금 더 가까이, 머리 옆모습을 비춰 주세요.')+'</p>');
+      }catch(e){}lbusy=false}
+      lloop=setTimeout(tick,600);
+    };tick();
+  }
+}
+function closeLens(){
+  $('#lens').hidden=true;clearTimeout(lloop);clearInterval(lhintT);ltop=null;
+  if(lstream){lstream.getTracks().forEach(t=>t.stop());lstream=null}
+  $('#lv').srcObject=null;
+}
+$('#lclose').onclick=closeLens;
+$('#lshot').onclick=()=>{
+  const v=$('#lv');if(!lstream||!v.videoWidth){$('#gpick').click();return}
+  const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
+  const hit=ltop&&ltop.pc>=85?ltop.k:null;
+  c.toBlob(b=>{const f=new File([b],'lens.jpg',{type:'image/jpeg'});setPhoto(f);closeLens();
+    if(hit){lastAI={k:hit,pc:ltop.pc};result(hit)}else{if(location.hash==='#/ai')render(true);else location.hash='#/ai';setTimeout(()=>{const q=$('#cam');q&&q.scrollIntoView({behavior:'smooth'})},150);toast('사진이 들어갔어요. 질문에 답하면 판별돼요','확인')}
+  },'image/jpeg',.9);
+};
+
+/* 라우터 */
+let pendingPick=false,prevDepth=0;
+function renderBar(){
+  const n=ST.filter(s=>S.got[s.k]).length;
+  return n;
+}
+let curV=null;
+function render(same){
+  clearInterval(timer);
+  const parts=(location.hash.replace(/^#\/?/,'')||'home').split('/'),r=parts[0];
+  let v;
+  if(r==='dex'&&parts[1])v=V.dexItem(parts[1]);else if(r==='photo')v=V.photo(parseInt(parts[1])||0);else v=(V[r]||V.home)();
+  curV=v;
+  const n=ST.filter(s=>S.got[s.k]).length;
+  $('#deco').innerHTML=(r==='home'&&!v.back)?DECO():'';
+  $('#bar').innerHTML=(v.back?'<button class="back" type="button" id="back" aria-label="뒤로">‹</button><span class="ttl">'+esc(v.title||'')+'</span>':'<a class="logo" href="#/home"><img class="lg" src="logo.png" alt=""><span class="lt">Brandon의 보호종 지킴이</span></a>')+
+   '<a class="lang" href="index-en.html'+location.hash+'">EN</a><a class="ib" href="#/note" aria-label="스티커 '+n+'개"><svg viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>'+(n?'<span class="dot">'+n+'</span>':'')+'</a>'+
+   ''+
+   '<a class="ib" href="#/about" aria-label="메뉴"><svg viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></a>';
+  if($('#back'))$('#back').onclick=()=>{history.length>1?history.back():(location.hash='#/home')};
+  const depth=v.back?1:0,view=$('#view');
+  view.className='view'+(v.cls?' '+v.cls:'')+(!same&&depth<prevDepth?' fromL':'');void view.offsetWidth;view.innerHTML=v.html;
+  document.querySelectorAll('#menu a').forEach(a=>a.classList.toggle('on',a.dataset.m===v.menu));
+  const on=document.querySelector('#menu a.on');if(on&&!same)on.scrollIntoView({inline:'nearest',block:'nearest'});
+  if(!same)$('#main').scrollTop=0;
+  prevDepth=depth;$('#toast').hidden=true;
+  if(v.after)v.after();
+}
+$('#gpick').onchange=e=>{const f=e.target.files[0];if(!f)return;closeLens();setPhoto(f);e.target.value='';if(location.hash==='#/ai')render(true);else location.hash='#/ai';setTimeout(()=>{const c=$('#cam');c&&c.scrollIntoView({behavior:'smooth'})},120)};
+$('#fab').onclick=openLens;
+addEventListener('hashchange',()=>render(false));
+render(false);showNext();
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.host))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>
