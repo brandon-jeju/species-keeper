@@ -116,6 +116,17 @@ footer.ft a{text-decoration:none;color:#555}
 .testcard b{display:block;font-size:16px;line-height:1.35;word-break:keep-all}.testcard small{color:var(--sub);font-size:14px}
 .testcard .arr{margin-left:auto;font-size:24px;color:#999}
 .bwrap{position:relative;margin-top:10px}
+.pins{display:flex;flex-direction:column;gap:10px;margin:10px 18px 0}
+.pin{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;background:var(--gray);text-decoration:none;color:var(--ink)}
+.pin .pi{flex:0 0 52px;width:52px;height:52px;border-radius:14px;overflow:hidden;display:grid;place-items:center;background:#fff}
+.pin .pi svg{width:22px;height:22px}.pin .pi img{width:100%;height:100%;object-fit:cover}
+.pin>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pin small{font-size:11.5px;font-weight:800;color:var(--deep)}
+.pin b{font-size:15px;line-height:1.3}
+.pin em{font-style:normal;font-size:12.5px;color:var(--sub)}
+.pin .arr{color:#aaa;font-size:20px}
+.pin.warn{background:#FFF1EE}.pin.warn small{color:#D9483B}
+
 .banner{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 12.5% 16px;margin-bottom:-10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .banner::-webkit-scrollbar{display:none}
 .slide{flex:0 0 100%;scroll-snap-align:center;position:relative;display:block;text-decoration:none;color:#fff;border-radius:22px;overflow:hidden;background:#2b1a80;box-shadow:0 8px 22px rgba(40,25,110,.18);transition:transform .35s,opacity .35s;transform:scale(.94);opacity:.75}
@@ -802,27 +813,18 @@ V.news=()=>{
 V.home=()=>{
   const sn=season(),fact=FACTS[tipIdx];
   const winter=(()=>{const m=new Date().getMonth()+1;return m>=11||m<=2})();
-  const SL=[
-   {img:'tmp-n1.jpg',bg:'linear-gradient(160deg,#B9B3F5,#7868F6)',acc:'moon',t:sn[0],p:sn[1],h:'#/dex',tag:'Season news',lab:[]},
-   {img:thumbSrc('dolphin')||'b2.jpg',t:'Our Jeju sea neighbors: bottlenose dolphins',p:'Don’t chase by boat—watch from shore',h:'#/dex/dolphin',tag:'Jeju',lab:[]},
-   {img:'tmp-n9.jpg',t:'Monthly mission',p:mission().t+(missionDone()?' · Done!':''),h:'#/report',tag:'Missions',lab:[]},
-   {img:thumbSrc('palsaekjo')||'b3.jpg',t:'Fairy pittas of Jeju’s summer forests',p:'Stay away from nests; report by their call',h:'#/dex/palsaekjo',tag:'Jeju',lab:[]},
-   {img:'tmp-n5.jpg',t:'3 ways to spot a Reeves’ turtle',p:'No red stripe · wavy lines · three ridges',h:'#/ai',tag:'Seoul streams',lab:[]},
-   {img:thumbSrc('slider')||'b1.jpg',t:'Never release pets into the wild',p:'Released pets take homes from native species',h:'#/dex/slider',tag:'Please',lab:[]}];
   const sp=(k,l)=>[thumbSrc(k),l||SP[k].name,'#/dex/'+k];
-  const REL=[
-   {more:'#/dex',it:[sp('namsaengi','Reeves'),sp('maengkkong','Digging frog'),sp('bibari','Bibari snake')]},
-   {more:'#/dex/dolphin',it:[sp('dolphin','Dolphin'),sp('cmydas','Green turtle'),[ICON.mail,'Sighting','#/report']]},
-   {more:'#/note',it:[[ICON.mail,'Report','#/report'],[ICON.map,'Report map','#/map'],[ICON.star,'My notebook','#/note']]},
-   {more:'#/dex/palsaekjo',it:[sp('palsaekjo','Fairy pitta'),sp('sangulttuk','Grayling'),[ICON.mail,'Call report','#/report']]},
-   {more:'#/ai',it:[sp('namsaengi','Reeves'),sp('slider','Slider'),[ICON.vs,'Compare','#/compare']]},
-   {more:'#/dex/slider',it:[sp('slider','Slider'),sp('cooter','Cooter'),sp('snapping','Snapper')]}];
-  if(NEWS.length){
-   const nsl=(n,k)=>({img:n.thumb||n.img,fb:n.thumb?n.img:'',credit:n.thumb?n.credit:'',t:n.title,p:(n.src||'')+' · '+(n.date||'').slice(5).replace('-','/'),h:n.url,ext:1,tag:'Latest news',lab:[]});
-   const nrel=k=>({more:'#/news',it:NEWS.filter((x,m)=>m!==k).slice(0,3).map(x=>[x.img,x.tag||'',x.url])});
-   SL[3]=nsl(NEWS[0]);REL[3]=nrel(0);
-   if(NEWS[1]){SL[1]=nsl(NEWS[1]);REL[1]=nrel(1)}
-  }
+  const B=[
+   [{img:'tmp-n1.jpg',bg:'linear-gradient(160deg,#B9B3F5,#7868F6)',acc:'moon',t:sn[0],p:sn[1],h:'#/dex',tag:'Season news',lab:[]},
+    {more:'#/dex',it:[sp('namsaengi','Reeves'),sp('maengkkong','Digging frog'),sp('bibari','Bibari snake')]}],
+   [{img:'tmp-n5.jpg',t:'3 ways to spot a Reeves’ turtle',p:'No red stripe · wavy lines · three ridges',h:'#/ai',tag:'Seoul streams',lab:[]},
+    {more:'#/ai',it:[sp('namsaengi','Reeves'),sp('slider','Slider'),[ICON.vs,'Compare','#/compare']]}]];
+  const nsl=n=>({img:n.thumb||n.img,fb:n.thumb?n.img:'',credit:n.thumb?n.credit:'',t:n.title,p:(n.src||'')+' · '+(n.date||'').slice(5).replace('-','/'),h:n.url,ext:1,tag:'Latest news',lab:[]});
+  const nrel=k=>({more:'#/news',it:NEWS.filter((x,m)=>m!==k).slice(0,3).map(x=>[x.img,x.tag||'',x.url])});
+  const NB=NEWS.slice(0,4).map((n,k)=>[nsl(n),nrel(k)]);
+  if(NB.length<2)NB.push([{img:thumbSrc('dolphin')||'b2.jpg',t:'Our Jeju sea neighbors: bottlenose dolphins',p:'Don’t chase by boat—watch from shore',h:'#/dex/dolphin',tag:'Jeju',lab:[]},{more:'#/dex/dolphin',it:[sp('dolphin','Dolphin'),sp('cmydas','Green turtle'),[ICON.mail,'Sighting','#/report']]}]);
+  const ORD=[B[0],NB[0],B[1]].concat(NB.slice(1)).filter(Boolean);
+  const SL=ORD.map(x=>x[0]),REL=ORD.map(x=>x[1]);
   relRow=n=>{const r=REL[n]||REL[0];return r.it.map(x=>'<a class="ri" href="'+x[2]+'"'+(/^http/.test(x[2])?' target="_blank" rel="noopener"':'')+' title="'+esc(x[1])+'" aria-label="'+esc(x[1])+'">'+(x[0]&&x[0].startsWith('<svg')?'<span class="rico">'+x[0]+'<small>'+esc(x[1])+'</small></span>':'<img src="'+(x[0]||'')+'" alt="">')+'</a>').join('')+'<a class="rmore" href="'+r.more+'"'+(/^http/.test(r.more)?' target="_blank" rel="noopener"':'')+'>More <span aria-hidden="true">›</span></a>'};
   const rec=S.recent.filter(k=>SP[k]).slice(0,6);
   const news=[
@@ -835,6 +837,8 @@ V.home=()=>{
   return {menu:'home',html:
   (isStandalone()?'':'<button type="button" class="instcard" id="inst"><span class="ic">📲</span><span><b>Install as an app</b><small>Put Brandon on your home screen</small></span><span class="go">›</span></button>')+
   '<a class="testcard" href="#/test"><span class="ic"><img src="nami.png" alt=""></span><span><b>What kind of keeper am I? Take the test</b><small>Find the activities that suit your type</small></span><span class="arr">›</span></a>'+
+  '<div class="pins"><a class="pin" href="#/report"><span class="pi" style="background:#EEEBFF;color:var(--deep)">'+ICON.star+'</span><span><small>This month’s mission</small><b>'+esc(mission().t)+(missionDone()?' ✓':'')+'</b></span><span class="arr">›</span></a>'+
+   '<a class="pin warn" href="#/dex/slider"><span class="pi"><img src="'+(thumbSrc('slider')||'b1.jpg')+'" alt=""></span><span><small>Please remember</small><b>Never release pet turtles into the wild</b><em>Released pets take Reeves’ turtles’ homes</em></span><span class="arr">›</span></a></div>'+
     '<div class="bwrap"><div class="banner" id="banner">'+SL.concat(SL,SL).map((s,j)=>'<a class="slide'+(j===SL.length?' on':'')+'" href="'+esc(s.h)+'"'+(s.ext?' target="_blank" rel="noopener"':'')+' aria-hidden="'+(j===SL.length?'false':'true')+'"><span class="sart"'+(s.img?'':' style="background:'+s.bg+'"')+'>'+(s.img?'<img src="'+esc(s.img)+'" alt=""'+(s.fb?' referrerpolicy="no-referrer" data-fb="'+esc(s.fb)+'" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=\'\';var c=this.parentNode.querySelector(\'.bcr\');c&&c.remove()}"':'')+'>'+(s.credit?'<span class="bcr">'+esc(s.credit)+'</span>':'')+s.lab.map(l=>'<span class="lab" style="color:'+l[5]+';left:'+l[1]+'%;top:'+l[2]+'%;font-size:'+l[3]+'cqw;transform:translate(-50%,-50%) rotate('+l[4]+'deg)">'+l[0]+'</span>').join(''):nami(s.acc).replace('<div class="nm"','<div class="nm" style="width:46%;margin:3% auto 0"'))+'</span><span class="cap"><span class="ctag">'+esc(s.tag)+'</span><b>'+esc(s.t)+'</b><small>'+esc(s.p)+'</small></span></a>').join('')+
    '</div><div class="bctl"><button type="button" id="bp" aria-label="Pause">❚❚</button><span id="bn">1 / '+SL.length+'</span><button type="button" id="bx" aria-label="Next">+</button></div>'+
   '<div class="bthumb" id="brel">'+relRow(0)+'</div></div>'+
