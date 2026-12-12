@@ -926,7 +926,7 @@ V.ai=()=>{
   '<div class="pins" style="margin:14px 18px 0"><a class="pin" href="#/report"><span class="pi" style="background:#EEEBFF;color:var(--deep)">'+ICON.star+'</span><span><small>이달의 미션</small><b>'+esc(mission().t)+(missionDone()?' ✓':'')+'</b></span><span class="arr">›</span></a></div>'+
   '<div class="camcard" id="cam"><h2>사진으로 판별하기</h2><p class="note" style="margin:4px 0 12px">다가가지 말고 멀리서 확대해서, 생김새가 잘 보이게 찍어 주세요.</p>'+
    (photoUrl?'<img class="shot" src="'+photoUrl+'" alt="판별할 사진">':'')+
-   '<button type="button" class="btn grad w" id="openLens" style="margin-top:12px">✦ 스마트 렌즈 켜기</button><label class="btn w" for="pick" style="margin-top:8px">'+(photoUrl?'사진 다시 고르기':'앨범에서 사진 고르기')+'</label><p class="note" style="margin:8px 0 0">스마트 렌즈의 AI 자동 인식은 아직 거북만 알아봐요. 다른 생물은 아래 질문으로 판별해요.</p><input type="file" id="pick" accept="image/*" hidden>'+
+   '<button type="button" class="btn grad w" id="openLens" style="margin-top:12px">✦ 스마트 렌즈 켜기</button><label class="btn w" for="pick" style="margin-top:8px">'+(photoUrl?'사진 다시 고르기':'앨범에서 사진 고르기')+'</label><p class="note" style="margin:8px 0 0">스마트 렌즈의 AI 자동 인식은 이 앱의 보호종 9종과 헷갈리기 쉬운 거북 3종을 알아봐요. 잘 안 되면 아래 질문으로 판별해요.</p><input type="file" id="pick" accept="image/*" hidden>'+
    '<div id="quiz"></div></div>'+
   '<section class="sec">'+sh('오늘의 생명 카드','서울 하천과 제주의 보호종 지식을 카드로 만나요!')+
    '<div class="chips" style="margin-top:12px">'+['전체','거북','제주 보호종'].map(f=>'<button class="chip'+(cardF===f?' on':'')+'" type="button" data-cf="'+f+'">'+f+'</button>').join('')+'</div>'+
