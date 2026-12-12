@@ -838,8 +838,9 @@ const DECO=()=>{const m=new Date().getMonth()+1,dd=new Date().getDate();
  '<svg viewBox="0 0 60 30"><path d="M2 18c7-12 14-12 21 0s14 12 21 0 10-10 14-4" fill="none" stroke="#3D8BE8" stroke-width="6" stroke-linecap="round"/></svg>'];
  const set=(m>=11||m<=2)?W:N.concat(W[4],W[5],N[0]);
  return '<div class="deco" aria-hidden="true">'+set.join('')+'</div>'};
-const NEWS_FILE='news.json';let NEWS=[];
-function loadNews(){fetch(NEWS_FILE,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
+const NEWS_FILE='news.json';const NEWS_URL='https://raw.githubusercontent.com/brandon-jeju/species-keeper-news/main/'+NEWS_FILE;let NEWS=[];
+function getNews(){const loc=()=>fetch(NEWS_FILE,{cache:'no-store'}).then(r=>r.ok?r.json():null);return fetch(NEWS_URL,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>d&&d.items&&d.items.length?d:loc()).catch(loc)}
+function loadNews(){getNews().then(d=>{
   if(!d||!d.items||!d.items.length)return;const first=!NEWS.length;NEWS=d.items;
   if(first&&curV&&((curV.menu==='home'&&$('#banner'))||$('#nblist'))){render(true);return}
   const row=$('#newsrow');if(!row)return;
