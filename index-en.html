@@ -26,9 +26,9 @@
 /* VOICE: Stream에서 한 손으로 쓰는 다정한 현장 앱. 브랜든이 짧게 말을 건다.
    IDEA: 책 앱처럼 익숙한 흰 화면 + 분홍→보라 그라데이션으로 '발견'의 순간을 표시.
    PICTURE: 모든 화면 맨 위에 연분홍 그라데이션 머리글과 그라데이션 글자.
-   COLOUR and TYPE: 흰 바탕, 회색 #F7F7F7 카드, 진회색 #333 Optional, 노랑 #F4BC41 포인트, 분홍 #E747A5→보라 #7868F6, 짙은 보라 #4029A7. Pretendard.
+   COLOUR and TYPE: 흰 바탕, 회색 #F7F7F7 카드, 진회색 #333 Optional, 노랑 #F4BC41 포인트, 분홍 #2F8F62→보라 #13694C, 짙은 보라 #0B3B2E. Pretendard.
    LAYOUT: 앱바 + Main menu 줄(위) + 스크롤 본문 + 오른쪽 아래 카메라 버튼. */
-:root{--bg:#fff;--gray:#F7F7F7;--line:#EAEAEA;--ink:#1A1A1A;--sub:#8A8A8A;--yel:#F4BC41;--yel2:#E6B03C;--dark:#333333;--pink:#E747A5;--purple:#7868F6;--deep:#4029A7;--bdg:#EEEBFF;--bdgt:#5345EF;--link:#9955EE;--red:#EC6657;--tint:#F4E3EF;--grad:linear-gradient(90deg,#E747A5,#7868F6);--safe:env(safe-area-inset-bottom,0px)}
+:root{--bg:#fff;--gray:#F3F2EC;--line:#E6E4DC;--ink:#1A1A1A;--sub:#6F7A74;--yel:#F4BC41;--yel2:#E6B03C;--dark:#333333;--pink:#2F8F62;--purple:#13694C;--deep:#0B3B2E;--bdg:#DDF2D2;--bdgt:#16573F;--link:#13694C;--red:#EC6657;--tint:#E8F4E0;--grad:linear-gradient(90deg,#0B3B2E,#13694C);--safe:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
 body{background:#fff;color:var(--ink);font:16px/1.55 "Pretendard Variable",Pretendard,"Noto Sans KR",system-ui,sans-serif;overflow:hidden;letter-spacing:-.01em}
@@ -53,8 +53,8 @@ a{color:inherit}
 .ib{position:relative;width:44px;height:44px;border:0;background:none;display:grid;place-items:center;text-decoration:none}
 .ib svg{width:26px;height:26px}
 .ib .dot{position:absolute;top:6px;right:2px;background:var(--yel);color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:0 6px;line-height:17px}
-#drawer{position:fixed;inset:0;z-index:70;background:rgba(20,12,50,0);transition:background .2s}
-#drawer.show{background:rgba(20,12,50,.45)}
+#drawer{position:fixed;inset:0;z-index:70;background:rgba(8,30,22,0);transition:background .2s}
+#drawer.show{background:rgba(8,30,22,.45)}
 #drawer .dw{position:absolute;top:0;right:0;bottom:0;width:min(78%,320px);background:#fff;padding:14px 0 24px;overflow:auto;transform:translateX(100%);transition:transform .22s ease;box-shadow:-8px 0 24px rgba(0,0,0,.12)}
 #drawer.show .dw{transform:none}
 .dwh{display:flex;align-items:center;justify-content:space-between;padding:4px 20px 10px}
@@ -62,11 +62,11 @@ a{color:inherit}
 .dwx{all:unset;cursor:pointer;font-size:28px;line-height:1;padding:0 4px;color:#555}
 .dwm{display:flex;flex-direction:column}
 .dwm a{padding:13px 22px;font-size:17px;font-weight:700;text-decoration:none;color:var(--ink)}
-.dwm a.on{color:var(--deep);background:#F4F2FF;box-shadow:inset 4px 0 0 var(--deep)}
+.dwm a.on{color:var(--deep);background:#F0F7EB;box-shadow:inset 4px 0 0 var(--deep)}
 .dwm.sub a{font-size:15px;font-weight:600;color:#444;padding:11px 22px}
 .dws{margin:12px 22px 2px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;font-weight:800;color:var(--sub)}
 .dwlang{display:inline-block;margin:16px 22px 0;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:700;text-decoration:none;color:#333}
-.shopsum{text-align:center;background:linear-gradient(160deg,#FFF0F8,#EEEBFF)}
+.shopsum{text-align:center;background:linear-gradient(160deg,#EEF7E8,#DDF2D2)}
 .shopsum small{display:block;font-size:12.5px;font-weight:800;color:var(--deep)}
 .shopsum b{display:block;font-size:30px;margin-top:4px;letter-spacing:-.02em}
 .gds{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -147,14 +147,14 @@ footer.ft a{text-decoration:none;color:#555}
 .pin b{font-size:15px;line-height:1.3}
 .pin em{font-style:normal;font-size:12.5px;color:var(--sub)}
 .pin .arr{color:#aaa;font-size:20px}
-.pin.warn{background:#FFF1EE}.pin.warn small{color:#D9483B}
+.pin.warn{background:#0B3B2E;color:#fff}.pin.warn small{color:#C3EBB4}.pin.warn b{color:#fff}.pin.warn em{color:#CFE3D8}.pin.warn .arr{color:#C3EBB4}
 
 .banner{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 12.5% 16px;margin-bottom:-10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .banner::-webkit-scrollbar{display:none}
-.slide{flex:0 0 100%;scroll-snap-align:center;position:relative;display:block;text-decoration:none;color:#fff;border-radius:22px;overflow:hidden;background:#2b1a80;box-shadow:0 8px 22px rgba(40,25,110,.18);transition:transform .35s,opacity .35s;transform:scale(.94);opacity:.75}
+.slide{flex:0 0 100%;scroll-snap-align:center;position:relative;display:block;text-decoration:none;color:#fff;border-radius:22px;overflow:hidden;background:#082A20;box-shadow:0 8px 22px rgba(40,25,110,.18);transition:transform .35s,opacity .35s;transform:scale(.94);opacity:.75}
 .slide.on{transform:none;opacity:1}
 .sart{position:relative;display:block;aspect-ratio:8/9;overflow:hidden;container-type:inline-size}
-.slide .cap{position:absolute;left:0;right:0;bottom:0;padding:50px 16px 100px;background:linear-gradient(transparent,rgba(15,10,40,.78))}
+.slide .cap{position:absolute;left:0;right:0;bottom:0;padding:50px 16px 100px;background:linear-gradient(transparent,rgba(6,24,18,.78))}
 .slide .cap b{display:block;margin:6px 0 0;color:#fff;font-size:20px;line-height:1.25;text-shadow:0 2px 8px rgba(0,0,0,.35)}
 .slide .cap small{color:rgba(255,255,255,.88);font-size:13.5px}
 .sart .bcr{position:absolute;top:12px;left:14px;z-index:1;font-size:10px;color:#fff;background:rgba(0,0,0,.4);padding:2px 7px;border-radius:6px;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -240,14 +240,14 @@ footer.ft a{text-decoration:none;color:#555}
 .verdict{border-radius:22px;padding:20px;margin:0 18px;color:#fff}
 .verdict b{display:block;font-size:27px;font-weight:900}
 .verdict p{margin:6px 0 0;opacity:.95}
-.v-yes{background:var(--grad)}.v-no{background:linear-gradient(90deg,#EC6657,#E747A5)}.v-mid{background:linear-gradient(90deg,#9a9a9a,#7868F6)}
+.v-yes{background:var(--grad)}.v-no{background:linear-gradient(90deg,#EC6657,#2F8F62)}.v-mid{background:linear-gradient(90deg,#9a9a9a,#13694C)}
 .bub{display:inline-block;background:var(--gray);border-radius:20px;padding:10px 16px;margin:0 0 8px;font-size:16px}
 .deck{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 18px;padding:8px 18px 4px;scrollbar-width:none}
 .tcard{flex:0 0 150px;width:150px;height:222px;perspective:1000px;scroll-snap-align:start;border:0;padding:0;background:none;display:block;cursor:pointer}
 .tcard .in{position:relative;display:block;width:150px;height:222px;transition:transform .7s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
 .tcard.flip .in{transform:rotateY(180deg)}
 .tcard .face{position:absolute;inset:0;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 10px 24px rgba(40,25,110,.22)}
-.tcard .cb{background:radial-gradient(120% 90% at 20% 10%,#8f7bff 0%,#5b3fd6 40%,#2b1a80 100%);display:grid;place-items:center}
+.tcard .cb{background:radial-gradient(120% 90% at 20% 10%,#8f7bff 0%,#5b3fd6 40%,#082A20 100%);display:grid;place-items:center}
 .tcard .holo{position:absolute;inset:0;background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.35) 35%,rgba(255,170,230,.25) 42%,rgba(140,230,255,.25) 50%,transparent 62%);background-size:250% 250%;animation:holo 3.5s ease-in-out infinite;mix-blend-mode:screen;pointer-events:none}
 .tcard .holo.s{opacity:.55;animation-duration:4.5s}
 @keyframes holo{0%{background-position:120% 0}100%{background-position:-60% 0}}
@@ -281,7 +281,7 @@ footer.ft a{text-decoration:none;color:#555}
 .dhero h1{font-size:26px;margin-top:10px}
 .dhero i{opacity:.9}
 .dhero .badge{background:rgba(255,255,255,.92)}
-.summary{margin:12px 18px 0;border-radius:22px;padding:18px 18px;text-align:center;background:linear-gradient(180deg,#EEF3FF,#fff 40%,#EEEBFF)}
+.summary{margin:12px 18px 0;border-radius:22px;padding:18px 18px;text-align:center;background:linear-gradient(180deg,#EEF3FF,#fff 40%,#DDF2D2)}
 .summary .qm{display:none}
 .summary h3{font-size:19px}
 .summary p{margin:8px 0 0;color:#444}
@@ -296,7 +296,7 @@ table.cmp th{color:var(--sub);font-size:13px}
 .src{font-size:13px;color:var(--sub)}.src a{color:var(--link)}
 /* Gallery */
 .pcard{width:80%;max-width:340px;text-decoration:none}
-.pcard .pic{aspect-ratio:1;border-radius:24px;overflow:hidden;position:relative;background:linear-gradient(160deg,#EEF3FF,#EEEBFF)}
+.pcard .pic{aspect-ratio:1;border-radius:24px;overflow:hidden;position:relative;background:linear-gradient(160deg,#EEF3FF,#DDF2D2)}
 .pcard .pic img{width:100%;height:100%;object-fit:cover;display:block}
 .pcard .fail{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;color:var(--bdgt);font-weight:700;font-size:14px}
 .pcard small{display:block;color:var(--sub);margin:12px 0 2px 4px;font-size:14px}
@@ -347,7 +347,7 @@ input[type=file]{font-size:14px}
 .lframe i{position:absolute;width:38px;height:38px;border:4px solid #fff;border-radius:6px}
 .lframe i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}.lframe i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
 .lframe i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}.lframe i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
-.lscan{position:absolute;left:6%;right:6%;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#E747A5,#7868F6,transparent);box-shadow:0 0 14px #E747A5;animation:scan 2.2s ease-in-out infinite}
+.lscan{position:absolute;left:6%;right:6%;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#2F8F62,#13694C,transparent);box-shadow:0 0 14px #2F8F62;animation:scan 2.2s ease-in-out infinite}
 @keyframes scan{0%{top:6%}50%{top:92%}100%{top:6%}}
 .ltop{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:14px;background:linear-gradient(rgba(0,0,0,.55),transparent)}
 .lclose{width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:20px}
@@ -374,7 +374,7 @@ input[type=file]{font-size:14px}
 .bars .br span:last-child{text-align:right;font-weight:800}
 
 .dexv .sec{margin-top:24px}
-.lookc{display:flex;gap:12px;align-items:center;background:linear-gradient(160deg,#FFF0F8,#EEEBFF);border-radius:20px;padding:14px}
+.lookc{display:flex;gap:12px;align-items:center;background:linear-gradient(160deg,#EEF7E8,#DDF2D2);border-radius:20px;padding:14px}
 .lookc img{width:96px;height:96px;object-fit:contain;flex:none}
 .lookc ol{list-style:none;margin:0;padding:0;counter-reset:p}
 .lookc li{counter-increment:p;position:relative;padding-left:28px;margin:6px 0;font-size:14.5px;line-height:1.4}
@@ -401,14 +401,14 @@ input[type=file]{font-size:14px}
 .story{list-style:none;margin:16px 0 0;padding:0;position:relative}
 .story:before{content:"";position:absolute;left:19px;top:20px;bottom:20px;width:2px;background:linear-gradient(var(--pink),var(--purple))}
 .story li{display:flex;gap:12px;margin:0 0 16px;position:relative}
-.story .em{flex:none;width:40px;height:40px;border-radius:50%;background:#fff;border:2px solid #EEEBFF;display:grid;place-items:center;font-size:19px}
+.story .em{flex:none;width:40px;height:40px;border-radius:50%;background:#fff;border:2px solid #DDF2D2;display:grid;place-items:center;font-size:19px}
 .story li>div>b{display:block;font-size:16px;margin-top:8px}
 .story p{margin:4px 0 0;color:#444;font-size:14.5px;line-height:1.55}
 
 .logl{margin:12px 18px 0;border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .logr{display:flex;align-items:center;gap:12px;padding:10px 14px;text-decoration:none;color:inherit;border-top:1px solid var(--line)}
 .logr:first-child{border-top:0}
-.logr .av{position:relative;width:48px;height:48px;flex:none;border-radius:50%;background:linear-gradient(160deg,#FFF0F8,#EEEBFF);display:grid;place-items:center}
+.logr .av{position:relative;width:48px;height:48px;flex:none;border-radius:50%;background:linear-gradient(160deg,#EEF7E8,#DDF2D2);display:grid;place-items:center}
 .logr .av>img:first-child{width:40px;height:40px;object-fit:contain}
 .logr .sp{position:absolute;right:-4px;bottom:-4px;width:24px;height:24px;border-radius:50%;object-fit:cover;border:2px solid #fff;background:var(--gray)}
 .logr .sp.q{display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--sub)}
@@ -417,7 +417,7 @@ input[type=file]{font-size:14px}
 .badge.gr{background:var(--gray);color:#555}
 .nkb{all:unset;cursor:pointer;font-size:12.5px;color:var(--sub);border:1px solid var(--line);border-radius:99px;padding:3px 10px;background:#fff}
 
-.instcard{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;margin:14px 18px 0;width:calc(100% - 36px);background:linear-gradient(120deg,#FFF0F8,#EEEBFF);border-radius:20px;padding:12px 16px}
+.instcard{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;margin:14px 18px 0;width:calc(100% - 36px);background:linear-gradient(120deg,#EEF7E8,#DDF2D2);border-radius:20px;padding:12px 16px}
 .instcard .ic{width:44px;height:44px;border-radius:14px;background:#fff;display:grid;place-items:center;font-size:22px;flex:none}
 .instcard b{display:block;font-size:16px}.instcard small{color:var(--sub);font-size:13px}.instcard .go{margin-left:auto;font-size:22px;color:var(--purple)}
 .igm{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:90;display:flex;align-items:flex-end;justify-content:center}
@@ -444,7 +444,29 @@ input[type=file]{font-size:14px}
 .qg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
 .qg .btn{flex-direction:column;gap:4px;min-height:0;padding:6px 4px 8px;font-size:13.5px;border-radius:16px}
 .qg .btn img{width:100%;max-width:64px;aspect-ratio:1;border-radius:12px;display:block}
-.qback{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:4px;margin-left:auto;min-height:38px;padding:0 14px;border-radius:999px;background:#EEEBFF;color:var(--deep);font-size:14.5px;font-weight:800}
+.qback{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:4px;margin-left:auto;min-height:38px;padding:0 14px;border-radius:999px;background:#DDF2D2;color:var(--deep);font-size:14.5px;font-weight:800}
+</style>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-kr@5/700.css" rel="stylesheet">
+<style id="theme-forest">
+:root{--serif:"Noto Serif KR","AppleMyungjo","Nanum Myeongjo",Georgia,serif;--paper:#FAF9F5;--mint:#C3EBB4;--forest:#0B3B2E}
+body,.app{background:var(--paper)}
+h1,h2,.ghead h1,.sh h2,.slide b,.slide .cap b,.nbt b,.news b,.quote blockquote,.testcard b,.pin b{font-family:var(--serif);letter-spacing:-.2px}
+.sh h2{font-weight:700}
+.ghead{background:linear-gradient(180deg,#E8F4E0,var(--paper))}
+.ghead .gt{color:#13694C;-webkit-text-fill-color:#13694C;background:none}
+.btn.dark,.btn.pri{background:var(--forest);border-radius:999px}
+.menu a.on,.menu a[aria-current]{color:var(--forest)}
+.badge{background:#DDF2D2;color:#16573F;border-radius:999px}
+.badge.red{background:#FBE3DF;color:#B53A2C}
+.instcard{background:var(--mint);color:var(--forest)}
+.circles .c{box-shadow:none}
+.menu a.on{color:var(--forest);border-color:#13694C}
+.circles .c.dk{background:var(--forest)}
+.circles .c.yl{background:#F2E37A}
+.circles a{color:#22332C}
+.circles .c{background:#EEF3E8}
+.app>header,.hdr,.topbar{background:var(--paper)}
+.btn.w:not(.dark){border-radius:999px}
 </style>
 </head>
 <body>
@@ -490,7 +512,7 @@ const save=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
 const NICKA=['River-guarding','Sun-loving','Bank-walking','Turtle-friendly','Stream-watching'];
 if(!S.nick){S.nick=NICKA[Math.floor(Math.random()*NICKA.length)]+' Keeper_'+(1000+Math.floor(Math.random()*9000));save()}
 
-const B=x=>'<circle cx="30" cy="30" r="27" fill="#fffaf0" stroke="#4029A7" stroke-width="3"/>'+x;
+const B=x=>'<circle cx="30" cy="30" r="27" fill="#fffaf0" stroke="#0B3B2E" stroke-width="3"/>'+x;
 const ACC={
  glass:B('<circle cx="26" cy="26" r="10" fill="#bfe6ff" stroke="#2b2b2b" stroke-width="4"/><path d="M33 33 L43 43" stroke="#2b2b2b" stroke-width="6" stroke-linecap="round"/>'),
  heart:B('<path d="M30 22 C26 14 14 16 15 26 C16 34 30 43 30 43 C30 43 44 34 45 26 C46 16 34 14 30 22Z" fill="#ff6b8a"/>'),
@@ -502,14 +524,14 @@ const ACC={
  map:B('<path d="M13 18 L23 14 L37 18 L47 14 L47 42 L37 46 L23 42 L13 46Z" fill="#f3e6b8" stroke="#b08a3c" stroke-width="2.5"/><path d="M18 34 Q28 24 42 30" stroke="#3a8ad1" stroke-width="3" fill="none"/>'),
  book:B('<path d="M14 18 H28 V44 H14Z M32 18 H46 V44 H32Z" fill="#fff" stroke="#7a5a2e" stroke-width="3"/><path d="M18 24H24M18 30H24M36 24H42M36 30H42" stroke="#7a5a2e" stroke-width="2.5"/>'),
  alert:B('<path d="M30 12 L48 44 H12Z" fill="#ffd2cc" stroke="#c8372b" stroke-width="3" stroke-linejoin="round"/><path d="M30 24V34" stroke="#c8372b" stroke-width="4" stroke-linecap="round"/><circle cx="30" cy="39" r="2.4" fill="#c8372b"/>'),
- cam:B('<rect x="13" y="20" width="34" height="23" rx="4" fill="#4029A7"/><circle cx="30" cy="31" r="7" fill="#bfe6ff" stroke="#fff" stroke-width="2.5"/><rect x="23" y="15" width="14" height="6" rx="2" fill="#4029A7"/>'),
+ cam:B('<rect x="13" y="20" width="34" height="23" rx="4" fill="#0B3B2E"/><circle cx="30" cy="31" r="7" fill="#bfe6ff" stroke="#fff" stroke-width="2.5"/><rect x="23" y="15" width="14" height="6" rx="2" fill="#0B3B2E"/>'),
  moon:B('<path d="M36 14 A16 16 0 1 0 46 38 A13 13 0 1 1 36 14Z" fill="#ffd96a"/>')
 };
 
 const nami=(acc,pop)=>'<div class="nm"'+(pop?' style="animation:popin .5s"':'')+'><img src="nami.png" alt="Brandon the turtle character">'+(ACC[acc]?'<svg class="bd" viewBox="0 0 60 60" aria-hidden="true">'+ACC[acc]+'</svg>':'')+'</div>';
 const EMO={bibari:'🐍',sangulttuk:'🦋',palsaekjo:'🐦',aegippul:'🪲',dujeom:'🪲',maengkkong:'🐸',dolphin:'🐬'};
 const head=k=>{
-  if(EMO[k])return '<div class="emo" style="width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(160deg,#E9F7EF,#EEEBFF);font-size:clamp(28px,8vw,72px)">'+EMO[k]+'</div>';
+  if(EMO[k])return '<div class="emo" style="width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(160deg,#E9F7EF,#DDF2D2);font-size:clamp(28px,8vw,72px)">'+EMO[k]+'</div>';
   const P={namsaengi:{skin:'#7f7a4e',shell:'#6b4d24'},slider:{skin:'#5f7a3a',shell:'#4d6230'},jara:{skin:'#8b8a6a',shell:'#7d7b5e'},sinensis:{skin:'#3f4e3a',shell:'#4a4336'}}[k]||{skin:'#6f7f55',shell:'#5c4a30'};
   let marks='';
   if(k==='namsaengi')marks='<path d="M70 78 C80 72 88 80 98 74 C108 68 116 76 126 70" stroke="#e6e07a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M78 96 C88 90 96 98 108 92 C118 86 126 94 134 88" stroke="#e6e07a" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
@@ -646,7 +668,7 @@ const CMP=['namsaengi','slider','jara','sinensis'];
 
 
 const KIND={namsaengi:['Native','Endangered'],slider:['Invasive'],jara:['Native'],sinensis:['Invasive'],cmydas:['Sea turtles','Endangered'],caretta:['Sea turtles','Endangered'],hawksbill:['Sea turtles','Endangered'],olive:['Sea turtles','Endangered'],leather:['Sea turtles','Endangered'],yellowbelly:['Invasive'],cooter:['Invasive'],redbelly:['Invasive'],peninsula:['Invasive'],alligator:['Invasive'],snapping:['Invasive'],epainted:['Invasive'],wpainted:['Invasive'],musk:['Invasive'],bibari:['Jeju','Endangered'],sangulttuk:['Jeju','Endangered'],palsaekjo:['Jeju','Endangered'],aegippul:['Jeju','Endangered'],dujeom:['Jeju','Endangered'],maengkkong:['Jeju','Endangered'],dolphin:['Jeju','Sea']};
-const HUE={namsaengi:'linear-gradient(160deg,#E747A5,#7868F6)',slider:'linear-gradient(160deg,#EC6657,#E747A5)',jara:'linear-gradient(160deg,#5aa9a0,#7868F6)',sinensis:'linear-gradient(160deg,#7868F6,#4029A7)'};
+const HUE={namsaengi:'linear-gradient(160deg,#2F8F62,#13694C)',slider:'linear-gradient(160deg,#EC6657,#2F8F62)',jara:'linear-gradient(160deg,#5aa9a0,#13694C)',sinensis:'linear-gradient(160deg,#13694C,#0B3B2E)'};
 const SUM={namsaengi:['Three-ridged shell, wavy yellow lines','No red stripe behind the eye and three ridges along the shell: that’s a Reeves’ turtle, a native Korean species and a Natural Monument.'],
  slider:['Red stripe behind the eye','The easiest clue is the thick red (orange) stripe behind the eye. Abandoned pets have spread through rivers.'],
  jara:['Soft shell, pointed snout','A native turtle with a leathery shell instead of hard scutes, and a tube-like snout.'],
@@ -786,7 +808,7 @@ const season=()=>{const m=new Date().getMonth()+1;
 /* 스티커 */
 const queue=[];
 const award=k=>{if(S.got[k])return;const d=new Date();S.got[k]=(d.getMonth()+1)+'/'+d.getDate();save();queue.push(ST.find(s=>s.k===k));showNext()};
-const showNext=()=>{const m=$('#modal');if(!m.hidden||!queue.length)return;const s=queue.shift();const col=['#E747A5','#7868F6','#F4BC41','#4029A7','#EC6657'];
+const showNext=()=>{const m=$('#modal');if(!m.hidden||!queue.length)return;const s=queue.shift();const col=['#2F8F62','#13694C','#F4BC41','#0B3B2E','#EC6657'];
   m.innerHTML='<div class="confetti">'+Array.from({length:26},(_,i)=>'<i style="left:'+(Math.random()*100)+'%;background:'+col[i%5]+';animation-delay:'+(Math.random()*.5)+'s"></i>').join('')+'</div><div class="pop" role="dialog" aria-label="Sticker earned"><p class="note" style="margin:0">New sticker!</p>'+nami(s.acc,1)+'<h2>'+esc(s.name)+'</h2><p style="margin:0 0 16px">'+esc(s.how)+' ✓</p><button class="btn dark w" type="button" id="ok">Add to notebook</button></div>';
   m.hidden=false;$('#ok').focus();$('#ok').onclick=()=>{m.hidden=true;showNext();renderBar()}};
 const checkAll=()=>{if(S.dexOpen&&Object.keys(S.dexOpen).length>=10)award('scholar');if(missionDone())award('mission')};
@@ -798,13 +820,13 @@ const sh=(t,p,href)=>'<a class="sh" '+(href?'href="'+href+'"':'')+'><div><h2>'+t
 const gh=(top,title,sub,left)=>'<div class="ghead'+(left?' left':'')+'"><span class="gt">'+top+'</span><h1>'+title+'</h1>'+(sub?'<p>'+sub+'</p>':'')+'</div>';
 const ICON={
  cam:'<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
- book:'<svg viewBox="0 0 24 24" fill="none"><path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z" fill="#7868F6"/><path d="M14 4v6l2-1.5L18 10V4" fill="#E747A5"/></svg>',
+ book:'<svg viewBox="0 0 24 24" fill="none"><path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z" fill="#13694C"/><path d="M14 4v6l2-1.5L18 10V4" fill="#2F8F62"/></svg>',
  pic:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="#7EC8E3"/><circle cx="9" cy="10" r="2" fill="#FFE39A"/><path d="M3 17l6-5 4 3 3-2 5 4v1a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z" fill="#4BA36B"/></svg>',
  mail:'<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2" fill="#F4BC41"/><path d="M3 8l9 6 9-6" stroke="#fff" stroke-width="1.8" fill="none"/></svg>',
  star:'<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z" fill="#F4BC41"/></svg>',
- vs:'<svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="6" fill="#E747A5"/><circle cx="16" cy="12" r="6" fill="#7868F6" opacity=".85"/></svg>',
- map:'<svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z" fill="#E747A5"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg>',
- news:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" fill="#EEEBFF"/><path d="M8 9h8M8 12h8M8 15h5" stroke="#5345EF" stroke-width="1.8" stroke-linecap="round"/></svg>'
+ vs:'<svg viewBox="0 0 24 24"><circle cx="8" cy="12" r="6" fill="#2F8F62"/><circle cx="16" cy="12" r="6" fill="#13694C" opacity=".85"/></svg>',
+ map:'<svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z" fill="#2F8F62"/><circle cx="12" cy="10" r="2.6" fill="#fff"/></svg>',
+ news:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3" fill="#DDF2D2"/><path d="M8 9h8M8 12h8M8 15h5" stroke="#16573F" stroke-width="1.8" stroke-linecap="round"/></svg>'
 };
 
 /* 화면 */
@@ -824,7 +846,7 @@ const DECO=()=>{const m=new Date().getMonth()+1,dd=new Date().getDate();
  '<svg viewBox="0 0 50 50"><circle cx="25" cy="34" r="13" fill="#F4F1EA" stroke="#C9C2B4" stroke-width="2"/><circle cx="25" cy="15" r="9" fill="#F4F1EA" stroke="#C9C2B4" stroke-width="2"/><path d="M25 16l7 2-7 2z" fill="#F08A2C"/><circle cx="22" cy="13" r="1.5" fill="#333"/><path d="M16 24h18" stroke="#3D8BE8" stroke-width="4" stroke-linecap="round"/></svg>',
  '<svg viewBox="0 0 60 44"><path d="M6 28c0-12 10-19 22-19s22 7 22 19z" fill="#3FB57D"/><path d="M18 11v17M28 9v19M38 11v17M10 20h40" stroke="#1F7A4D" stroke-width="2.5"/><circle cx="53" cy="24" r="6" fill="#7BCB9A"/><path d="M12 28l-3 8M44 28l3 8" stroke="#7BCB9A" stroke-width="5" stroke-linecap="round"/><path d="M48 6l2 4 4 1-4 2-2 4-2-4-4-2 4-1z" fill="#FFC83D"/></svg>',
  '<svg viewBox="0 0 50 50"><path d="M25 4l6 13 14 2-10 10 2 14-12-7-12 7 2-14L5 19l14-2z" fill="#FFC83D"/></svg>',
- '<svg viewBox="0 0 50 50"><rect x="7" y="18" width="36" height="28" rx="3" fill="#7868F6"/><rect x="4" y="12" width="42" height="10" rx="3" fill="#9A8CFA"/><path d="M25 12v34" stroke="#FFC83D" stroke-width="5"/><path d="M25 12c-8-10-16-4-10 0M25 12c8-10 16-4 10 0" fill="none" stroke="#FFC83D" stroke-width="4"/></svg>'];
+ '<svg viewBox="0 0 50 50"><rect x="7" y="18" width="36" height="28" rx="3" fill="#13694C"/><rect x="4" y="12" width="42" height="10" rx="3" fill="#9A8CFA"/><path d="M25 12v34" stroke="#FFC83D" stroke-width="5"/><path d="M25 12c-8-10-16-4-10 0M25 12c8-10 16-4 10 0" fill="none" stroke="#FFC83D" stroke-width="4"/></svg>'];
  const N=['<svg viewBox="0 0 50 50"><g fill="#F28AB2"><circle cx="25" cy="13" r="9"/><circle cx="37" cy="25" r="9"/><circle cx="25" cy="37" r="9"/><circle cx="13" cy="25" r="9"/></g><circle cx="25" cy="25" r="7" fill="#FFC83D"/></svg>',
  '<svg viewBox="0 0 50 50"><path d="M8 42C8 18 24 6 44 6c0 22-14 36-36 36z" fill="#3FB57D"/><path d="M8 42 36 14" stroke="#1F7A4D" stroke-width="3"/></svg>',
  '<svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="11" fill="#FFC83D"/><g stroke="#FFC83D" stroke-width="4" stroke-linecap="round"><path d="M25 3v6M25 41v6M3 25h6M41 25h6M9 9l4 4M37 37l4 4M9 41l4-4M37 13l4-4"/></g></svg>',
@@ -869,7 +891,7 @@ V.home=()=>{
   const winter=(()=>{const m=new Date().getMonth()+1;return m>=11||m<=2})();
   const sp=(k,l)=>[thumbSrc(k),l||SP[k].name,'#/dex/'+k];
   const B=[
-   [{img:'tmp-n1.jpg',bg:'linear-gradient(160deg,#B9B3F5,#7868F6)',acc:'moon',t:sn[0],p:sn[1],h:'#/dex',tag:'Season news',lab:[]},
+   [{img:'tmp-n1.jpg',bg:'linear-gradient(160deg,#B9B3F5,#13694C)',acc:'moon',t:sn[0],p:sn[1],h:'#/dex',tag:'Season news',lab:[]},
     {more:'#/dex',it:[sp('namsaengi','Reeves'),sp('maengkkong','Digging frog'),sp('bibari','Bibari snake')]}],
    [{img:'tmp-n5.jpg',t:'3 ways to spot a Reeves’ turtle',p:'No red stripe · wavy lines · three ridges',h:'#/ai',tag:'Seoul streams',lab:[]},
     {more:'#/ai',it:[sp('namsaengi','Reeves'),sp('slider','Slider'),[ICON.vs,'Compare','#/compare']]}]];
@@ -922,10 +944,10 @@ V.home=()=>{
   }};
 };
 
-const cardBack='<svg viewBox="0 0 100 140" aria-hidden="true"><rect x="6" y="6" width="88" height="128" rx="9" fill="none" stroke="#a99cf5" stroke-width="1"/><circle cx="12" cy="12" r="2.5" fill="none" stroke="#a99cf5"/><circle cx="88" cy="12" r="2.5" fill="none" stroke="#a99cf5"/><circle cx="12" cy="128" r="2.5" fill="none" stroke="#a99cf5"/><circle cx="88" cy="128" r="2.5" fill="none" stroke="#a99cf5"/>'+
+const cardBack='<svg viewBox="0 0 100 140" aria-hidden="true"><rect x="6" y="6" width="88" height="128" rx="9" fill="none" stroke="#9BD3B0" stroke-width="1"/><circle cx="12" cy="12" r="2.5" fill="none" stroke="#9BD3B0"/><circle cx="88" cy="12" r="2.5" fill="none" stroke="#9BD3B0"/><circle cx="12" cy="128" r="2.5" fill="none" stroke="#9BD3B0"/><circle cx="88" cy="128" r="2.5" fill="none" stroke="#9BD3B0"/>'+
  '<g fill="#c8bfff"><circle cx="38" cy="24" r="2"/><circle cx="44" cy="24" r="2.6"/><circle cx="50" cy="24" r="3.4"/><circle cx="56" cy="24" r="2.6"/><circle cx="62" cy="24" r="2"/><circle cx="38" cy="116" r="2"/><circle cx="44" cy="116" r="2.6"/><circle cx="50" cy="116" r="3.4"/><circle cx="56" cy="116" r="2.6"/><circle cx="62" cy="116" r="2"/></g>'+
- '<circle cx="50" cy="70" r="25" fill="none" stroke="#a99cf5" stroke-dasharray="2 3"/><circle cx="50" cy="70" r="20" fill="none" stroke="#a99cf5" stroke-width=".8"/>'+
- '<path d="M36 76 C36 60 46 54 55 55 C64 56 67 64 67 76Z" fill="#c8bfff"/><path d="M47 57V76M56 55V76M63 60V76" stroke="#7868F6" stroke-width="1.6"/><circle cx="35" cy="69" r="7" fill="#e2dcff"/><circle cx="33" cy="67.5" r="1.4" fill="#2b1a80"/>'+
+ '<circle cx="50" cy="70" r="25" fill="none" stroke="#9BD3B0" stroke-dasharray="2 3"/><circle cx="50" cy="70" r="20" fill="none" stroke="#9BD3B0" stroke-width=".8"/>'+
+ '<path d="M36 76 C36 60 46 54 55 55 C64 56 67 64 67 76Z" fill="#c8bfff"/><path d="M47 57V76M56 55V76M63 60V76" stroke="#13694C" stroke-width="1.6"/><circle cx="35" cy="69" r="7" fill="#e2dcff"/><circle cx="33" cy="67.5" r="1.4" fill="#082A20"/>'+
  '<path d="M22 44 l1.5 3 3 1.5-3 1.5-1.5 3-1.5-3-3-1.5 3-1.5z M78 98 l1.5 3 3 1.5-3 1.5-1.5 3-1.5-3-3-1.5 3-1.5z" fill="#e2dcff"/></svg>';
 const QS=['Is the shell soft and flat, with a pointed snout?','Is there a red or orange stripe behind the eye?','Are the yellow neck lines thin, straight and close together? (like ruled lines)','Are there wavy yellow-green lines on the neck and three ridges along the shell?'];
 V.ai=()=>{
@@ -993,7 +1015,7 @@ V.result=()=>{
    gh('AI ID result',sp?sp.name:'Needs another look','Question-based ID is only a guide. The group and experts make the final call.')+
    (photoUrl?'<div class="pad"><img class="shot" style="margin:0 0 14px" src="'+photoUrl+'" alt="ID photo"></div>':'')+
    '<div class="verdict '+cls+'"><b>'+t+'</b><p>'+m+'</p></div>'+
-   (lastAI&&lastAI.k===k?'<div class="card" style="margin:12px 18px 0;background:#F4F2FF"><b>🤖 AI lens result '+lastAI.pc+'%</b><p class="note" style="margin:4px 0 0">'+(k==='namsaengi'?'The AI has learned this app’s 9 protected species plus 3 look-alike turtles (river cooter, soft-shell turtle, Chinese stripe-necked turtle). <b>Other turtles or animals it hasn’t learned may still be misjudged.</b> No red stripe behind the eye, Shell에 세로 선 3줄이 있는지 꼭 OK해 주세요.':'The AI result is for reference. Report it with a photo and the group will confirm.')+'</p></div>':'')+
+   (lastAI&&lastAI.k===k?'<div class="card" style="margin:12px 18px 0;background:#F0F7EB"><b>🤖 AI lens result '+lastAI.pc+'%</b><p class="note" style="margin:4px 0 0">'+(k==='namsaengi'?'The AI has learned this app’s 9 protected species plus 3 look-alike turtles (river cooter, soft-shell turtle, Chinese stripe-necked turtle). <b>Other turtles or animals it hasn’t learned may still be misjudged.</b> No red stripe behind the eye, Shell에 세로 선 3줄이 있는지 꼭 OK해 주세요.':'The AI result is for reference. Report it with a photo and the group will confirm.')+'</p></div>':'')+
    '<div class="answer"><img src="nami.png" alt="브랜든"><div class="bb">'+(k==='namsaengi'?'It might be my friend! Please report it.':jeju?'A precious Jeju friend! Don’t approach—just report it.':k==='unknown'?'That’s okay, an expert can check your photo.':'Added to your guide!')+'</div></div>'+
    '<div class="row pad" style="margin-top:18px"><a class="btn dark" href="#/report">Report this</a>'+(sp?'<a class="btn" href="#/dex/'+k+'">View guide</a>':'')+'</div>'+FOOT};
 };
@@ -1012,7 +1034,7 @@ V.dexItem=k=>{
   const L=(t,a,o)=>a&&a.length?'<details class="acc"'+(o?' open':'')+'><summary><span>'+t+'<small>'+a.length+'</small></span></summary><ul class="cl">'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul></details>':'';
   const sm=SUM[k];
   return {menu:'dex',title:s.name,back:true,cls:'dexv',after(){document.querySelectorAll('[data-pv]').forEach(b=>b.onclick=()=>{const p=photoList(k)[+b.dataset.pv];const d=document.createElement('div');d.id='pv';d.innerHTML='<button type="button" aria-label="Close">×</button><img src="'+(p.file?FP0(p.file):p.f)+'" alt=""><p><b>'+esc(p.cap)+'</b><br>'+esc(p.ang||'')+' · '+(p.temp?'Source unverified':esc(p.lic)+' · '+esc(p.by))+'</p>';d.onclick=()=>d.remove();document.body.appendChild(d)})},html:
-   '<div class="ghead" style="padding:14px 0 4px"><div class="dhero" style="background:'+(HUE[k]||(KIND[k]&&KIND[k].includes('Sea turtles')?'linear-gradient(160deg,#4FB3D9,#4029A7)':'linear-gradient(160deg,#EC6657,#7868F6)'))+';margin-top:0"><div class="hph">'+thumb(k)+'</div>'+'<h1>'+s.name+'</h1><i>'+s.sci+'</i><div style="margin-top:10px">'+s.tags.map(t=>'<span class="badge'+(t[1]==='red'?' red':'')+'">'+t[0]+'</span>').join('')+'</div></div></div>'+
+   '<div class="ghead" style="padding:14px 0 4px"><div class="dhero" style="background:'+(HUE[k]||(KIND[k]&&KIND[k].includes('Sea turtles')?'linear-gradient(160deg,#4FB3D9,#0B3B2E)':'linear-gradient(160deg,#EC6657,#13694C)'))+';margin-top:0"><div class="hph">'+thumb(k)+'</div>'+'<h1>'+s.name+'</h1><i>'+s.sci+'</i><div style="margin-top:10px">'+s.tags.map(t=>'<span class="badge'+(t[1]==='red'?' red':'')+'">'+t[0]+'</span>').join('')+'</div></div></div>'+
    '<section class="sec" style="margin-top:22px">'+sh('1-minute summary','The key points, fast')+'<div class="summary"><span class="qm">“</span><h3>'+sm[0]+'</h3><p>'+sm[1]+'</p></div></section>'+
    '<section class="sec">'+sh('Basic facts')+'<div class="pad" style="margin-top:12px"><div class="card"><dl class="facts">'+s.facts.map(f=>'<dt>'+f[0]+'</dt><dd>'+f[1]+'</dd>').join('')+'</dl></div></div></section>'+
    (k==='namsaengi'?'<section class="sec">'+sh('Look here','Three ID points')+'<div class="pad" style="margin-top:12px"><div class="lookc"><img src="nami.png" alt="브랜든"><ol><li><b>No red stripe</b> behind the eye</li><li><b>Wavy yellow lines</b> on the neck</li><li><b>Three ridges</b> along the shell</li></ol></div></div></section>':'')+
@@ -1139,7 +1161,7 @@ V.about=()=>({menu:'about',title:'About',html:gh('About','Brandon’s Species Ke
  '<li><span class="em">🛠️</span><div><b>One documentary, one app</b><p>Brandon planned and designed the app, collected and sorted the turtle photos, made the design calls, and tested it in the field. He’s open that the coding was done with help from AI (Claude). The documentary helps people <b>know</b> the Reeves’ turtle; the app helps them <b>protect</b> it.</p></div></li>'+
  '<li><span class="em">🏝️</span><div><b>Back to Jeju</b><p>Now he plans to bring what he learned at Jungnangcheon home to Jeju, expanding the app so citizens can help protect the island’s species too, like the sea turtles off its coast.</p></div></li>'+
  '</ol>'+
- '<div class="card" style="margin-top:14px;background:linear-gradient(160deg,#FFF0F8,#EEEBFF)"><b style="font-size:16px">🎬 Documentary coming soon</b><p class="note" style="margin:6px 0 0">Brandon’s documentary about the turtles of Jungnangcheon will be available right here.</p></div>'+
+ '<div class="card" style="margin-top:14px;background:linear-gradient(160deg,#EEF7E8,#DDF2D2)"><b style="font-size:16px">🎬 Documentary coming soon</b><p class="note" style="margin:6px 0 0">Brandon’s documentary about the turtles of Jungnangcheon will be available right here.</p></div>'+
  '<div class="quote" style="margin:14px 0 0"><div class="who"><img src="nami.png" alt=""><span><b>A word from Brandon</b><small>Maker</small></span></div><blockquote>(Space for Brandon to write in his own words.)</blockquote></div>'+
  '</div></section>'+
  '<section class="sec">'+sh('Partner groups','We work with several groups')+'<div class="pad" style="margin-top:12px"><div class="card"><b style="font-size:16px">Northern Environmental Justice – Jungnangcheon People</b><p class="note" style="margin:6px 0 0">A citizen group that watches over and protects the ecology of Seoul’s Jungnangcheon stream. They work with Brandon on his Reeves’ turtle documentary and this app.</p><p class="note mine" style="margin:6px 0 0">(The group’s introduction and contact will go here.)</p></div></div></section>'+
@@ -1153,7 +1175,7 @@ const pointer=()=>'<svg viewBox="0 0 340 200" role="img" aria-label="Reeves’ t
  '<path d="M70 80 C70 64 92 56 112 60 C136 66 152 86 158 130 L144 146 C120 136 98 128 84 116 C72 106 66 96 70 80Z" fill="#7f7a4e"/>'+
  '<path d="M80 92 C90 86 98 94 108 88 C118 82 126 90 136 84" stroke="#e6e07a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M90 110 C100 104 108 112 120 106 C130 100 138 108 146 102" stroke="#e6e07a" stroke-width="3.5" fill="none" stroke-linecap="round"/>'+
  '<circle cx="94" cy="74" r="6" fill="#1d1d1d"/>'+
- '<g font-family="Noto Sans KR" font-weight="900" font-size="14" fill="#4029A7">'+
+ '<g font-family="Noto Sans KR" font-weight="900" font-size="14" fill="#0B3B2E">'+
  '<circle cx="118" cy="26" r="12" fill="#F4BC41"/><text x="114" y="31">1</text><path d="M118 38 L104 66" stroke="#F4BC41" stroke-width="3"/><text x="136" y="31" fill="#1d2b2c" font-weight="700">No red stripe behind eye</text>'+
  '<circle cx="34" cy="150" r="12" fill="#F4BC41"/><text x="30" y="155">2</text><path d="M46 146 L88 112" stroke="#F4BC41" stroke-width="3"/><text x="10" y="182" fill="#1d2b2c" font-weight="700">Wavy yellow lines on the neck</text>'+
  '<circle cx="306" cy="26" r="12" fill="#F4BC41"/><text x="302" y="31">3</text><path d="M300 36 L268 70" stroke="#F4BC41" stroke-width="3"/><text x="196" y="194" fill="#1d2b2c" font-weight="700">3 ridges on shell</text></g></svg>';
@@ -1173,7 +1195,7 @@ async function sendReport(r){
   if(!REPORT_URL)return;
   try{const photo=await thumb64(photoFile);await fetch(REPORT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...r,photo})})}catch(e){}
 }
-const SPCOL={'Reeves’ turtle':'#E747A5','Red-eared slider':'#EC6657','Softshell turtle':'#2a9d8f','Chinese stripe-necked turtle':'#7868F6'};
+const SPCOL={'Reeves’ turtle':'#2F8F62','Red-eared slider':'#EC6657','Softshell turtle':'#2a9d8f','Chinese stripe-necked turtle':'#13694C'};
 const colOf=n=>SPCOL[n]||'#8A8A8A';
 V.map=()=>({menu:'home',title:'Report map',back:true,html:
   gh('Report map','Where were turtles spotted?','Reeves’ turtle locations are hidden for their protection. Other turtles are shown only to about 1 km.')+
@@ -1218,7 +1240,7 @@ function riverMap(el,o){
    '<text x="'+(rxy(37.672,127.050)[0]+12)+'" y="26" font-size="11" fill="#555">↑ to Uijeongbu</text>'+
    BR.map((b,i)=>{const p=P[i],r=p[0]>RW/2;return '<g data-br="'+i+'" style="cursor:pointer"><circle cx="'+p[0]+'" cy="'+p[1]+'" r="11" fill="transparent"/><rect x="'+(p[0]-9)+'" y="'+(p[1]-2.5)+'" width="18" height="5" rx="2" fill="#555"/><text x="'+(r?p[0]-14:p[0]+14)+'" y="'+(p[1]+4)+'" font-size="12" fill="#333" text-anchor="'+(r?'end':'start')+'">'+b[0]+'</text></g>'}).join('')+
    (o.dots||[]).map(d=>{const p=rxy(d.lat,d.lng);return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="7" fill="'+d.c+'" stroke="#fff" stroke-width="2"><title>'+esc(d.t||'')+'</title></circle>'}).join('')+
-   '<g id="rmk" style="display:none"><circle r="9" fill="#E747A5" stroke="#fff" stroke-width="3"/></g></svg>';
+   '<g id="rmk" style="display:none"><circle r="9" fill="#2F8F62" stroke="#fff" stroke-width="3"/></g></svg>';
   el.innerHTML=h;const svg=el.querySelector('svg'),mk=svg.querySelector('#rmk');
   const put=(la,ln)=>{const p=rxy(la,ln);mk.setAttribute('transform','translate('+p[0]+','+p[1]+')');mk.style.display=''};
   if(o.at)put(o.at[0],o.at[1]);
@@ -1240,7 +1262,7 @@ const ORGS=[
  {n:'National Institute of Ecology',d:'Korea’s endangered species',bg:'linear-gradient(135deg,#2a9d8f,#1d6f66)',i:ICO('<path d="M12 21c-4-2-7-6-7-11 4 0 7 2 7 6 0-4 3-6 7-6 0 5-3 9-7 11z"/><path d="M12 21v-6"/>'),u:q=>'https://www.nie.re.kr/nie/pgm/edSearch/main.do?menuNo=200133'},
  {n:'IUCN Red List',d:'Global extinction risk',bg:'linear-gradient(135deg,#EC6657,#b8352a)',i:ICO('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'),u:q=>'https://www.iucnredlist.org/search?query='+encodeURIComponent(q)+'&searchType=species'},
  {n:'iNaturalist',d:'Citizen observations worldwide',bg:'linear-gradient(135deg,#7FB539,#4e7d1c)',i:ICO('<circle cx="7" cy="14" r="4"/><circle cx="17" cy="14" r="4"/><path d="M11 14h2M5 10l2-5h2M19 10l-2-5h-2"/>'),u:q=>'https://www.inaturalist.org/taxa/search?q='+encodeURIComponent(q)},
- {n:'GBIF',d:'Global distribution data',bg:'linear-gradient(135deg,#7868F6,#4029A7)',i:ICO('<path d="M12 21s6-5.5 6-10a6 6 0 0 0-12 0c0 4.5 6 10 6 10z"/><circle cx="12" cy="11" r="2"/>'),u:q=>'https://www.gbif.org/species/search?q='+encodeURIComponent(q)}
+ {n:'GBIF',d:'Global distribution data',bg:'linear-gradient(135deg,#13694C,#0B3B2E)',i:ICO('<path d="M12 21s6-5.5 6-10a6 6 0 0 0-12 0c0 4.5 6 10 6 10z"/><circle cx="12" cy="11" r="2"/>'),u:q=>'https://www.gbif.org/species/search?q='+encodeURIComponent(q)}
 ];
 
 const WORLD=[
