@@ -1000,7 +1000,15 @@ const quiz=i=>{
     fromQuiz=true;lastAI=null;if(a==='y'){const k=G[2][i][1];qGroup=null;return result(k)}
     if(i+1<N)return quiz(i+1);qGroup=null;result('unknown')};
 };
-const result=k=>{lastResult=k;buzz(25);S.checks.push({k,t:Date.now()});if(SP[k])S.seen[k]=1;save();award('first');if(k==='namsaengi')award('found');location.hash='#/result'};
+let quizWait=0,quizConflict=null;
+const result=k=>{
+  if(fromQuiz&&photoUrl&&!(photoAI&&photoAI.u===photoUrl)&&!quizWait){quizWait=1;const go=()=>{quizWait=0;result(k)};if(!$('#aiNote'))return go();checkPhoto().then(go,go);return}
+  quizConflict=null;
+  if(fromQuiz&&photoUrl&&photoAI&&photoAI.u===photoUrl){
+    if(photoAI.k==='none'&&photoAI.pc>=60){quizConflict={t:'none',ans:k};k='unknown'}
+    else if(photoAI.k&&photoAI.k!=='none'&&SP[photoAI.k]&&photoAI.k!==k&&photoAI.pc>=85)quizConflict={t:'diff',ans:k,ai:photoAI};
+    else if(photoAI.k===k&&photoAI.pc>=60)lastAI={k,pc:photoAI.pc}}
+  lastResult=k;buzz(25);S.checks.push({k,t:Date.now()});if(SP[k])S.seen[k]=1;save();award('first');if(k==='namsaengi')award('found');location.hash='#/result'};
 V.result=()=>{
   const k=lastResult||'unknown',sp=SP[k];
   const jeju=sp&&KIND[k]&&KIND[k].includes('Jeju');
@@ -1011,7 +1019,9 @@ V.result=()=>{
    gh(fromQuiz?'Question check result':'AI ID result',sp?sp.name:'Needs another look','Question-based ID is only a guide. The group and experts make the final call.')+
    (photoUrl?'<div class="pad"><img class="shot" style="margin:0 0 14px" src="'+photoUrl+'" alt="ID photo"></div>':'')+
    '<div class="verdict '+cls+'"><b>'+t+'</b><p>'+m+'</p></div>'+
-   (fromQuiz&&k!=='unknown'?'<div class="card" style="margin:12px 18px 0;background:#FFF5DC"><b>🙋 This result is based on your answers</b><p class="note" style="margin:4px 0 0">The question check doesn’t look at the photo — it uses only your answers. Please double-check that the animal really is a '+(sp?sp.name:'')+'.</p></div>':'')+
+   (quizConflict&&quizConflict.t==='none'?'<div class="card" style="margin:12px 18px 0;background:#FFF1EE"><b>⚠️ Your answers and the photo don’t match</b><p class="note" style="margin:4px 0 0">Your answers point to '+(SP[quizConflict.ans]?SP[quizConflict.ans].name:'')+', but AI found no protected species in the photo. Please retake it with the animal filling the frame.</p></div>':'')+
+   (quizConflict&&quizConflict.t==='diff'?'<div class="card" style="margin:12px 18px 0;background:#FFF1EE"><b>⚠️ AI saw something different</b><p class="note" style="margin:4px 0 0">Your answers say '+sp.name+', but AI read the photo as <b>'+SP[quizConflict.ai.k].name+' '+quizConflict.ai.pc+'%</b>. Try the questions again or ask the group to check the photo.</p></div>':'')+
+   (fromQuiz&&!quizConflict&&!(lastAI&&lastAI.k===k)&&k!=='unknown'?'<div class="card" style="margin:12px 18px 0;background:#FFF5DC"><b>🙋 This result is based on your answers</b><p class="note" style="margin:4px 0 0">The question check doesn’t look at the photo — it uses only your answers. Please double-check that the animal really is a '+(sp?sp.name:'')+'.</p></div>':'')+
    (lastAI&&lastAI.k===k?'<div class="card" style="margin:12px 18px 0;background:#F4F2FF"><b>🤖 AI lens result '+lastAI.pc+'%</b><p class="note" style="margin:4px 0 0">'+(k==='namsaengi'?'The AI has learned this app’s 9 protected species plus 3 look-alike turtles (river cooter, soft-shell turtle, Chinese stripe-necked turtle). <b>Other turtles or animals it hasn’t learned may still be misjudged.</b> No red stripe behind the eye, Shell에 세로 선 3줄이 있는지 꼭 OK해 주세요.':'The AI result is for reference. Report it with a photo and the group will confirm.')+'</p></div>':'')+
    '<div class="answer"><img src="nami.png" alt="브랜든"><div class="bb">'+(k==='namsaengi'?'It might be my friend! Please report it.':jeju?'A precious Jeju friend! Don’t approach—just report it.':k==='unknown'?'That’s okay, an expert can check your photo.':'Added to your guide!')+'</div></div>'+
    '<div class="row pad" style="margin-top:18px"><a class="btn dark" href="#/report">Report this</a>'+(sp?'<a class="btn" href="#/dex/'+k+'">View guide</a>':'')+'</div>'+FOOT};

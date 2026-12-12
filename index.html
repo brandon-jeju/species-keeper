@@ -1007,7 +1007,15 @@ const quiz=i=>{
     fromQuiz=true;lastAI=null;if(a==='y'){const k=G[2][i][1];qGroup=null;return result(k)}
     if(i+1<N)return quiz(i+1);qGroup=null;result('unknown')};
 };
-const result=k=>{lastResult=k;buzz(25);S.checks.push({k,t:Date.now()});if(SP[k])S.seen[k]=1;save();award('first');if(k==='namsaengi')award('found');location.hash='#/result'};
+let quizWait=0,quizConflict=null;
+const result=k=>{
+  if(fromQuiz&&photoUrl&&!(photoAI&&photoAI.u===photoUrl)&&!quizWait){quizWait=1;const go=()=>{quizWait=0;result(k)};if(!$('#aiNote'))return go();checkPhoto().then(go,go);return}
+  quizConflict=null;
+  if(fromQuiz&&photoUrl&&photoAI&&photoAI.u===photoUrl){
+    if(photoAI.k==='none'&&photoAI.pc>=60){quizConflict={t:'none',ans:k};k='unknown'}
+    else if(photoAI.k&&photoAI.k!=='none'&&SP[photoAI.k]&&photoAI.k!==k&&photoAI.pc>=85)quizConflict={t:'diff',ans:k,ai:photoAI};
+    else if(photoAI.k===k&&photoAI.pc>=60)lastAI={k,pc:photoAI.pc}}
+  lastResult=k;buzz(25);S.checks.push({k,t:Date.now()});if(SP[k])S.seen[k]=1;save();award('first');if(k==='namsaengi')award('found');location.hash='#/result'};
 V.result=()=>{
   const k=lastResult||'unknown',sp=SP[k];
   const jeju=sp&&KIND[k]&&KIND[k].includes('제주');
@@ -1018,7 +1026,9 @@ V.result=()=>{
    gh(fromQuiz?'질문 판별 결과':'AI 판별 결과',sp?sp.name:'다시 확인이 필요해요','질문 판별은 참고용이에요. 최종 확인은 단체와 전문가가 해요.')+
    (photoUrl?'<div class="pad"><img class="shot" style="margin:0 0 14px" src="'+photoUrl+'" alt="판별한 사진"></div>':'')+
    '<div class="verdict '+cls+'"><b>'+t+'</b><p>'+m+'</p></div>'+
-   (fromQuiz&&k!=='unknown'?'<div class="card" style="margin:12px 18px 0;background:#FFF5DC"><b>🙋 답한 내용으로 고른 결과예요</b><p class="note" style="margin:4px 0 0">질문 판별은 사진을 보지 않고 답한 내용만으로 정해요. 답이 맞는지, 사진 속 생물이 정말 '+(sp?sp.name:'')+'인지 한 번 더 확인해 주세요.</p></div>':'')+
+   (quizConflict&&quizConflict.t==='none'?'<div class="card" style="margin:12px 18px 0;background:#FFF1EE"><b>⚠️ 사진과 답이 맞지 않아요</b><p class="note" style="margin:4px 0 0">질문에는 '+(SP[quizConflict.ans]?SP[quizConflict.ans].name:'')+'(으)로 답했지만, AI는 사진에서 보호종을 찾지 못했어요. 생물이 크게 보이게 다시 찍어 주세요.</p></div>':'')+
+   (quizConflict&&quizConflict.t==='diff'?'<div class="card" style="margin:12px 18px 0;background:#FFF1EE"><b>⚠️ AI는 다르게 봤어요</b><p class="note" style="margin:4px 0 0">답한 내용으로는 '+sp.name+'인데, AI는 사진을 <b>'+SP[quizConflict.ai.k].name+' '+quizConflict.ai.pc+'%</b>로 봤어요. 질문에 다시 답하거나 단체에 사진으로 확인을 부탁해 주세요.</p></div>':'')+
+   (fromQuiz&&!quizConflict&&!(lastAI&&lastAI.k===k)&&k!=='unknown'?'<div class="card" style="margin:12px 18px 0;background:#FFF5DC"><b>🙋 답한 내용으로 고른 결과예요</b><p class="note" style="margin:4px 0 0">질문 판별은 사진을 보지 않고 답한 내용만으로 정해요. 답이 맞는지, 사진 속 생물이 정말 '+(sp?sp.name:'')+'인지 한 번 더 확인해 주세요.</p></div>':'')+
    (lastAI&&lastAI.k===k?'<div class="card" style="margin:12px 18px 0;background:#F4F2FF"><b>🤖 AI 렌즈 판정 '+lastAI.pc+'%</b><p class="note" style="margin:4px 0 0">'+(k==='namsaengi'?'AI는 이 앱의 보호종 9종과 헷갈리기 쉬운 거북 3종(리버쿠터·자라·중국줄무늬목거북)을 배웠어요. 그래도 <b>배우지 않은 다른 거북이나 생물은 엉뚱하게 판정할 수 있어요.</b> 눈 뒤에 빨간 띠가 없는지, 등딱지에 세로 선 3줄이 있는지 꼭 확인해 주세요.':'AI 판정은 참고용이에요. 사진과 함께 제보하면 단체가 최종 확인해요.')+'</p></div>':'')+
    '<div class="answer"><img src="nami.png" alt="브랜든"><div class="bb">'+(k==='namsaengi'?'내 친구일지도 몰라! 꼭 알려 줘.':jeju?'제주의 귀한 친구야! 다가가지 말고 알려 줘.':k==='unknown'?'괜찮아, 사진만 있으면 전문가가 봐 줄 거야.':'도감에 새로 기록됐어!')+'</div></div>'+
    '<div class="row pad" style="margin-top:18px"><a class="btn dark" href="#/report">이걸로 제보하기</a>'+(sp?'<a class="btn" href="#/dex/'+k+'">도감 보기</a>':'')+'</div>'+FOOT};
