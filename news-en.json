@@ -9,7 +9,8 @@
    "url": "https://www.khan.co.kr/en/article/202612091709007",
    "src": "Kyunghyang",
    "thumb": "https://img.khan.co.kr/news/2026/12/09/news-p.v1.20261209.7f10fc0506504a22b20a1fbcaa6e769a_P1.gif",
-   "credit": "Photo: Jeju Coast Guard · Kyunghyang"
+   "credit": "Photo: Jeju Coast Guard · Kyunghyang",
+   "lang": "ko"
   },
   {
    "date": "2026-12-03",
@@ -17,7 +18,8 @@
    "title": "26 rare turtles seized at a Dutch airport — 10% of the species",
    "img": "inat/sinensis-1.jpg",
    "url": "https://news.mongabay.com/list/turtles/",
-   "src": "Mongabay"
+   "src": "Mongabay",
+   "lang": "en"
   },
   {
    "date": "2026-11-30",
@@ -27,7 +29,8 @@
    "url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2026/11/30/drone-survey-spots-some-160-dolphins-off-south-koreas-jeju-island",
    "src": "The Star",
    "thumb": "https://apicms.thestar.com.my/uploads/images/2026/11/30/4239365.jpg",
-   "credit": "Photo: Docu Jeju TV · The Star"
+   "credit": "Photo: Docu Jeju TV · The Star",
+   "lang": "en"
   },
   {
    "date": "2026-11-26",
@@ -35,7 +38,8 @@
    "title": "The night watchmen guarding Malaysia’s river terrapins",
    "img": "inat/jara-4.jpg",
    "url": "https://news.mongabay.com/list/turtles/",
-   "src": "Mongabay"
+   "src": "Mongabay",
+   "lang": "en"
   },
   {
    "date": "2026-10-14",
@@ -43,7 +47,8 @@
    "title": "A loggerhead returns to the sea after 7 years of care",
    "img": "tmp-s3.jpg",
    "url": "https://eiec.kdi.re.kr/policy/materialView.do?num=288071&topic=C",
-   "src": "Ministry of Oceans"
+   "src": "Ministry of Oceans",
+   "lang": "ko"
   },
   {
    "date": "2026-07-10",
@@ -53,7 +58,8 @@
    "url": "https://v.daum.net/v/20260710142812309",
    "src": "Newspenguin",
    "thumb": "https://img1.daumcdn.net/thumb/S1200x630/?fname=https://t1.daumcdn.net/news/202607/10/552812-jEhW40C/20260710142814716ajah.jpg",
-   "credit": "Photo: reader-provided · Newspenguin"
+   "credit": "Photo: reader-provided · Newspenguin",
+   "lang": "ko"
   }
  ]
 }
