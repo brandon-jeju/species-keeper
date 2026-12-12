@@ -847,13 +847,13 @@ function loadNews(){getNews().then(d=>{
   row.innerHTML=d.items.slice(0,10).map(n=>'<a class="news" href="'+esc(n.url)+'" target="_blank" rel="noopener"><div class="pic" style="background:var(--gray)">'+(n.thumb?'<img src="'+esc(n.thumb)+'" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="'+esc(n.img||'')+'" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=\'\';this.nextSibling&&this.nextSibling.remove()}else this.remove()">'+(n.credit?'<span class="ncr">'+esc(n.credit)+'</span>':''):(n.img?'<img src="'+esc(n.img)+'" alt="" loading="lazy" onerror="this.remove()">':''))+'</div><small>'+esc(n.tag||'')+' · '+esc((n.date||'').slice(5).replace('-','/'))+'</small><b>'+esc(n.title)+'</b></a>').join('');
   const p=$('#newssec .sh p');if(p)p.textContent='세계 뉴스 AI 요약 · '+esc((d.updated||'').slice(5).replace('-','/'))+' 업데이트';
 }).catch(()=>{})}
-const SHOP={url:'',raised:0,given:[]};
+const SHOP={url:'',raised:0,given:[]};const GOODS_SITE='https://brandon-jeju.github.io/brandon-goods/';
 V.shop=()=>{
   const goods=[['nami.png','브랜든 캐릭터 스티커','방수 스티커 · 물병·노트북용'],['ic/g-turtle.jpg','거북 아크릴 키링','가방에 달고 다니는 지킴이 표시'],['ic/g-dolphin.jpg','제주 보호종 엽서 세트','돌고래·팔색조·비바리뱀 등'],['ic/g-frog.jpg','남생이 구별법 에코백','빨간 띠 없음 · 등딱지 세 줄']];
   return {menu:'home',title:'후원 굿즈',back:true,html:
    gh('후원 굿즈','굿즈를 사면, 남생이를 지켜요','판매 수익 전액을 하천 생태를 지키는 단체에 기부해요')+
    '<div class="pad"><div class="card shopsum"><small>지금까지 모인 후원금</small><b>'+SHOP.raised.toLocaleString('ko-KR')+'원</b><p class="note" style="margin:4px 0 0">'+(SHOP.given.length?SHOP.given.map(g=>esc(g)).join('<br>'):'아직 첫 기부 전이에요. 전달하면 날짜와 영수증을 이곳에 올려요.')+'</p></div>'+
-   (SHOP.url?'<a class="btn dark w" href="'+esc(SHOP.url)+'" target="_blank" rel="noopener" style="margin-top:12px">굿즈샵 가기 ›</a>':'<span class="btn w" style="margin-top:12px;opacity:.6;pointer-events:none">굿즈샵 준비 중이에요</span>')+'</div>'+
+   (SHOP.url?'<a class="btn dark w" href="'+esc(SHOP.url)+'" target="_blank" rel="noopener" style="margin-top:12px">굿즈샵 가기 ›</a>':'<span class="btn w" style="margin-top:12px;opacity:.6;pointer-events:none">굿즈샵 준비 중이에요</span>')+'<a class="btn w" href="'+GOODS_SITE+'" target="_blank" rel="noopener" style="margin-top:8px">후원 굿즈 사이트 보기 ›</a><p class="note" style="margin:8px 2px 0">운영: 제이(Jay)·브랜든 형제 · 판매·정산: 보호자</p></div>'+
    '<section class="sec">'+sh('준비 중인 굿즈','디자인은 Brandon이 직접 해요')+'<div class="pad" style="margin-top:12px"><div class="gds">'+goods.map(g=>'<div class="gd"><img src="'+g[0]+'" alt=""><b>'+g[1]+'</b><small>'+g[2]+'</small><span class="badge">디자인 예시</span></div>').join('')+'</div></div></section>'+
    '<section class="sec">'+sh('후원금은 이렇게 쓰여요')+'<div class="pad" style="margin-top:12px"><ol class="steps"><li><b>굿즈를 사요</b><p>제작과 배송은 굿즈 플랫폼이 맡아요.</p></li><li><b>수익금을 모아요</b><p>판매가에서 제작비·플랫폼 수수료·세금을 뺀 금액이에요.</p></li><li><b>전액 기부해요</b><p>기부처: 북부환경정의 중랑천사람들 (단체와 협의 중). 전달 날짜·금액·영수증을 이 화면에 공개해요.</p></li></ol></div></section>'+
    '<p class="note pad" style="margin:14px 18px 0">굿즈 판매와 결제는 외부 굿즈 플랫폼에서 이루어지며, 이 앱은 결제 정보를 받지 않아요.</p>'+FOOT};
