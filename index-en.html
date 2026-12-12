@@ -124,6 +124,7 @@ footer.ft a{text-decoration:none;color:#555}
 .slide .cap{position:absolute;left:0;right:0;bottom:0;padding:50px 16px 100px;background:linear-gradient(transparent,rgba(15,10,40,.78))}
 .slide .cap b{display:block;margin:6px 0 0;color:#fff;font-size:20px;line-height:1.25;text-shadow:0 2px 8px rgba(0,0,0,.35)}
 .slide .cap small{color:rgba(255,255,255,.88);font-size:13.5px}
+.sart .bcr{position:absolute;top:12px;left:14px;z-index:1;font-size:10px;color:#fff;background:rgba(0,0,0,.4);padding:2px 7px;border-radius:6px;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .slide .cap .ctag{background:rgba(255,255,255,.92);color:var(--deep)}
 .deco{display:flex;justify-content:center;align-items:center;gap:2px;margin:0 0 4px;height:44px;background:#fff}
 .deco.xm{height:86px;margin:0 0 4px;background:linear-gradient(#fff,#FBF7EE)}
@@ -771,9 +772,11 @@ const DECO=()=>{const m=new Date().getMonth()+1,dd=new Date().getDate();
  '<svg viewBox="0 0 60 30"><path d="M2 18c7-12 14-12 21 0s14 12 21 0 10-10 14-4" fill="none" stroke="#3D8BE8" stroke-width="6" stroke-linecap="round"/></svg>'];
  const set=(m>=11||m<=2)?W:N.concat(W[4],W[5],N[0]);
  return '<div class="deco" aria-hidden="true">'+set.join('')+'</div>'};
-const NEWS_FILE='news-en.json';
+const NEWS_FILE='news-en.json';let NEWS=[];
 function loadNews(){fetch(NEWS_FILE,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
-  const row=$('#newsrow');if(!row||!d||!d.items||!d.items.length)return;
+  if(!d||!d.items||!d.items.length)return;const first=!NEWS.length;NEWS=d.items;
+  if(first&&curV&&curV.menu==='home'&&$('#banner')){render(true);return}
+  const row=$('#newsrow');if(!row)return;
   row.innerHTML=d.items.slice(0,10).map(n=>'<a class="news" href="'+esc(n.url)+'" target="_blank" rel="noopener"><div class="pic" style="background:var(--gray)">'+(n.thumb?'<img src="'+esc(n.thumb)+'" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="'+esc(n.img||'')+'" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=\'\';this.nextSibling&&this.nextSibling.remove()}else this.remove()">'+(n.credit?'<span class="ncr">'+esc(n.credit)+'</span>':''):(n.img?'<img src="'+esc(n.img)+'" alt="" loading="lazy" onerror="this.remove()">':''))+'</div><small>'+esc(n.tag||'')+' · '+esc((n.date||'').slice(5).replace('-','/'))+'</small><b>'+esc(n.title)+'</b></a>').join('');
   const p=$('#newssec .sh p');if(p)p.textContent='World news · AI summary · updated '+esc((d.updated||'').slice(5).replace('-','/'));
 }).catch(()=>{})}
@@ -795,7 +798,13 @@ V.home=()=>{
    {more:'#/dex/palsaekjo',it:[sp('palsaekjo','Fairy pitta'),sp('sangulttuk','Grayling'),[ICON.mail,'Call report','#/report']]},
    {more:'#/ai',it:[sp('namsaengi','Reeves'),sp('slider','Slider'),[ICON.vs,'Compare','#/compare']]},
    {more:'#/dex/slider',it:[sp('slider','Slider'),sp('cooter','Cooter'),sp('snapping','Snapper')]}];
-  relRow=n=>{const r=REL[n]||REL[0];return r.it.map(x=>'<a class="ri" href="'+x[2]+'" title="'+esc(x[1])+'" aria-label="'+esc(x[1])+'">'+(x[0]&&x[0].startsWith('<svg')?'<span class="rico">'+x[0]+'<small>'+esc(x[1])+'</small></span>':'<img src="'+(x[0]||'')+'" alt="">')+'</a>').join('')+'<a class="rmore" href="'+r.more+'">More <span aria-hidden="true">›</span></a>'};
+  if(NEWS.length){
+   const nsl=(n,k)=>({img:n.thumb||n.img,fb:n.thumb?n.img:'',credit:n.thumb?n.credit:'',t:n.title,p:(n.src||'')+' · '+(n.date||'').slice(5).replace('-','/'),h:n.url,ext:1,tag:'Latest news',lab:[]});
+   const nrel=k=>({more:NEWS[k].url,it:NEWS.filter((x,m)=>m!==k).slice(0,3).map(x=>[x.img,x.tag||'',x.url])});
+   SL[3]=nsl(NEWS[0]);REL[3]=nrel(0);
+   if(NEWS[1]){SL[1]=nsl(NEWS[1]);REL[1]=nrel(1)}
+  }
+  relRow=n=>{const r=REL[n]||REL[0];return r.it.map(x=>'<a class="ri" href="'+x[2]+'"'+(/^http/.test(x[2])?' target="_blank" rel="noopener"':'')+' title="'+esc(x[1])+'" aria-label="'+esc(x[1])+'">'+(x[0]&&x[0].startsWith('<svg')?'<span class="rico">'+x[0]+'<small>'+esc(x[1])+'</small></span>':'<img src="'+(x[0]||'')+'" alt="">')+'</a>').join('')+'<a class="rmore" href="'+r.more+'"'+(/^http/.test(r.more)?' target="_blank" rel="noopener"':'')+'>More <span aria-hidden="true">›</span></a>'};
   const rec=S.recent.filter(k=>SP[k]).slice(0,6);
   const news=[
    ['Jeju sea news','Keeping dolphins safe from discarded fishing gear',thumbSrc('dolphin'),'#/dex/dolphin'],
@@ -807,7 +816,7 @@ V.home=()=>{
   return {menu:'home',html:
   (isStandalone()?'':'<button type="button" class="instcard" id="inst"><span class="ic">📲</span><span><b>Install as an app</b><small>Put Brandon on your home screen</small></span><span class="go">›</span></button>')+
   '<a class="testcard" href="#/test"><span class="ic"><img src="nami.png" alt=""></span><span><b>What kind of keeper am I? Take the test</b><small>Find the activities that suit your type</small></span><span class="arr">›</span></a>'+
-    '<div class="bwrap"><div class="banner" id="banner">'+SL.concat(SL,SL).map((s,j)=>'<a class="slide'+(j===SL.length?' on':'')+'" href="'+s.h+'" aria-hidden="'+(j===SL.length?'false':'true')+'"><span class="sart"'+(s.img?'':' style="background:'+s.bg+'"')+'>'+(s.img?'<img src="'+s.img+'" alt="">'+s.lab.map(l=>'<span class="lab" style="color:'+l[5]+';left:'+l[1]+'%;top:'+l[2]+'%;font-size:'+l[3]+'cqw;transform:translate(-50%,-50%) rotate('+l[4]+'deg)">'+l[0]+'</span>').join(''):nami(s.acc).replace('<div class="nm"','<div class="nm" style="width:46%;margin:3% auto 0"'))+'</span><span class="cap"><span class="ctag">'+esc(s.tag)+'</span><b>'+esc(s.t)+'</b><small>'+esc(s.p)+'</small></span></a>').join('')+
+    '<div class="bwrap"><div class="banner" id="banner">'+SL.concat(SL,SL).map((s,j)=>'<a class="slide'+(j===SL.length?' on':'')+'" href="'+esc(s.h)+'"'+(s.ext?' target="_blank" rel="noopener"':'')+' aria-hidden="'+(j===SL.length?'false':'true')+'"><span class="sart"'+(s.img?'':' style="background:'+s.bg+'"')+'>'+(s.img?'<img src="'+esc(s.img)+'" alt=""'+(s.fb?' referrerpolicy="no-referrer" data-fb="'+esc(s.fb)+'" onerror="if(this.dataset.fb){this.src=this.dataset.fb;this.dataset.fb=\'\';var c=this.parentNode.querySelector(\'.bcr\');c&&c.remove()}"':'')+'>'+(s.credit?'<span class="bcr">'+esc(s.credit)+'</span>':'')+s.lab.map(l=>'<span class="lab" style="color:'+l[5]+';left:'+l[1]+'%;top:'+l[2]+'%;font-size:'+l[3]+'cqw;transform:translate(-50%,-50%) rotate('+l[4]+'deg)">'+l[0]+'</span>').join(''):nami(s.acc).replace('<div class="nm"','<div class="nm" style="width:46%;margin:3% auto 0"'))+'</span><span class="cap"><span class="ctag">'+esc(s.tag)+'</span><b>'+esc(s.t)+'</b><small>'+esc(s.p)+'</small></span></a>').join('')+
    '</div><div class="bctl"><button type="button" id="bp" aria-label="Pause">❚❚</button><span id="bn">1 / '+SL.length+'</span><button type="button" id="bx" aria-label="Next">+</button></div>'+
   '<div class="bthumb" id="brel">'+relRow(0)+'</div></div>'+
   '<div class="circles"><a href="#/ai"><span class="c dk">'+ICON.cam+'</span>Identify</a><a href="#/dex"><span class="c yl">'+ICON.book+'</span>Guide</a><a href="#/gallery"><span class="c">'+ICON.pic+'</span>Gallery</a><a href="#/report"><span class="c">'+ICON.mail+'</span>Report</a><a href="#/note"><span class="c">'+ICON.star+'</span>Missions</a><a href="#/map"><span class="c">'+ICON.map+'</span>Map</a><a href="#/compare"><span class="c">'+ICON.vs+'</span>Look-alikes</a><a href="#/about"><span class="c">'+ICON.news+'</span>Group news</a></div>'+
