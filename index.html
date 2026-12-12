@@ -243,16 +243,29 @@ footer.ft a{text-decoration:none;color:#555}
 .v-yes{background:var(--grad)}.v-no{background:linear-gradient(90deg,#EC6657,#E747A5)}.v-mid{background:linear-gradient(90deg,#9a9a9a,#7868F6)}
 .bub{display:inline-block;background:var(--gray);border-radius:20px;padding:10px 16px;margin:0 0 8px;font-size:16px}
 .deck{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 18px;padding:8px 18px 4px;scrollbar-width:none}
-.tcard{flex:0 0 132px;width:132px;height:184px;perspective:900px;scroll-snap-align:start;border:0;padding:0;background:none;display:block}
-.tcard .in{position:relative;display:block;width:132px;height:184px;transition:transform .6s;transform-style:preserve-3d}
+.tcard{flex:0 0 150px;width:150px;height:222px;perspective:1000px;scroll-snap-align:start;border:0;padding:0;background:none;display:block;cursor:pointer}
+.tcard .in{position:relative;display:block;width:150px;height:222px;transition:transform .7s cubic-bezier(.2,.8,.2,1);transform-style:preserve-3d}
 .tcard.flip .in{transform:rotateY(180deg)}
-.tcard .face{position:absolute;inset:0;border-radius:14px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden}
-.tcard .cb{background:linear-gradient(160deg,#4a33b8,var(--deep) 60%,#2b1a80)}
-.tcard .cb svg{width:100%;height:100%}
-.tcard .cf{transform:rotateY(180deg);background:#fff;border:2px solid var(--purple);padding:10px;display:flex;flex-direction:column;text-align:left;font-size:13px;line-height:1.45}
-.tcard .cf b{font-size:16px;font-weight:900;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:4px}
-.tcard .cf img{width:46px;margin-top:auto;align-self:flex-end}
-.tcard.dim{opacity:.4}
+.tcard .face{position:absolute;inset:0;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 10px 24px rgba(40,25,110,.22)}
+.tcard .cb{background:radial-gradient(120% 90% at 20% 10%,#8f7bff 0%,#5b3fd6 40%,#2b1a80 100%);display:grid;place-items:center}
+.tcard .holo{position:absolute;inset:0;background:linear-gradient(115deg,transparent 20%,rgba(255,255,255,.35) 35%,rgba(255,170,230,.25) 42%,rgba(140,230,255,.25) 50%,transparent 62%);background-size:250% 250%;animation:holo 3.5s ease-in-out infinite;mix-blend-mode:screen;pointer-events:none}
+.tcard .holo.s{opacity:.55;animation-duration:4.5s}
+@keyframes holo{0%{background-position:120% 0}100%{background-position:-60% 0}}
+.tcard .cbm{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;color:#fff;text-align:center}
+.tcard .cbi{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.45)}
+.tcard .cbi svg{width:36px;height:36px}
+.tcard .cbm b{font-size:13px;letter-spacing:.28em;font-weight:900}
+.tcard .cbm small{font-size:11px;opacity:.8}
+.tcard .cbt{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:10px;letter-spacing:.3em;color:rgba(255,255,255,.75);font-weight:800}
+.tcard .cf{transform:rotateY(180deg);background:#fff;display:flex;flex-direction:column;text-align:left;border:1.5px solid rgba(120,104,246,.35)}
+.tcard .cfp{position:relative;height:46%;flex:none;overflow:hidden;background:#F7F2E8}
+.tcard .cfp img{width:100%;height:100%;object-fit:cover;display:block}
+.tcard .cfc{position:absolute;left:8px;top:8px;font-size:10px;font-weight:800;color:#fff;background:rgba(30,20,60,.55);padding:3px 8px;border-radius:999px}
+.tcard .cfn{position:absolute;right:8px;top:8px;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5);letter-spacing:.05em}
+.tcard .cft{padding:9px 11px 11px;display:flex;flex-direction:column;gap:4px;min-height:0}
+.tcard .cft b{font-size:15px;font-weight:900;letter-spacing:-.02em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tcard .cft span{font-size:11.5px;line-height:1.45;color:#333;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.tcard.dim{opacity:.35;filter:grayscale(.4)}
 .hint{text-align:center;color:var(--sub);font-size:14px;margin:12px 0 0}
 /* 도감 */
 .rank{display:grid;grid-template-columns:40px 72px 1fr;gap:12px;align-items:center;padding:8px 18px;text-decoration:none}
@@ -734,6 +747,9 @@ const FACTS=[
  ['제주 바다 돌고래','남방큰돌고래는 제주 연안 가까이에서 무리 지어 다니는 해양보호생물이에요.'],
  ['제보가 지킴이','시민 한 명의 사진 한 장이 단체의 관찰 기록이 돼요. 그래서 우리 모두가 남생이 지킴이예요.']
 ];
+const TURTLE_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="11" cy="13" rx="7" ry="5"/><circle cx="19.5" cy="11.5" r="2"/><path d="M6 17l-1 3M16 17l1 3M8 9.5l1.5 3.5h3L14 9.5"/></svg>';
+const cardImg=fi=>{const t=FACTS[fi][0];const M={'빨간 띠 조심':'inat/slider-1.jpg','생태계교란종':'inat/slider-4.jpg','방생은 그만':'inat/slider-6.jpg','말랑한 자라':'inat/jara-3.jpg','토종 두 종':'inat/jara-4.jpg','바다에도 거북이':'tmp-s3.jpg','제주에만 사는 뱀':'inat/bibari-4.jpg','여름 손님 팔색조':'inat/palsaekjo-2.jpg','한라산 꼭대기 나비':'inat/sangulttuk-2.jpg','장마철 합창단':'inat/maengkkong-3.jpg','제주 바다 돌고래':'inat/dolphin-4.jpg','제보가 지킴이':'nami.png','등딱지 세 줄':'tmp-n5.jpg','햇볕 쬐기':'tmp-n9.jpg','겨울잠':'tmp-n1.jpg'};const R=['inat/namsaengi-1.jpg','inat/namsaengi-2.jpg','inat/namsaengi-3.jpg','tmp-n6.jpg'];return M[t]||R[fi%R.length]};
+const cardCat=fi=>{const t=FACTS[fi][0];return JF.has(t)?'제주 보호종':(['빨간 띠 조심','생태계교란종','방생은 그만'].includes(t)?'외래종 주의':(t==='제보가 지킴이'?'지킴이':'거북 지식'))};
 const JF=new Set(['제주에만 사는 뱀','여름 손님 팔색조','한라산 꼭대기 나비','장마철 합창단','제주 바다 돌고래']);
 let cardF='전체';
 const factPool=()=>FACTS.map((f,i)=>i).filter(i=>cardF==='전체'||(cardF==='제주 보호종'?JF.has(FACTS[i][0])||FACTS[i][0]==='제보가 지킴이':!JF.has(FACTS[i][0])));
@@ -931,7 +947,7 @@ V.ai=()=>{
   '<section class="sec">'+sh('오늘의 생명 카드','서울 하천과 제주의 보호종 지식을 카드로 만나요!')+
    '<div class="chips" style="margin-top:12px">'+['전체','거북','제주 보호종'].map(f=>'<button class="chip'+(cardF===f?' on':'')+'" type="button" data-cf="'+f+'">'+f+'</button>').join('')+'</div>'+
    '<div class="pad" style="margin-top:10px"><span class="bub">'+(cardF==='거북'?'남생이 등딱지에는 줄이 몇 개일까요?':'비바리뱀은 어디에 살까요?')+'</span><br><span class="bub">오늘의 카드를 뽑아 보세요!</span></div>'+
-   '<div class="deck" id="deck">'+deckF.map((fi,i)=>'<button type="button" class="tcard" data-i="'+i+'" aria-label="카드 '+(i+1)+'"><span class="in"><span class="face cb">'+cardBack+'</span><span class="face cf"><b>'+FACTS[fi][0]+'</b>'+FACTS[fi][1]+'<img src="nami.png" alt=""></span></span></button>').join('')+'</div>'+
+   '<div class="deck" id="deck">'+deckF.map((fi,i)=>'<button type="button" class="tcard" data-i="'+i+'" aria-label="카드 '+(i+1)+'"><span class="in"><span class="face cb"><span class="holo"></span><span class="cbm"><span class="cbi">'+TURTLE_ICO+'</span><b>LIFE CARD</b><small>생명 카드</small></span><span class="cbt">TAP</span></span><span class="face cf"><span class="cfp"><img src="'+cardImg(fi)+'" alt="" loading="lazy"><span class="cfc">'+cardCat(fi)+'</span><span class="cfn">No.'+String(fi+1).padStart(2,'0')+'</span></span><span class="cft"><b>'+FACTS[fi][0]+'</b><span>'+FACTS[fi][1]+'</span></span><span class="holo s"></span></span></span></button>').join('')+'</div>'+
    '<p class="hint" id="hint">원하는 카드를 좌우로 넘겨 선택해 주세요</p><div class="pad" id="redeal" hidden style="margin-top:6px"><button type="button" class="btn grad w" id="shuffle">🔀 카드 섞어서 다시 뽑기</button></div></section>'+FOOT,
   after(){
     const ask=q=>{q=q.trim();if(!q)return;const a=answer(q);$('#ans').innerHTML='<div class="answer"><img src="nami.png" alt="브랜든"><div class="bb">'+esc(a[0])+'<br><a href="'+a[1]+'">'+esc(a[2])+' ›</a></div></div>'};
