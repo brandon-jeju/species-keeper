@@ -1,0 +1,53 @@
+{
+ "updated": "2026-12-12",
+ "items": [
+  {
+   "date": "2026-12-09",
+   "tag": "Jeju sea",
+   "title": "A young bottlenose dolphin visits Jeju Port — Coast Guard: watch for boats, no feeding",
+   "img": "inat/dolphin-5.jpg",
+   "url": "https://www.khan.co.kr/en/article/202612091709007",
+   "src": "Kyunghyang"
+  },
+  {
+   "date": "2026-12-03",
+   "tag": "World turtles",
+   "title": "26 rare turtles seized at a Dutch airport — 10% of the species",
+   "img": "inat/sinensis-1.jpg",
+   "url": "https://news.mongabay.com/list/turtles/",
+   "src": "Mongabay"
+  },
+  {
+   "date": "2026-11-30",
+   "tag": "Jeju sea",
+   "title": "Drone survey spots about 160 dolphins together off Jeju",
+   "img": "inat/dolphin-4.jpg",
+   "url": "https://www.thestar.com.my/aseanplus/aseanplus-news/2026/11/30/drone-survey-spots-some-160-dolphins-off-south-koreas-jeju-island",
+   "src": "The Star"
+  },
+  {
+   "date": "2026-11-26",
+   "tag": "World turtles",
+   "title": "The night watchmen guarding Malaysia’s river terrapins",
+   "img": "inat/jara-4.jpg",
+   "url": "https://news.mongabay.com/list/turtles/",
+   "src": "Mongabay"
+  },
+  {
+   "date": "2026-10-14",
+   "tag": "Sea turtles",
+   "title": "A loggerhead returns to the sea after 7 years of care",
+   "img": "tmp-s3.jpg",
+   "url": "https://eiec.kdi.re.kr/policy/materialView.do?num=288071&topic=C",
+   "src": "Ministry of Oceans"
+  },
+  {
+   "date": "2026-07-10",
+   "tag": "Invasive",
+   "title": "Red-eared sliders released at the beach die — they’re freshwater turtles",
+   "img": "inat/slider-6.jpg",
+   "url": "https://v.daum.net/v/20260710142812309",
+   "src": "Newspenguin"
+  }
+ ]
+}

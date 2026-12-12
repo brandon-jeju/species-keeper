@@ -777,6 +777,12 @@ const DECO=()=>{const m=new Date().getMonth()+1,dd=new Date().getDate();
  '<svg viewBox="0 0 60 30"><path d="M2 18c7-12 14-12 21 0s14 12 21 0 10-10 14-4" fill="none" stroke="#3D8BE8" stroke-width="6" stroke-linecap="round"/></svg>'];
  const set=(m>=11||m<=2)?W:N.concat(W[4],W[5],N[0]);
  return '<div class="deco" aria-hidden="true">'+set.join('')+'</div>'};
+const NEWS_FILE='news.json';
+function loadNews(){fetch(NEWS_FILE,{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
+  const row=$('#newsrow');if(!row||!d||!d.items||!d.items.length)return;
+  row.innerHTML=d.items.slice(0,10).map(n=>'<a class="news" href="'+esc(n.url)+'" target="_blank" rel="noopener"><div class="pic" style="background:var(--gray)">'+(n.img?'<img src="'+esc(n.img)+'" alt="" loading="lazy" onerror="this.remove()">':'')+'</div><small>'+esc(n.tag||'')+' · '+esc((n.date||'').slice(5).replace('-','/'))+'</small><b>'+esc(n.title)+'</b></a>').join('');
+  const p=$('#newssec .sh p');if(p)p.textContent='세계 뉴스 AI 요약 · '+esc((d.updated||'').slice(5).replace('-','/'))+' 업데이트';
+}).catch(()=>{})}
 V.home=()=>{
   const sn=season(),fact=FACTS[tipIdx];
   const winter=(()=>{const m=new Date().getMonth()+1;return m>=11||m<=2})();
@@ -815,9 +821,10 @@ V.home=()=>{
    (rec.length?'<div class="hs">'+rec.map(k=>'<a class="hist" href="#/dex/'+k+'"><span class="th" style="overflow:hidden">'+thumb(k)+'</span><span><b>'+SP[k].name+'</b><small>'+SP[k].sci+'</small><span class="badge'+(SP[k].kind==='외래'?' red':'')+'">'+SP[k].kind+'</span></span></a>').join('')+'</div>':'<p class="note pad" style="margin:10px 18px 0">아직 본 생물이 없어요. 도감이나 판별을 시작해 보세요.</p>')+'</section>'+
   '<section class="sec">'+sh('브랜든의 한 줄',(new Date().getMonth()+1)+'월 '+new Date().getDate()+'일 업데이트')+
    '<div class="quote"><div class="who"><img src="nami.png" alt=""><span><b>오늘의 생명 지식</b><small>브랜든의 추천</small></span></div><blockquote id="tipq">'+fact[1]+'</blockquote><ul><li id="tipt">'+fact[0]+'</li><li>찍을 때는 다가가지 말고 멀리서 확대해요</li></ul><button type="button" class="btn w" id="tipn" style="margin-top:12px">↻ 다른 지식 보기</button></div></section>'+
-  '<section class="sec">'+sh('이달의 지킴이 소식','서울 하천부터 제주 바다까지','#/about')+
-   '<div class="hs">'+news.map(n=>'<a class="news" href="'+n[3]+'"><div class="pic" style="background:var(--gray)">'+(n[2]?'<img src="'+n[2]+'" alt="" loading="lazy" onerror="this.remove()">':'')+'</div><small>'+n[0]+'</small><b>'+n[1]+'</b></a>').join('')+'</div></section>'+FOOT,
+  '<section class="sec" id="newssec">'+sh('이달의 지킴이 소식','서울 하천부터 제주 바다까지','#/about')+
+   '<div class="hs" id="newsrow">'+news.map(n=>'<a class="news" href="'+n[3]+'"><div class="pic" style="background:var(--gray)">'+(n[2]?'<img src="'+n[2]+'" alt="" loading="lazy" onerror="this.remove()">':'')+'</div><small>'+n[0]+'</small><b>'+n[1]+'</b></a>').join('')+'</div></section>'+FOOT,
   after(){
+    loadNews();
     if($('#inst'))$('#inst').onclick=installGuide;
     if($('#tipn'))$('#tipn').onclick=()=>{tipIdx=pickFacts(1,tipIdx)[0];const f=FACTS[tipIdx];$('#tipq').textContent=f[1];$('#tipt').textContent=f[0];$('#tipq').animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:300})};
     const bn=$('#banner'),sl=[...document.querySelectorAll('.slide')],N=SL.length;let i=N,run=true,hold=0,se=0;
