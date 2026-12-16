@@ -885,7 +885,7 @@ V.home=()=>{
   const nrel=k=>({more:'#/news',it:NEWS.filter((x,m)=>m!==k).slice(0,3).map(x=>[x.img,x.tag||'',x.url])});
   const NB=NEWS.slice(0,4).map((n,k)=>[nsl(n),nrel(k)]);
   if(NB.length<2)NB.push([{img:thumbSrc('dolphin')||'b2.jpg',t:'제주 바다의 이웃, 남방큰돌고래',p:'배로 쫓아가지 말고 해안에서 지켜봐요',h:'#/dex/dolphin',tag:'제주',lab:[]},{more:'#/dex/dolphin',it:[sp('dolphin','돌고래'),sp('cmydas','푸른바다거북'),[ICON.mail,'목격 제보','#/report']]}]);
-  const ORD=[B[0],NB[0],B[1]].concat(NB.slice(1)).filter(Boolean);
+  const ORD=[NB[0],B[0],B[1]].concat(NB.slice(1)).filter(Boolean);
   const SL=ORD.map(x=>x[0]),REL=ORD.map(x=>x[1]);
   relRow=n=>{const r=REL[n]||REL[0];return r.it.map(x=>'<a class="ri" href="'+x[2]+'"'+(/^http/.test(x[2])?' target="_blank" rel="noopener"':'')+' title="'+esc(x[1])+'" aria-label="'+esc(x[1])+'">'+(x[0]&&x[0].startsWith('<svg')?'<span class="rico">'+x[0]+'<small>'+esc(x[1])+'</small></span>':'<img src="'+(x[0]||'')+'" alt="">')+'</a>').join('')+'<a class="rmore" href="'+r.more+'"'+(/^http/.test(r.more)?' target="_blank" rel="noopener"':'')+'>더보기 <span aria-hidden="true">›</span></a>'};
   const rec=S.recent.filter(k=>SP[k]).slice(0,6);
